@@ -167,107 +167,31 @@
           <ul id="menu-list" class="menu-list" role="listbox"></ul>
           <p id="menu-note" class="menu-note" aria-live="polite"></p>
         </section>
+        <div id="deck-note" role="status" hidden></div>
       </div>
     </section>
 
-    <!-- BOTTOM: 1-BIT MECHANICAL THUMB DECK -->
     <nav class="controls" aria-label="Console controls">
-      <button
-        id="btn-forward"
-        class="btn btn-dpad btn-forward"
-        type="button"
-        data-action="forward"
-        aria-label="Move forward or cursor up"
-      >
-        <span class="btn-glyph" aria-hidden="true">▲</span>
-        <span class="btn-label">FWD</span>
-      </button>
-
-      <button
-        id="btn-turn-left"
-        class="btn btn-dpad btn-turn-left"
-        type="button"
-        data-action="turn-left"
-        aria-label="Turn left"
-      >
-        <span class="btn-glyph" aria-hidden="true">◄</span>
-        <span class="btn-label">LEFT</span>
-      </button>
-
-      <div class="confirm-well">
-        <button
-          id="btn-confirm"
-          class="btn btn-confirm"
-          type="button"
-          data-action="confirm"
-          aria-label="Confirm or interact"
-        >
-          <span class="btn-confirm-ring" aria-hidden="true"></span>
-          <span class="btn-label">ACT</span>
-        </button>
+      <div class="dpad">
+        <button id="btn-forward" class="btn" data-action="forward" aria-label="Advance or cursor up"></button>
+        <button id="btn-turn-left" class="btn" data-action="turn-left" aria-label="Turn left"></button>
+        <button id="btn-turn-right" class="btn" data-action="turn-right" aria-label="Turn right"></button>
+        <button id="btn-turn-180" class="btn" data-action="turn-180" aria-label="Turn around or cursor down"></button>
       </div>
-
-      <button
-        id="btn-turn-right"
-        class="btn btn-dpad btn-turn-right"
-        type="button"
-        data-action="turn-right"
-        aria-label="Turn right"
-      >
-        <span class="btn-glyph" aria-hidden="true">►</span>
-        <span class="btn-label">RIGHT</span>
-      </button>
-
-      <button
-        id="btn-turn-180"
-        class="btn btn-dpad btn-turn-180"
-        type="button"
-        data-action="turn-180"
-        aria-label="Turn 180 degrees or cursor down"
-      >
-        <span class="btn-glyph" aria-hidden="true">▼</span>
-        <span class="btn-label">180°</span>
-      </button>
-
-      <button
-        id="btn-menu"
-        class="btn btn-util btn-menu"
-        type="button"
-        data-action="menu"
-        aria-label="Menu"
-      >
-        <span class="btn-label">MENU</span>
-      </button>
-
-      <button
-        id="btn-back"
-        class="btn btn-util btn-back"
-        type="button"
-        data-action="back"
-        aria-label="Back or cancel"
-      >
-        <span class="btn-label">BACK</span>
-      </button>
-
-      <button
-        id="btn-map"
-        class="btn btn-util btn-map"
-        type="button"
-        data-action="map"
-        aria-label="Toggle map"
-      >
-        <span class="btn-label">MAP</span>
-      </button>
-
-      <button
-        id="btn-blank"
-        class="btn btn-util btn-blank"
-        type="button"
-        data-action="blank"
-        aria-label="Reserved slot"
-      >
-        <span class="btn-label" aria-hidden="true">░</span>
-      </button>
+      <div class="face">
+        <button class="btn" data-action="use"><b>Y</b>Use</button>
+        <button class="btn" data-action="look"><b>X</b>Look</button>
+        <button class="btn" id="btn-back" data-action="back"><b>B</b>Back</button>
+        <button class="btn" id="btn-confirm" data-action="confirm"><b>A</b>Act</button>
+      </div>
+      <div class="utilities">
+        <button class="btn" id="btn-map" data-action="map">Map</button>
+        <button class="btn" data-action="self">Self</button>
+      </div>
+      <div class="utilities">
+        <button class="btn" data-action="pack">Pack</button>
+        <button class="btn" id="btn-menu" data-action="menu">Menu</button>
+      </div>
     </nav>
   </main>
 

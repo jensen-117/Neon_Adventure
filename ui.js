@@ -70,6 +70,7 @@ const dom = {
   menuSubtitle: document.getElementById('menu-subtitle'),
   menuList: document.getElementById('menu-list'),
   menuNote: document.getElementById('menu-note'),
+  deckNote: document.getElementById('deck-note'),
   btnMap: document.getElementById('btn-map'),
   btnMenu: document.getElementById('btn-menu'),
   buttons: Array.from(document.querySelectorAll('[data-action]')),
@@ -1462,7 +1463,10 @@ function handleExploreConfirm() {
     }
   }
 
-  // Otherwise, scout what lies immediately ahead
+  observe();
+}
+
+function observe() {
   const info = inspectSurroundings(state);
   if (!info) return;
   const tagClass =
@@ -1485,6 +1489,20 @@ function handleExploreConfirm() {
    Unified Action Router (D-Pad Doubles Cleanly for Menus & Walking)
    ========================================================================== */
 
+// M1 feedback stays inside the viewer and never changes the player's location.
+let noteTimer;
+function showDeckNote(message) {
+  dom.deckNote.textContent = message;
+  dom.deckNote.hidden = false;
+  noteTimer = window.setTimeout(() => { dom.deckNote.hidden = true; }, 3200);
+}
+
+const reserved = {
+  self: 'The nameplate is still blank.',
+  pack: 'Your pack is empty.',
+  use: 'Nothing ready to use.',
+};
+
 function dispatchAction(action, { fromKeyboard = false } = {}) {
   if (fromKeyboard) {
     const btn = dom.buttons.find((el) => el.dataset.action === action);
@@ -1492,6 +1510,17 @@ function dispatchAction(action, { fromKeyboard = false } = {}) {
       btn.classList.add('is-pressed');
       window.setTimeout(() => btn.classList.remove('is-pressed'), 120);
     }
+  }
+
+  window.clearTimeout(noteTimer);
+  dom.deckNote.hidden = true;
+  if (reserved[action]) return showDeckNote(reserved[action]);
+  if (action === 'look') {
+    if (state.mode === 'explore' && exploreOverlay === 'log') return observe();
+    if (state.mode === 'explore' && exploreOverlay === 'map') {
+      return showDeckNote(inspectSurroundings(state).summary);
+    }
+    return showDeckNote(dom.menuSubtitle.textContent);
   }
 
   // 1. Hub City Avenue
@@ -1513,9 +1542,6 @@ function dispatchAction(action, { fromKeyboard = false } = {}) {
       renderConsole();
     } else if (action === 'menu' || action === 'back') {
       cityNote = 'Choose the Rune Gate to dial a realm beyond the walls.';
-      renderConsole();
-    } else if (action === 'blank') {
-      cityNote = 'An unmarked brass switch rests quiet beneath your thumb.';
       renderConsole();
     }
     return;
@@ -1585,13 +1611,6 @@ function dispatchAction(action, { fromKeyboard = false } = {}) {
       exploreOverlay = 'log';
       renderConsole();
     }
-  } else if (action === 'blank') {
-    appendLog({
-      prefix: '#',
-      variant: 'system',
-      typewriter: false,
-      segments: ['An unmarked switch clicks softly and holds still.'],
-    });
   }
 }
 
@@ -1605,26 +1624,27 @@ function bindInputs() {
   const keyMap = {
     ArrowUp: 'forward',
     w: 'forward',
-    W: 'forward',
     ArrowLeft: 'turn-left',
     a: 'turn-left',
-    A: 'turn-left',
     ArrowRight: 'turn-right',
     d: 'turn-right',
-    D: 'turn-right',
     ArrowDown: 'turn-180',
     s: 'turn-180',
-    S: 'turn-180',
     Enter: 'confirm',
     ' ': 'confirm',
     Escape: 'back',
     Backspace: 'back',
+    x: 'look',
+    y: 'use',
+    i: 'pack',
+    c: 'self',
+    p: 'menu',
     m: 'map',
-    M: 'map',
   };
 
   window.addEventListener('keydown', (event) => {
-    const action = keyMap[event.key];
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const action = keyMap[event.key] ?? keyMap[event.key.toLowerCase()];
     if (!action) return;
     event.preventDefault();
     dispatchAction(action, { fromKeyboard: true });

@@ -1,6 +1,6 @@
 # Neon Adventure · Beat 0 — Building the Stage
 
-**Starting point** · [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · **Next** · v0.4 The Machine · [Working ledger](LEDGER.md)
+**Starting point** · [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · [v0.4 The Machine](MACHINE.md) · [Working ledger](LEDGER.md)
 
 Imagine finding a little handheld with a cartridge already in it. You can learn the controls in a minute. A week later you're still finding places you had no idea existed.
 

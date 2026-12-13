@@ -1,8 +1,8 @@
 # Neon Adventure · Working ledger
 
-[Beat 0 design](BEAT_0.md) · Baseline [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · Next up **v0.4 The Machine**
+[Beat 0 design](BEAT_0.md) · Baseline [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · [M0 and M1 review](MACHINE.md) · Hold M2 for phone feedback
 
-All entries start open unless marked **decided**. Targets indicate a useful time to revisit an item. Keep IDs stable, link fixes to commits and record the check that passed. Add discoveries from play here.
+Entries start open unless marked decided or verified. Targets indicate a useful time to revisit an item. Keep IDs stable, link fixes to commits and record the check that passed. Add discoveries from play here.
 
 ## v0.4 play check
 
@@ -18,9 +18,9 @@ All entries start open unless marked **decided**. Targets indicate a useful time
 | ID | Priority | Target | Reproduction and expected result |
 |---|---|---|---|
 | BUG-001 | High | v0.4 | Open MAP on ordinary ground and scout. The answer goes to the hidden log. Show feedback in the active viewer. |
-| BUG-002 | High | v0.4 | At 375×700 open the overworld chart. The grid covers the heading and legend. Keep the full grid between both labels. |
+| BUG-002 | High | M1 verified in Chromium | At 375×700 open the overworld chart. The grid covers the heading and legend. Keep the full grid between both labels. |
 | BUG-003 | High | v0.5 | Explore an interior, withdraw and reenter. Timestamp seeds and discarded frames lose discovery and may move stairs. Restore each floor by instance across recall and reload. |
-| BUG-004 | Medium | v0.4 | Try opening expedition MENU by keyboard. Add a binding and check every deck action is reachable. |
+| BUG-004 | Medium | M1 verified with P | Try opening expedition MENU by keyboard. Add a binding and check every deck action is reachable. |
 | BUG-005 | Medium | v0.4 | Read all three arrivals. Fix the Swamp sentence about earth yielding beneath the biome and clarify the Forest gate closing beside a glowing return rune. |
 | BUG-006 | Medium | v0.4 | Activate the Forge, then move the cursor to the Inn. Clear or update the old location note. |
 | BUG-007 | Low | v0.4 | Step off a charted upward passage in Great Cypress. Show ascent instead of the descent glyph and keep it distinct from the player arrow. |
