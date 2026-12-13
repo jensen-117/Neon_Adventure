@@ -1,7 +1,8 @@
 /**
- * Neon Adventure — Console UI Controller (Beat 0)
- * Connects tactile buttons & keyboard input to the headless engine,
- * drives the rotating compass dial, biome palette swaps, and stage text juice.
+ * Neon Adventure — Console UI Controller (v0.1)
+ * Connects tactile 1-bit mechanical buttons & keyboard input to engine.js,
+ * drives the upright-orbit compass dial, 2-bit CP437 block-art viewport,
+ * Bayer dither-dissolve, 1-bit invert flashes, scanline tear, and text juice.
  */
 
 import {
@@ -18,23 +19,18 @@ import {
 const MAX_LOG_ENTRIES = 60;
 const TYPEWRITER_MS = 14;
 
-const THEME_META_COLORS = {
-  sector_cyan: '#050a0e',
-  sector_amber: '#0e0904',
-};
-
 const dom = {
   console: document.getElementById('console'),
   screen: document.getElementById('screen'),
+  ditherVeil: document.getElementById('dither-veil'),
   biomeName: document.getElementById('biome-name'),
   coordsReadout: document.getElementById('coords-readout'),
   asciiArt: document.getElementById('ascii-art'),
   compassDial: document.getElementById('compass-dial'),
   compassLabel: document.getElementById('compass-aria-label'),
-  cardinals: Array.from(document.querySelectorAll('.compass-cardinal')),
+  cardinalGroups: Array.from(document.querySelectorAll('.compass-cardinal-group')),
   stage: document.getElementById('stage'),
   log: document.getElementById('log'),
-  themeMeta: document.querySelector('meta[name="theme-color"]'),
   buttons: Array.from(document.querySelectorAll('[data-action]')),
 };
 
@@ -43,7 +39,7 @@ const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)
 let state = createInitialState();
 let dialAngle = 0; // Unbounded cumulative degrees so turns never snap backward across 360°
 let activeTypewriter = null;
-let lastStepLine = '';
+let lastStepIndex = -1;
 
 function flushActiveTypewriter() {
   if (!activeTypewriter) return;
@@ -55,17 +51,50 @@ function scrollStageToBottom() {
   dom.stage.scrollTop = dom.stage.scrollHeight;
 }
 
-function triggerShake(el) {
+function triggerOneShot(el, className) {
   if (!el || prefersReducedMotion.matches) return;
-  el.classList.remove('fx-shake');
-  // Force reflow so rapid consecutive wall bumps re-trigger the shake cleanly
+  el.classList.remove(className);
   void el.offsetWidth;
-  el.classList.add('fx-shake');
+  el.classList.add(className);
   el.addEventListener(
     'animationend',
-    () => el.classList.remove('fx-shake'),
+    () => el.classList.remove(className),
     { once: true }
   );
+}
+
+function trimLog() {
+  while (dom.log.children.length > MAX_LOG_ENTRIES) {
+    dom.log.firstElementChild.remove();
+  }
+}
+
+/**
+ * Renders 2-bit CP437 block art safely, highlighting {{...}} spans in the biome accent.
+ */
+function renderAsciiArt(template) {
+  dom.asciiArt.textContent = '';
+  const parts = template.split(/(\{\{.*?\}\})/g);
+  for (const part of parts) {
+    if (!part) continue;
+    if (part.startsWith('{{') && part.endsWith('}}')) {
+      const span = document.createElement('span');
+      span.className = 'ascii-accent';
+      span.textContent = part.slice(2, -2);
+      dom.asciiArt.appendChild(span);
+    } else {
+      dom.asciiArt.appendChild(document.createTextNode(part));
+    }
+  }
+}
+
+function appendRule(label) {
+  const rule = document.createElement('div');
+  rule.className = 'log-rule';
+  rule.textContent = label;
+  dom.log.appendChild(rule);
+  trimLog();
+  scrollStageToBottom();
 }
 
 /**
@@ -97,10 +126,7 @@ function appendLog({
   const bodyEl = document.createElement('span');
   entry.appendChild(bodyEl);
   dom.log.appendChild(entry);
-
-  while (dom.log.children.length > MAX_LOG_ENTRIES) {
-    dom.log.firstElementChild.remove();
-  }
+  trimLog();
 
   const normalized = segments.map((seg) =>
     typeof seg === 'string' ? { text: seg, className: '' } : seg
@@ -127,7 +153,6 @@ function appendLog({
   } else {
     entry.classList.add('fx-typewriter');
 
-    // Flatten into character steps with per-segment class hooks
     const nodes = normalized.map((seg) => {
       if (seg.className) {
         const span = document.createElement('span');
@@ -152,7 +177,6 @@ function appendLog({
     };
 
     timerId = window.setInterval(() => {
-      // Advance 2 characters per tick for brisk, punchy arcade pacing
       for (let step = 0; step < 2; step++) {
         while (segIdx < nodes.length && nodes[segIdx].index >= nodes[segIdx].fullText.length) {
           segIdx++;
@@ -173,53 +197,52 @@ function appendLog({
   }
 
   if (shake) {
-    triggerShake(entry);
+    triggerOneShot(entry, 'fx-shake');
   }
 
   scrollStageToBottom();
 }
 
-function renderHeader() {
+function renderHeader({ biomeChanged = false } = {}) {
   const biome = getCurrentBiome(state);
   const dirLabel = DIRECTION_VECTORS[state.facing].label;
 
-  // Swap biome theme palette across the entire console
-  if (dom.console.dataset.theme !== biome.theme) {
-    dom.console.dataset.theme = biome.theme;
-    if (dom.themeMeta && THEME_META_COLORS[biome.theme]) {
-      dom.themeMeta.setAttribute('content', THEME_META_COLORS[biome.theme]);
-    }
+  dom.console.dataset.theme = biome.theme;
+  dom.biomeName.textContent = biome.name;
+  dom.coordsReadout.textContent = `${state.x},${state.y}`;
+  renderAsciiArt(biome.ascii);
+
+  if (biomeChanged) {
+    triggerOneShot(dom.ditherVeil, 'is-dissolving');
+    triggerOneShot(dom.screen, 'fx-invert-pulse');
+    triggerOneShot(dom.asciiArt, 'fx-tear');
   }
 
-  dom.biomeName.textContent = biome.name;
-  dom.coordsReadout.textContent = `[${state.x},${state.y}]`;
-  dom.asciiArt.textContent = biome.ascii;
-
-  // Rotate compass dial so active facing always sits at 12 o'clock
+  // Rotate dial so active facing orbits smoothly to 12 o'clock while glyphs stay upright
   dom.compassDial.style.setProperty('--dial-angle', `${dialAngle}deg`);
   dom.compassLabel.textContent = `Facing ${dirLabel}`;
 
-  for (const el of dom.cardinals) {
-    el.classList.toggle('is-active', el.dataset.cardinal === state.facing);
+  for (const group of dom.cardinalGroups) {
+    group.classList.toggle('is-active', group.dataset.cardinal === state.facing);
   }
 }
 
 function handleForward() {
   const result = moveForward(state);
   state = result.state;
-  renderHeader();
+  renderHeader({ biomeChanged: result.biomeChanged });
 
   if (result.blocked) {
-    triggerShake(dom.screen);
+    triggerOneShot(dom.screen, 'fx-invert-flash');
+    triggerOneShot(dom.screen, 'fx-shake');
     appendLog({
       prefix: '!',
       variant: 'blocked',
       typewriter: false,
       shake: true,
       segments: [
-        'Sector boundary to the ',
-        { text: result.directionLabel, className: 'fx-danger' },
-        '. Path sealed.',
+        { text: 'SEALED', className: 'fx-danger-badge' },
+        ` Perimeter wall to the ${result.directionLabel}.`,
       ],
     });
     return;
@@ -227,29 +250,34 @@ function handleForward() {
 
   const biome = getCurrentBiome(state);
   if (result.biomeChanged) {
+    lastStepIndex = -1;
+    appendRule(`${biome.code} // ${biome.name}`);
     appendLog({
       prefix: '»',
       variant: 'biome',
       segments: [
-        biome.enterText,
+        `${biome.enterText} `,
+        { text: biome.enterKeyword, className: 'fx-badge' },
         ' ',
-        { text: `[${state.x},${state.y}]`, className: 'fx-glow' },
+        { text: `[${state.x},${state.y}]`, className: 'fx-dim' },
       ],
     });
     return;
   }
 
   let lineIdx = (result.tile.flavorIndex + state.stepCount) % biome.stepLines.length;
-  let stepText = biome.stepLines[lineIdx];
-  if (stepText === lastStepLine && biome.stepLines.length > 1) {
-    stepText = biome.stepLines[(lineIdx + 1) % biome.stepLines.length];
+  if (lineIdx === lastStepIndex && biome.stepLines.length > 1) {
+    lineIdx = (lineIdx + 1) % biome.stepLines.length;
   }
-  lastStepLine = stepText;
+  lastStepIndex = lineIdx;
+  const line = biome.stepLines[lineIdx];
 
   appendLog({
     prefix: '>',
     segments: [
-      stepText,
+      line.text,
+      { text: line.eerie, className: 'fx-tremor' },
+      line.tail,
       ' ',
       { text: `[${state.x},${state.y}]`, className: 'fx-dim' },
     ],
@@ -275,7 +303,7 @@ function handleTurn(turnFn, dialDelta) {
     typewriter: false,
     segments: [
       `${verb} Facing `,
-      { text: result.directionLabel, className: 'fx-highlight' },
+      { text: result.directionLabel.toUpperCase(), className: 'fx-highlight' },
       '.',
     ],
   });
@@ -283,11 +311,18 @@ function handleTurn(turnFn, dialDelta) {
 
 function handleConfirm() {
   const info = inspectSurroundings(state);
+  const tagClass =
+    info.aheadStatus === 'wall'
+      ? 'fx-danger-badge'
+      : info.aheadStatus === 'threshold'
+        ? 'fx-badge'
+        : 'fx-ink-badge';
+
   appendLog({
     prefix: '◆',
     segments: [
-      { text: `[${info.tile.x},${info.tile.y} · ${info.facingLabel}] `, className: 'fx-highlight' },
-      info.summary,
+      { text: `${info.tile.x},${info.tile.y} ${info.facingLabel.toUpperCase()}`, className: tagClass },
+      ` ${info.summary}`,
     ],
   });
 }
@@ -298,8 +333,8 @@ function handleUtilityStub(label, detail) {
     variant: 'system',
     typewriter: false,
     segments: [
-      { text: `[${label}] `, className: 'fx-highlight' },
-      detail,
+      { text: label, className: 'fx-ink-badge' },
+      ` ${detail}`,
     ],
   });
 }
@@ -310,10 +345,10 @@ const ACTIONS = {
   'turn-right': () => handleTurn(turnRight, -90),
   'turn-180': () => handleTurn(turn180, -180),
   confirm: handleConfirm,
-  menu: () => handleUtilityStub('MENU', 'System menu offline — reserved for upcoming beats.'),
+  menu: () => handleUtilityStub('MENU', 'System menu offline — reserved for Beat 1.'),
   back: () => handleUtilityStub('BACK', 'Nothing open to cancel.'),
-  map: () => handleUtilityStub('MAP', `Local grid scanner offline. Position [${state.x},${state.y}].`),
-  blank: () => handleUtilityStub('SLOT', 'Unclaimed hardware key.'),
+  map: () => handleUtilityStub('MAP', `Cartographer offline. Grid [${state.x},${state.y}].`),
+  blank: () => handleUtilityStub('SLOT', 'Unclaimed hardware switch.'),
 };
 
 function flashButton(action) {
@@ -361,7 +396,6 @@ function bindInputs() {
   window.addEventListener('keydown', (event) => {
     const action = keyMap[event.key];
     if (!action) return;
-    // Prevent arrow/space scrolling the outer viewport while using keyboard controls
     event.preventDefault();
     dispatchAction(action, { fromKeyboard: true });
   });
@@ -372,23 +406,17 @@ function boot() {
   bindInputs();
 
   const biome = getCurrentBiome(state);
-  appendLog({
-    prefix: '»',
-    variant: 'system',
-    typewriter: false,
-    segments: [
-      { text: 'NEON ADVENTURE // BEAT 0', className: 'fx-glow' },
-      ' — Console shell online.',
-    ],
-  });
+  appendRule('NEON-88 // v0.1');
   appendLog({
     prefix: '>',
     segments: [
-      'You stand in the ',
-      { text: biome.name, className: 'fx-highlight' },
-      ' facing ',
-      { text: DIRECTION_VECTORS[state.facing].label, className: 'fx-highlight' },
-      '. Walk the 5×5 grid to test the compass and sector shifts.',
+      'Signal locked in ',
+      { text: biome.name, className: 'fx-badge' },
+      ', facing ',
+      { text: DIRECTION_VECTORS[state.facing].label.toUpperCase(), className: 'fx-highlight' },
+      '. Walk the 5×5 grid to feel the ',
+      { text: 'static', className: 'fx-tremor' },
+      ' between sectors.',
     ],
   });
 }

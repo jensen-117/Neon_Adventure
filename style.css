@@ -1,59 +1,34 @@
 /* ==========================================================================
-   Neon Adventure — Minimalist Neo-Terminal Stylesheet (Beat 0)
-   Mobile-first phone portrait layout with biome-driven CSS custom properties.
+   Neon Adventure — Late-80s 2-Bit Pocket Console Stylesheet (v0.1)
+   Strict 2-Bit Palette: Pure Void (#000) + Bone Phosphor + 1 Biome Accent.
+   Zero blurry glows or smooth gradients — crisp pixel dithers & hard edges.
    ========================================================================== */
 
 :root {
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --font-display: 'Silkscreen', 'IBM Plex Mono', ui-monospace, monospace;
 
-  /* Default palette tokens (overridden per biome via [data-theme]) */
-  --bg: #050a0e;
-  --bg-panel: #071017;
-  --bg-key: #08121a;
-  --bg-key-hover: #0d1d29;
-  --fg: #d9f6ff;
-  --fg-muted: #6c96a6;
-  --accent: #35f2ff;
-  --accent-soft: rgba(53, 242, 255, 0.14);
-  --accent-glow: rgba(53, 242, 255, 0.45);
-  --border: rgba(53, 242, 255, 0.28);
-  --border-strong: rgba(53, 242, 255, 0.72);
-  --danger: #ff5d73;
-  --danger-glow: rgba(255, 93, 115, 0.45);
+  /* 2-Bit Core Tokens */
+  --void: #000000;
+  --ink: #efe9d8;
+  --ink-dim: #928c7d;
+  --ink-shadow: #575349;
+  --accent: #33f2ff;
+  --danger: #ff385c;
 
-  --radius: 2px;
-  --theme-transition: 280ms ease;
+  /* 1-Bit Pixel Dither Patterns (exact integer pixel grids, no soft alpha) */
+  --dither-25: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='1' height='1' fill='%23efe9d8' fill-opacity='0.22'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%23efe9d8' fill-opacity='0.22'/%3E%3C/svg%3E");
+  --dither-50: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='2' height='2' fill='%23efe9d8'/%3E%3Crect x='2' y='2' width='2' height='2' fill='%23efe9d8'/%3E%3C/svg%3E");
+  --dither-deck: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='1' height='1' fill='%23efe9d8' fill-opacity='0.14'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%23efe9d8' fill-opacity='0.14'/%3E%3C/svg%3E");
 }
 
-/* Biome Theme: Signal Concourse (Cool Phosphor Cyan) */
+/* Biome Accent Tokens (2nd Bit Swap) */
 [data-theme='sector_cyan'] {
-  --bg: #050a0e;
-  --bg-panel: #071017;
-  --bg-key: #08121a;
-  --bg-key-hover: #0e202d;
-  --fg: #d9f6ff;
-  --fg-muted: #6d97a8;
-  --accent: #35f2ff;
-  --accent-soft: rgba(53, 242, 255, 0.14);
-  --accent-glow: rgba(53, 242, 255, 0.48);
-  --border: rgba(53, 242, 255, 0.28);
-  --border-strong: rgba(53, 242, 255, 0.75);
+  --accent: #33f2ff;
 }
 
-/* Biome Theme: Sodium Overpass (Warm Sodium Amber) */
 [data-theme='sector_amber'] {
-  --bg: #0e0904;
-  --bg-panel: #160f07;
-  --bg-key: #181008;
-  --bg-key-hover: #26190c;
-  --fg: #ffefd6;
-  --fg-muted: #b0885a;
-  --accent: #ffaa2b;
-  --accent-soft: rgba(255, 170, 43, 0.15);
-  --accent-glow: rgba(255, 170, 43, 0.48);
-  --border: rgba(255, 170, 43, 0.3);
-  --border-strong: rgba(255, 170, 43, 0.78);
+  --accent: #ff9e1b;
 }
 
 *,
@@ -62,15 +37,23 @@
   box-sizing: border-box;
 }
 
+.svg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
 html,
 body {
   margin: 0;
   padding: 0;
   height: 100%;
-  background: #020406;
-  color: var(--fg);
+  background: var(--void);
+  color: var(--ink);
   font-family: var(--font-mono);
-  -webkit-font-smoothing: antialiased;
+  -webkit-font-smoothing: none;
   overscroll-behavior: none;
 }
 
@@ -86,6 +69,7 @@ body {
    ========================================================================== */
 
 .console {
+  position: relative;
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -93,42 +77,162 @@ body {
   max-width: 430px;
   padding: max(10px, env(safe-area-inset-top)) 10px max(12px, env(safe-area-inset-bottom));
   gap: 10px;
-  background: var(--bg);
-  color: var(--fg);
-  transition:
-    background-color var(--theme-transition),
-    color var(--theme-transition),
-    border-color var(--theme-transition);
+  background: var(--void);
+  color: var(--ink);
 }
 
 @media (min-width: 480px) {
   .console {
     height: min(calc(100dvh - 24px), 840px);
-    border: 1px solid var(--border-strong);
-    box-shadow: 0 0 32px rgba(0, 0, 0, 0.75), 0 0 18px var(--accent-soft);
+    border: 2px solid var(--ink);
+    box-shadow: 6px 6px 0 var(--ink-shadow);
   }
 }
 
 /* ==========================================================================
-   Display Frame (Top Header + Middle Stage)
+   Display Frame (1-Bit Ornate Pixel Border + CRT Scanlines)
    ========================================================================== */
 
 .screen {
+  position: relative;
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 8px;
-  background: var(--bg-panel);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius);
-  transition:
-    background-color var(--theme-transition),
-    border-color var(--theme-transition);
+  padding: 12px 10px 10px;
+  background: var(--void);
+  border: 2px solid var(--ink);
+  outline: 1px solid var(--void);
+  outline-offset: -4px;
+  overflow: hidden;
 }
 
-/* Header: Left ASCII Panel + Right Compass Dial */
+/* Crisp late-80s monitor scanlines across the display */
+.screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 2px,
+    rgba(0, 0, 0, 0.14) 2px 3px
+  );
+  pointer-events: none;
+  z-index: 6;
+}
+
+/* 1-Bit Ornate Pixel Corner Brackets (Wizardry / Hexany style) */
+.corner {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  fill: var(--ink);
+  pointer-events: none;
+  z-index: 8;
+  image-rendering: pixelated;
+}
+
+.corner--tl {
+  top: -2px;
+  left: -2px;
+}
+
+.corner--tr {
+  top: -2px;
+  right: -2px;
+  transform: scaleX(-1);
+}
+
+.corner--bl {
+  bottom: -2px;
+  left: -2px;
+  transform: scaleY(-1);
+}
+
+.corner--br {
+  bottom: -2px;
+  right: -2px;
+  transform: scale(-1, -1);
+}
+
+.pip {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  fill: var(--ink);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.pip--tl { top: -1px; left: -1px; }
+.pip--tr { top: -1px; right: -1px; transform: scaleX(-1); }
+.pip--bl { bottom: -1px; left: -1px; transform: scaleY(-1); }
+.pip--br { bottom: -1px; right: -1px; transform: scale(-1, -1); }
+
+/* Ordered Bayer Dither-Dissolve Veil (quantized biome transition) */
+.dither-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 7;
+  opacity: 0;
+  background-image: var(--dither-50);
+  background-size: 4px 4px;
+  image-rendering: pixelated;
+}
+
+.dither-veil.is-dissolving {
+  animation: bayer-dissolve 300ms steps(1) forwards;
+}
+
+@keyframes bayer-dissolve {
+  0% {
+    opacity: 0.92;
+    background-size: 2px 2px;
+  }
+  25% {
+    opacity: 0.65;
+    background-size: 4px 4px;
+  }
+  55% {
+    opacity: 0.35;
+    background-size: 6px 6px;
+  }
+  80% {
+    opacity: 0.15;
+    background-size: 8px 8px;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* 1-Bit Full-Frame Invert Flash (wall bump / biome shock) */
+.fx-invert-flash {
+  animation: hardware-invert 170ms steps(1) both;
+}
+
+.fx-invert-pulse {
+  animation: hardware-invert-single 110ms steps(1) both;
+}
+
+@keyframes hardware-invert {
+  0%, 34% { filter: invert(1); }
+  35%, 64% { filter: invert(0); }
+  65%, 88% { filter: invert(1); }
+  89%, 100% { filter: invert(0); }
+}
+
+@keyframes hardware-invert-single {
+  0%, 55% { filter: invert(1); }
+  56%, 100% { filter: invert(0); }
+}
+
+/* ==========================================================================
+   Header: CP437 Block-Art Viewport (Left) + Rotating Compass Dial (Right)
+   ========================================================================== */
+
 .screen-header {
   flex: 0 0 auto;
   display: grid;
@@ -138,88 +242,119 @@ body {
 }
 
 .ascii-panel {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--bg);
+  border: 2px solid var(--ink);
+  background: var(--void);
   overflow: hidden;
-  transition:
-    background-color var(--theme-transition),
-    border-color var(--theme-transition);
 }
 
+/* Stark Reverse-Video 1-Bit Title Bar (Wizardry-style header strip) */
 .biome-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  padding: 4px 7px;
-  border-bottom: 1px solid var(--border);
-  background: var(--accent-soft);
-  transition:
-    background-color var(--theme-transition),
-    border-color var(--theme-transition);
+  padding: 4px 10px;
+  background: var(--ink);
+  color: var(--void);
+  border-bottom: 2px solid var(--ink);
 }
 
 .biome-name {
   margin: 0;
   font-family: var(--font-display);
   font-size: 0.64rem;
-  font-weight: 400;
-  letter-spacing: 0.06em;
-  color: var(--accent);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--void);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  transition: color var(--theme-transition);
 }
 
 .coords-readout {
   flex: 0 0 auto;
-  font-size: 0.68rem;
-  font-weight: 600;
-  color: var(--fg-muted);
-  letter-spacing: 0.04em;
-  transition: color var(--theme-transition);
+  padding: 0 4px;
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  font-weight: 700;
+  background: var(--void);
+  color: var(--accent);
+  letter-spacing: 0.05em;
 }
 
-.ascii-art {
-  margin: 0;
+.ascii-viewport {
+  position: relative;
   flex: 1 1 auto;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 6px 4px;
-  font-family: var(--font-mono);
-  font-size: clamp(0.56rem, 2.55vw, 0.72rem);
-  line-height: 1.18;
-  letter-spacing: 0.02em;
-  color: var(--accent);
-  text-shadow: 0 0 8px var(--accent-glow);
-  white-space: pre;
+  background-color: var(--void);
+  background-image: var(--dither-deck);
+  background-size: 4px 4px;
   overflow: hidden;
+}
+
+.ascii-art {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: clamp(0.64rem, 2.8vw, 0.78rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: 0;
+  color: var(--ink);
+  white-space: pre;
   user-select: none;
-  transition: color var(--theme-transition);
+}
+
+.ascii-accent {
+  color: var(--accent);
+}
+
+/* Crisp Horizontal Scanline Tear on biome transition */
+.fx-tear {
+  animation: scan-tear 240ms steps(1) both;
+}
+
+@keyframes scan-tear {
+  0% {
+    transform: translateX(-5px);
+    clip-path: inset(0 0 45% 0);
+  }
+  28% {
+    transform: translateX(4px);
+    clip-path: inset(25% 0 10% 0);
+  }
+  56% {
+    transform: translateX(-3px);
+    clip-path: inset(0 0 0 0);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+  100% {
+    transform: translateX(0);
+    clip-path: none;
+  }
 }
 
 /* ==========================================================================
-   Rotating-Dial Compass (Active Facing Always at 12 O'Clock)
+   Rotating-Dial Compass (Upright-Orbiting Cardinals + Inverted Active Badge)
    ========================================================================== */
 
 .compass-panel {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 3px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--bg);
+  padding: 4px;
+  border: 2px solid var(--ink);
+  background: var(--void);
   user-select: none;
-  transition:
-    background-color var(--theme-transition),
-    border-color var(--theme-transition);
 }
 
 .compass-svg {
@@ -232,21 +367,16 @@ body {
 
 .compass-outer {
   fill: none;
-  stroke: var(--border-strong);
-  stroke-width: 1.25;
-  transition: stroke var(--theme-transition);
+  stroke: var(--ink);
+  stroke-width: 2;
 }
 
 .compass-index {
   fill: var(--accent);
-  filter: drop-shadow(0 0 4px var(--accent-glow));
-  transition: fill var(--theme-transition);
 }
 
-.compass-tick {
-  stroke: var(--border-strong);
-  stroke-width: 1.25;
-  transition: stroke var(--theme-transition);
+.compass-notch {
+  fill: var(--ink);
 }
 
 .compass-dial {
@@ -254,51 +384,64 @@ body {
   transform-box: view-box;
   transform-origin: 60px 60px;
   transform: rotate(var(--dial-angle));
-  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 240ms cubic-bezier(0.2, 0.9, 0.3, 1);
   will-change: transform;
 }
 
 .compass-ring {
   fill: none;
-  stroke: var(--border);
-  stroke-width: 1;
-  transition: stroke var(--theme-transition);
+  stroke: var(--ink-dim);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
 }
 
 .compass-inner {
   fill: none;
-  stroke: var(--border);
-  stroke-width: 1;
-  stroke-dasharray: 2 3;
-  transition: stroke var(--theme-transition);
+  stroke: var(--ink-dim);
+  stroke-width: 1.5;
 }
 
 .compass-subtick {
-  stroke: var(--border);
-  stroke-width: 1;
-  transition: stroke var(--theme-transition);
+  stroke: var(--ink-dim);
+  stroke-width: 1.5;
 }
 
 .compass-hub {
   fill: var(--accent);
-  transition: fill var(--theme-transition);
+}
+
+/* Counter-rotate each cardinal around its own origin so W never flips into M */
+.compass-cardinal-group {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: rotate(calc(var(--dial-angle) * -1));
+  transition: transform 240ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.compass-pill {
+  fill: var(--void);
+  stroke: transparent;
+  stroke-width: 1.5;
 }
 
 .compass-cardinal {
-  font-family: var(--font-mono);
-  font-size: 16px;
-  font-weight: 600;
-  fill: var(--fg-muted);
-  transition: fill 200ms ease, filter 200ms ease;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--ink-dim);
 }
 
-.compass-cardinal.is-active {
+.compass-cardinal-group.is-active .compass-pill {
   fill: var(--accent);
-  filter: drop-shadow(0 0 5px var(--accent-glow));
+  stroke: var(--void);
+}
+
+.compass-cardinal-group.is-active .compass-cardinal {
+  fill: var(--void);
 }
 
 /* ==========================================================================
-   Main Stage (Scrollable Monospace Text Box + Juice Hooks)
+   Main Stage (Wizardry-Style Monospace Ledger + Haunted Text Juice)
    ========================================================================== */
 
 .stage {
@@ -306,25 +449,26 @@ body {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--bg);
+  border: 2px solid var(--ink);
+  background: var(--void);
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: var(--border-strong) transparent;
-  transition:
-    background-color var(--theme-transition),
-    border-color var(--theme-transition);
+  scrollbar-color: var(--ink) var(--void);
 }
 
 .stage::-webkit-scrollbar {
-  width: 4px;
+  width: 6px;
+}
+
+.stage::-webkit-scrollbar-track {
+  background: var(--void);
+  border-left: 1px solid var(--ink-shadow);
 }
 
 .stage::-webkit-scrollbar-thumb {
-  background: var(--border-strong);
+  background: var(--ink);
 }
 
 .log {
@@ -334,112 +478,154 @@ body {
   gap: 8px;
   padding: 12px 11px;
   font-size: 0.875rem;
-  line-height: 1.5;
+  line-height: 1.52;
+}
+
+.log-rule {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0;
+  font-family: var(--font-display);
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  user-select: none;
+}
+
+.log-rule::before,
+.log-rule::after {
+  content: '';
+  flex: 1 1 auto;
+  height: 2px;
+  background-image: repeating-linear-gradient(
+    to right,
+    var(--ink-dim) 0 4px,
+    transparent 4px 8px
+  );
 }
 
 .log-entry {
   margin: 0;
-  color: var(--fg);
+  color: var(--ink);
   word-break: break-word;
-  animation: entry-in 140ms ease-out;
 }
 
 .log-entry--system {
-  color: var(--fg-muted);
+  color: var(--ink-dim);
   font-size: 0.8rem;
 }
 
 .log-entry--biome {
-  padding-left: 8px;
-  border-left: 2px solid var(--accent);
+  padding: 4px 0 4px 8px;
+  border-left: 3px solid var(--accent);
 }
 
 .log-entry--blocked {
-  color: var(--danger);
+  color: var(--ink);
 }
 
 .log-prefix {
   color: var(--accent);
   margin-right: 6px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .log-entry--blocked .log-prefix {
   color: var(--danger);
 }
 
-/* Text Juice Hooks (ready for Beat 0 + future narrative beats) */
+/* Haunted 1-Bit / 2-Bit Text Juice Hooks */
 .fx-highlight {
   color: var(--accent);
-  font-weight: 600;
+  font-weight: 700;
 }
 
-.fx-glow {
-  color: var(--accent);
-  text-shadow: 0 0 8px var(--accent-glow), 0 0 14px var(--accent-soft);
+.fx-badge {
+  display: inline-block;
+  padding: 0 5px;
+  background: var(--accent);
+  color: var(--void);
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.35;
+}
+
+.fx-ink-badge {
+  display: inline-block;
+  padding: 0 5px;
+  background: var(--ink);
+  color: var(--void);
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.35;
+}
+
+.fx-danger-badge {
+  display: inline-block;
+  padding: 0 5px;
+  background: var(--danger);
+  color: var(--void);
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.35;
 }
 
 .fx-dim {
-  color: var(--fg-muted);
+  color: var(--ink-dim);
 }
 
-.fx-danger {
-  color: var(--danger);
-  text-shadow: 0 0 8px var(--danger-glow);
+/* Eerie 1px quantized micro-tremor on haunted keywords */
+.fx-tremor {
+  display: inline-block;
+  color: var(--accent);
+  font-weight: 600;
+  animation: eerie-tremor 1.9s steps(1) infinite;
 }
 
+@keyframes eerie-tremor {
+  0%, 84%, 100% { transform: translate(0, 0); }
+  86% { transform: translate(-1px, 0); }
+  89% { transform: translate(1px, -1px); }
+  92% { transform: translate(0, 1px); }
+  95% { transform: translate(1px, 0); }
+}
+
+/* Solid 1-bit block typewriter cursor */
 .fx-typewriter::after {
-  content: '▍';
+  content: '█';
   display: inline-block;
   margin-left: 2px;
   color: var(--accent);
-  animation: cursor-blink 650ms steps(2, start) infinite;
+  animation: cursor-blink 520ms steps(2, start) infinite;
 }
 
 .fx-shake {
-  animation: hit-shake 240ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
-}
-
-@keyframes entry-in {
-  from {
-    opacity: 0;
-    transform: translateY(3px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  animation: hit-shake 200ms steps(1) both;
 }
 
 @keyframes cursor-blink {
-  0%, 49% {
-    opacity: 1;
-  }
-  50%, 100% {
-    opacity: 0;
-  }
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
 }
 
 @keyframes hit-shake {
-  0%, 100% {
-    transform: translateX(0);
-  }
-  20% {
-    transform: translateX(-4px);
-  }
-  40% {
-    transform: translateX(4px);
-  }
-  60% {
-    transform: translateX(-3px);
-  }
-  80% {
-    transform: translateX(2px);
-  }
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-5px, 1px); }
+  40% { transform: translate(5px, -1px); }
+  60% { transform: translate(-3px, 0); }
+  80% { transform: translate(3px, 0); }
+  100% { transform: translate(0, 0); }
 }
 
 /* ==========================================================================
-   Bottom Section: Thumb Controls (Sketch-Faithful 6-Column Deck)
+   Bottom Section: 1-Bit Mechanical Thumb Deck (Dithered Recessed Housing)
    ========================================================================== */
 
 .controls {
@@ -449,7 +635,12 @@ body {
   grid-template-rows: 58px 86px 58px;
   gap: 8px;
   align-items: stretch;
-  padding-top: 2px;
+  padding: 8px 8px 10px;
+  border: 2px solid var(--ink-shadow);
+  background-color: var(--void);
+  background-image: var(--dither-25);
+  background-size: 4px 4px;
+  image-rendering: pixelated;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -464,24 +655,18 @@ body {
   margin: 0;
   padding: 4px;
   font-family: var(--font-display);
-  color: var(--fg);
-  background: var(--bg-key);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius);
+  color: var(--ink);
+  background: var(--void);
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  box-shadow: 0 3px 0 var(--ink-shadow);
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  transition:
-    background-color 110ms ease,
-    border-color var(--theme-transition),
-    color 110ms ease,
-    transform 80ms ease,
-    box-shadow 110ms ease;
 }
 
 .btn:hover {
-  background: var(--bg-key-hover);
-  box-shadow: inset 0 0 12px var(--accent-soft);
+  border-color: var(--accent);
 }
 
 .btn:focus-visible {
@@ -489,32 +674,37 @@ body {
   outline-offset: 2px;
 }
 
+/* Crisp mechanical keysnap: drops 3px flat & inverts into stark accent ink */
 .btn:active,
 .btn.is-pressed {
-  transform: scale(0.95);
-  background: var(--accent-soft);
+  transform: translateY(3px);
+  box-shadow: 0 0 0 var(--ink-shadow);
+  background: var(--accent);
   border-color: var(--accent);
-  color: var(--accent);
-  box-shadow: 0 0 12px var(--accent-soft), inset 0 0 10px var(--accent-soft);
+  color: var(--void);
+}
+
+.btn:active .btn-glyph,
+.btn.is-pressed .btn-glyph {
+  color: var(--void);
 }
 
 .btn-glyph {
   font-family: var(--font-mono);
-  font-size: 1rem;
+  font-size: 0.95rem;
   line-height: 1;
   color: var(--accent);
   pointer-events: none;
-  transition: color var(--theme-transition);
 }
 
 .btn-label {
-  font-size: 0.66rem;
+  font-size: 0.64rem;
   letter-spacing: 0.06em;
   line-height: 1.1;
   pointer-events: none;
 }
 
-/* D-Pad Placement */
+/* D-Pad Placement (identical thumb ergonomics to Beat 0) */
 .btn-forward {
   grid-column: 3 / 5;
   grid-row: 1;
@@ -535,111 +725,133 @@ body {
   grid-row: 3;
 }
 
-/* Single Large Circular Confirm / Action Button */
-.btn-confirm {
+/* Recessed Circular Well + Single Large ACT Button */
+.confirm-well {
   grid-column: 3 / 5;
   grid-row: 2;
   place-self: center;
-  width: 82px;
-  height: 82px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 88px;
+  height: 88px;
   border-radius: 50%;
-  border-width: 1.5px;
-  border-color: var(--accent);
-  background: var(--bg-panel);
-  box-shadow: 0 0 14px var(--accent-soft), inset 0 0 12px var(--accent-soft);
+  border: 2px dashed var(--ink-shadow);
+  background: var(--void);
+}
+
+.btn-confirm {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  background: var(--void);
+  box-shadow: 0 3px 0 var(--ink-shadow);
 }
 
 .btn-confirm-ring {
   position: absolute;
-  inset: 5px;
+  inset: 4px;
   border-radius: 50%;
-  border: 1px solid var(--border);
+  border: 1px solid var(--ink);
   pointer-events: none;
-  transition: border-color var(--theme-transition);
 }
 
 .btn-confirm .btn-label {
   font-size: 0.78rem;
+  font-weight: 700;
   color: var(--accent);
   letter-spacing: 0.08em;
-  text-shadow: 0 0 8px var(--accent-glow);
 }
 
 .btn-confirm:active,
 .btn-confirm.is-pressed {
-  transform: scale(0.93);
+  transform: translateY(3px);
+  box-shadow: 0 0 0 var(--ink-shadow);
   background: var(--accent);
-  color: var(--bg);
+  border-color: var(--ink);
 }
 
 .btn-confirm:active .btn-label,
 .btn-confirm.is-pressed .btn-label {
-  color: var(--bg);
-  text-shadow: none;
+  color: var(--void);
 }
 
-/* Utility Row Flanking the 180° Button */
+.btn-confirm:active .btn-confirm-ring,
+.btn-confirm.is-pressed .btn-confirm-ring {
+  border-color: var(--void);
+}
+
+/* Flanking Utility Buttons */
 .btn-util {
   align-self: end;
   height: 44px;
-  border-color: var(--border);
-  color: var(--fg-muted);
+  border: 2px solid var(--ink-dim);
+  color: var(--ink-dim);
+  box-shadow: 0 2px 0 var(--ink-shadow);
 }
 
 .btn-util .btn-label {
-  font-size: 0.54rem;
-  letter-spacing: 0.04em;
+  font-size: 0.52rem;
+  letter-spacing: 0.03em;
 }
 
 .btn-util:hover {
-  color: var(--fg);
-  border-color: var(--border-strong);
+  color: var(--ink);
+  border-color: var(--ink);
 }
 
-.btn-menu {
-  grid-column: 1 / 2;
-  grid-row: 3;
+.btn-util:active,
+.btn-util.is-pressed {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 var(--ink-shadow);
 }
 
-.btn-back {
-  grid-column: 2 / 3;
-  grid-row: 3;
-}
-
-.btn-map {
-  grid-column: 5 / 6;
-  grid-row: 3;
-}
+.btn-menu { grid-column: 1 / 2; grid-row: 3; }
+.btn-back { grid-column: 2 / 3; grid-row: 3; }
+.btn-map  { grid-column: 5 / 6; grid-row: 3; }
 
 .btn-blank {
   grid-column: 6 / 7;
   grid-row: 3;
   border-style: dashed;
-  opacity: 0.45;
+  border-color: var(--ink-shadow);
+  color: var(--ink-shadow);
+  box-shadow: none;
 }
 
-.btn-blank:hover {
-  opacity: 0.7;
+.btn-blank:active,
+.btn-blank.is-pressed {
+  transform: translateY(1px);
+  background: var(--ink-shadow);
+  border-color: var(--ink-dim);
+  color: var(--void);
 }
 
-/* Compact Height Safeguard (e.g. iPhone SE / shorter portrait viewports) */
+/* Compact Height Safeguard (shorter phones) */
 @media (max-height: 680px) {
   .screen-header {
     grid-template-columns: minmax(0, 1fr) 98px;
   }
 
   .compass-svg {
-    max-width: 92px;
+    max-width: 90px;
   }
 
   .controls {
     grid-template-rows: 50px 76px 50px;
     gap: 6px;
+    padding: 6px 6px 8px;
+  }
+
+  .confirm-well {
+    width: 76px;
+    height: 76px;
   }
 
   .btn-confirm {
-    width: 72px;
-    height: 72px;
+    width: 68px;
+    height: 68px;
   }
 
   .btn-util {
@@ -649,11 +861,14 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .compass-dial,
-  .console,
-  .screen,
-  .btn,
+  .compass-cardinal-group,
+  .dither-veil,
+  .fx-invert-flash,
+  .fx-invert-pulse,
+  .fx-tear,
+  .fx-tremor,
   .fx-shake {
     transition-duration: 1ms !important;
-    animation-duration: 1ms !important;
+    animation: none !important;
   }
 }

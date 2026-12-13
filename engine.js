@@ -1,5 +1,5 @@
 /**
- * Neon Adventure — Headless Game Engine (Beat 0)
+ * Neon Adventure — Headless Game Engine (v0.1)
  * Pure state and movement/turn logic. Zero DOM access.
  */
 
@@ -14,56 +14,61 @@ export const DIRECTION_VECTORS = {
 };
 
 /**
- * Minimal placeholder biomes for Beat 0 palette, ASCII, and traversal testing.
+ * Placeholder biomes for v0.1 presentation & traversal testing.
+ * Block-art lines use CP437 characters (░▒▓█▄▀═║╔╗╚╝).
+ * Characters wrapped in `{{...}}` are rendered by the UI in the 2nd-bit accent ink.
  */
 export const BIOMES = {
   sector_cyan: {
     id: 'sector_cyan',
     name: 'SIGNAL CONCOURSE',
+    code: 'SEC-01',
     theme: 'sector_cyan',
     ascii: [
-      '  .  |   /\\   |  .  ',
-      ' ----+  /  \\  +---- ',
-      '  |  | | () | |  |  ',
-      ' /====\\|____|/====\\ ',
-      '======[______]======',
+      '░▒▓█╔═══════╗█▓▒░',
+      '░▒▓█║  {{▄▀▄}}  ║█▓▒░',
+      '░▒▓█║ {{█}}░▓░{{█}} ║█▓▒░',
+      '░▒▓█║ ▄███▄ ║█▓▒░',
+      '═══╩╝░▒▓█▓▒░╚╩═══',
     ].join('\n'),
-    enterText: 'Cold phosphor hums overhead. You cross into the Signal Concourse.',
+    enterText: 'Cold phosphor snaps awake. You step into',
+    enterKeyword: 'SIGNAL CONCOURSE',
     stepLines: [
-      'Rain-slick concrete mirrors the faint cyan strip lights.',
-      'Static ticks softly from an overhead conduit.',
-      'Your footsteps echo down the narrow grid corridor.',
-      'A recessed beacon pulses once and goes quiet.',
+      { text: 'Damp slate mirrors the ', eerie: 'flickering', tail: ' overhead conduit.' },
+      { text: 'Static ticks behind the ', eerie: 'hollow', tail: ' grid paneling.' },
+      { text: 'Your footsteps double-echo down the ', eerie: 'narrow', tail: ' concourse.' },
+      { text: 'A recessed relay blinks once, then falls ', eerie: 'dead', tail: ' silent.' },
     ],
-    lookText: 'Clean wire-line walls and damp slate stretch across this sector.',
+    lookText: 'Stark wire-cut walls and wet tile run cleanly along the concourse.',
   },
   sector_amber: {
     id: 'sector_amber',
     name: 'SODIUM OVERPASS',
+    code: 'SEC-02',
     theme: 'sector_amber',
     ascii: [
-      '  _   ___||___   _  ',
-      ' / \\ /  ====  \\ / \\ ',
-      '|===|  /    \\  |===|',
-      ' \\_/ _/______\\_ \\_/ ',
-      '====//========\\\\====',
+      '▄██▄  {{▀█████▀}}  ▄██▄',
+      '▓▒▒▓ ╔═╝░░░╚═╗ ▓▒▒▓',
+      '▓▒▒▓ ║ ▄{{▓█▓}}▄ ║ ▓▒▒▓',
+      '▀██▀ ║▓▓███▓▓║ ▀██▀',
+      '▀▀▀▀═╩═══════╩═▀▀▀▀',
     ].join('\n'),
-    enterText: 'Warm amber haze washes over the deck. You enter the Sodium Overpass.',
+    enterText: 'Dry sodium haze floods the deck. You cross onto',
+    enterKeyword: 'SODIUM OVERPASS',
     stepLines: [
-      'Sodium lamps cast sharp amber seams across the steel grate.',
-      'Dry heat rises through the perforated walkway.',
-      'Distant girders vibrate with a low metallic thrum.',
-      'Dust motes drift lazily through a slanting amber beam.',
+      { text: 'Sodium tubes burn ', eerie: 'sharp', tail: ' seams across the iron grate.' },
+      { text: 'Warm exhaust rises through the ', eerie: 'rattling', tail: ' catwalk.' },
+      { text: 'Distant girders hum with an ', eerie: 'uneven', tail: ' low pulse.' },
+      { text: 'Ash-fine dust drifts across a ', eerie: 'blinding', tail: ' amber beam.' },
     ],
-    lookText: 'Riveted catwalks and humming sodium tubes line the overpass.',
+    lookText: 'Riveted iron walkways and humming sodium lamps frame the overpass.',
   },
 };
 
 const BIOME_IDS = Object.keys(BIOMES);
 
 /**
- * Simple deterministic PRNG (Mulberry32) so maps can be seeded for testing
- * or randomized cleanly on each fresh run.
+ * Mulberry32 PRNG for clean procedural 5x5 sector generation.
  */
 function createRng(seed) {
   let a = seed >>> 0;
@@ -78,14 +83,12 @@ function createRng(seed) {
 
 /**
  * Procedurally generates a 5x5 grid with two contiguous-feeling biome zones.
- * Guarantees the starting center tile (2, 2) is sector_cyan and at least one
- * adjacent region is sector_amber so biome transitions are easy to test.
+ * Guarantees starting tile (2, 2) is sector_cyan and an adjacent zone is sector_amber.
  */
 export function generateGrid(size = GRID_SIZE, seed = Date.now()) {
   const rng = createRng(seed);
   const center = Math.floor(size / 2);
 
-  // Place the secondary biome anchor on a random outer quadrant for natural regions
   const corners = [
     { x: 0, y: 0 },
     { x: size - 1, y: 0 },
@@ -126,7 +129,6 @@ export function generateGrid(size = GRID_SIZE, seed = Date.now()) {
     grid.push(row);
   }
 
-  // Fallback guarantee: ensure at least a visible cluster of sector_amber exists
   if (amberCount < 4) {
     grid[amberAnchor.y][amberAnchor.x].biomeId = 'sector_amber';
     const adjX = amberAnchor.x === 0 ? 1 : size - 2;
@@ -255,7 +257,7 @@ export function turn180(state) {
 }
 
 /**
- * Context-sensitive Confirm / Action inspection for Beat 0 exploration.
+ * Context-sensitive Confirm / Action inspection for v0.1 exploration.
  */
 export function inspectSurroundings(state) {
   const currentTile = getCurrentTile(state);
@@ -270,15 +272,13 @@ export function inspectSurroundings(state) {
       aheadTile: null,
       aheadBiome: null,
       facingLabel,
-      summary: `${currentBiome.lookText} Directly ${facingLabel.toLowerCase()}, the perimeter wall seals the sector.`,
+      aheadStatus: 'wall',
+      summary: `${currentBiome.lookText} Directly ${facingLabel.toLowerCase()}, a sealed boundary bulkhead blocks the grid.`,
     };
   }
 
   const aheadBiome = getBiome(aheadTile.biomeId);
-  const aheadNote =
-    aheadBiome.id !== currentBiome.id
-      ? `Just ${facingLabel.toLowerCase()}, the palette shifts toward ${aheadBiome.name}.`
-      : `The path ${facingLabel.toLowerCase()} stays inside ${currentBiome.name}.`;
+  const crossesBiome = aheadBiome.id !== currentBiome.id;
 
   return {
     tile: currentTile,
@@ -286,6 +286,9 @@ export function inspectSurroundings(state) {
     aheadTile,
     aheadBiome,
     facingLabel,
-    summary: `${currentBiome.lookText} ${aheadNote}`,
+    aheadStatus: crossesBiome ? 'threshold' : 'open',
+    summary: crossesBiome
+      ? `${currentBiome.lookText} Just ${facingLabel.toLowerCase()}, the air shifts toward ${aheadBiome.name}.`
+      : `${currentBiome.lookText} Open passage ${facingLabel.toLowerCase()} through ${currentBiome.name}.`,
   };
 }
