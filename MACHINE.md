@@ -1,6 +1,6 @@
 # v0.4 · The Machine
 
-[Beat 0](BEAT_0.md) · [Ledger](LEDGER.md) · **M1 approved on device · M2 implemented**
+[Beat 0](BEAT_0.md) · [Ledger](LEDGER.md) · **M1 approved on device · M2 and M3 implemented**
 
 Keep the vista and compass in their upper slots. The art can change with the scene. Everything from the exploration log to a merchant's quantity prompt lives inside the contextual viewer. Keep the same physical buttons throughout.
 
@@ -70,6 +70,29 @@ From the repository root run `python -m http.server 8000` and open [the console]
 SELF, PACK and USE remain placeholders. BACK at the trail root stays put. Only an explicit travel action changes location.
 
 **Regression check** — With the game served locally and Python Playwright plus Chromium installed, run `python tests/navigation.py`. The optional test uses seed 117, keyboard and simulated taps, including direct row selection, repeated Enter, log scrolling, merchant replies, nested menus and retreat. Override `GAME_URL` or `CHROMIUM` for a different server or executable. The game itself needs no test dependencies.
+
+## M3 · Interface vocabulary
+
+Open [Haven Post](http://localhost:8000/?preview=components) on the local server. The optional sampler has disposable state. Open the ordinary game URL to play. The two modes share the physical deck, palette, artwork, compass and input bindings.
+
+- ACT reads the letter. Up and down page through the prose. Left and right change the selected response, skipping Forward. ACT prints a sample receipt. BACK returns to the desk.
+- Choose Buy stamps. Up or right adds one, down or left removes one. Tap the quantity controls directly if preferred. Six stamps exhaust the sample purse. ACT shows the total and BACK cancels.
+- The sampler exercises controls only. No mail is sent, gold spent or world state changed.
+
+The functions in `components.js` return DOM nodes. Screens own data and callbacks. After a list mounts, call `revealSelection` on its scroll container. Use `nextIndex` for wrapped selection and handle -1 for empty or entirely disabled lists. A muted Haven destination still responds with prose. A disabled option cannot be selected.
+
+| Component | Responsibility |
+|---|---|
+| `panel` | Window with active or inactive border, title, scrolling body and optional pinned footer |
+| `textBlock` | Plain prose or highlighted segments, also used by the travel log typewriter |
+| `selectionList` | Names, subtitles, optional swatches or values, muted and disabled states, empty message |
+| `choiceStrip` | Horizontal choices with independent scrolling |
+| `commandBox` | Compact vertical commands |
+| `valueField` | Label, dotted leader and aligned value |
+| `counter` | Bounded quantity buttons and optional calculated price |
+| `resultList` | Ordered rows of labels and values |
+
+With the M2 test setup, run `python tests/components.py` for behavior at three phone sizes, including six choices, empty and disabled states, a 30-item list, long names and large prices. Run `python tests/navigation.py` for the ordinary game.
 
 ## M4 examples for later
 

@@ -1,6 +1,6 @@
 # Neon Adventure · Working ledger
 
-[Beat 0 design](BEAT_0.md) · Baseline [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · [The Machine](MACHINE.md) · M1 approved on device · M2 implemented
+[Beat 0 design](BEAT_0.md) · Baseline [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · [The Machine](MACHINE.md) · M1 approved on device · M2 and M3 implemented · M4 next
 
 Entries start open unless marked decided or verified. Targets indicate a useful time to revisit an item. Keep IDs stable, link fixes to commits and record the check that passed. Add discoveries from play here.
 
@@ -14,6 +14,12 @@ Entries start open unless marked decided or verified. Targets indicate a useful 
 - [ ] Check map, log and menus at 375×700, 375×667 and 390×844 with intended and fallback fonts. Check reduced motion. Verify the selected row stays visible.
 - [x] Approach a merchant and scout from the live map. Read each response without hunting through the log. Resume charting with the same position and facing.
 - [x] Stop and play for a few minutes. Are the controls comfortable? Does it still feel like our little handheld?
+
+### M3 component checks
+
+- [x] Use the shared selection list for Haven, Rune Gate and expedition options, and formatted text for travel. Repeat M2 navigation checks.
+- [x] Verify the [Haven Post sampler](MACHINE.md#m3--interface-vocabulary) with [component tests](tests/components.py) at 320×568, 375×667 and 390×844. Confirm letter scroll, anchored choices, disabled entries, quantity bounds, totals and reset.
+- [ ] M4 — compose the twelve example screens with disposable data. Keep the approved controls unchanged.
 
 ## Defects and rough edges
 

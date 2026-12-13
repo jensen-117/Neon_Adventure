@@ -1,7 +1,8 @@
+import { selectionList, nextIndex, revealSelection, textBlock } from './components.js';
 import { bindInputs } from './input.js';
 import { createViewport } from './viewport.js';
 /**
- * Neon Adventure — Console UI Controller & Low-Res Vista Renderer (v0.4 M2)
+ * Neon Adventure — Console UI Controller & Low-Res Vista Renderer (v0.4 M3)
  * Connects tactile 1-bit buttons & keyboard controls to engine.js,
  * renders Bayer-dithered City skyline, spinning stone Rune Gate wheel,
  * panoramic biomes & cinched POIs, active fog-of-war Map, and D-pad Menus.
@@ -843,45 +844,17 @@ function appendLog({
     entry.appendChild(prefixEl);
   }
 
-  const bodyEl = document.createElement('span');
+  const bodyEl = textBlock(segments, 'span');
   entry.appendChild(bodyEl);
   dom.log.appendChild(entry);
   trimLog();
 
-  const normalized = segments.map((seg) =>
-    typeof seg === 'string' ? { text: seg, className: '' } : seg
-  );
-
-  const renderImmediate = () => {
-    bodyEl.textContent = '';
-    for (const seg of normalized) {
-      if (seg.className) {
-        const span = document.createElement('span');
-        span.className = seg.className;
-        span.textContent = seg.text;
-        bodyEl.appendChild(span);
-      } else {
-        bodyEl.appendChild(document.createTextNode(seg.text));
-      }
-    }
-    entry.classList.remove('fx-typewriter');
-    scrollStageToBottom();
-  };
-
-  if (!typewriter || prefersReducedMotion.matches || viewer.active.id !== 'log') {
-    renderImmediate();
-  } else {
+  if (typewriter && !prefersReducedMotion.matches && viewer.active.id === 'log') {
     entry.classList.add('fx-typewriter');
-    const nodes = normalized.map((seg) => {
-      if (seg.className) {
-        const span = document.createElement('span');
-        span.className = seg.className;
-        bodyEl.appendChild(span);
-        return { el: span, fullText: seg.text, index: 0 };
-      }
-      const textNode = document.createTextNode('');
-      bodyEl.appendChild(textNode);
-      return { el: textNode, fullText: seg.text, index: 0 };
+    const nodes = Array.from(bodyEl.childNodes, el => {
+      const fullText = el.textContent;
+      el.textContent = '';
+      return { el, fullText, index: 0 };
     });
 
     let segIdx = 0;
@@ -891,7 +864,9 @@ function appendLog({
         window.clearInterval(timerId);
         timerId = null;
       }
-      renderImmediate();
+      for (const node of nodes) node.el.textContent = node.fullText;
+      entry.classList.remove('fx-typewriter');
+      scrollStageToBottom();
     };
 
     timerId = window.setInterval(() => {
@@ -963,47 +938,12 @@ function renderMenuView() {
   dom.menuTitle.textContent = title.toUpperCase();
   dom.menuSubtitle.textContent = subtitle;
   dom.menuNote.textContent = note;
-  dom.menuList.replaceChildren();
-  items.forEach((item, index) => {
-    const li = document.createElement('li');
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'menu-item';
-    btn.classList.toggle('is-selected', index === cursor);
-    btn.classList.toggle('is-muted', item.available === false);
-    btn.setAttribute('aria-current', String(index === cursor));
-    const marker = document.createElement('span');
-    marker.className = 'menu-cursor';
-    marker.textContent = index === cursor ? '▶' : '';
-    btn.append(marker);
-    if (item.runeColor) {
-      const swatch = document.createElement('span');
-      swatch.className = 'menu-swatch';
-      swatch.style.backgroundColor = item.runeColor;
-      btn.append(swatch);
-    }
-    const body = document.createElement('span');
-    body.className = 'menu-item-body';
-    const name = document.createElement('span');
-    name.className = 'menu-item-name';
-    name.textContent = item.name.toUpperCase();
-    body.append(name);
-    if (item.subtitle) {
-      const sub = document.createElement('span');
-      sub.className = 'menu-item-sub';
-      sub.textContent = item.subtitle;
-      body.append(sub);
-    }
-    btn.append(body);
-    btn.addEventListener('click', () => dispatchAction('confirm', index));
-    li.append(btn);
-    dom.menuList.append(li);
-  });
+  const list = selectionList({ items, cursor, onPick: index => dispatchAction('confirm', index) });
+  list.id = 'menu-list';
+  dom.menuList.replaceWith(list);
+  dom.menuList = list;
   dom.menuView.scrollTop = viewer.active.scroll ?? 0;
-  const row = dom.menuList.querySelector('.is-selected').getBoundingClientRect();
-  const box = dom.menuView.getBoundingClientRect();
-  if (row.bottom > box.bottom) dom.menuView.scrollTop += row.bottom - box.bottom + 4;
-  else if (row.top < box.top) dom.menuView.scrollTop += row.top - box.top - 4;
+  revealSelection(dom.menuView);
 }
 
 function renderMapView() {
@@ -1474,7 +1414,9 @@ function menuInput(action, index) {
     const item = items[cursor];
     return showDeckNote(item.stubText ?? item.subtitle ?? item.name);
   }
-  const delta = index === undefined ? steps[action] : index - cursor;
+  const target = index ?? nextIndex(items, cursor, steps[action] ?? 0);
+  if (action === 'confirm' && (!items[target] || items[target].disabled)) return;
+  const delta = target < 0 ? 0 : target - cursor;
   if (delta) {
     if (id === 'city') {
       state = moveCityCursor(state, delta);
@@ -1570,9 +1512,15 @@ function startAmbientLoop() {
   }, AMBIENT_TICK_MS);
 }
 
-function boot() {
+async function boot() {
   renderConsole();
-  bindInputs(dom.buttons, dispatchAction);
+  if (new URLSearchParams(location.search).get('preview') === 'components') {
+    const { mountSampler } = await import('./sampler.js');
+    dom.menuView.hidden = true;
+    bindInputs(dom.buttons, mountSampler(dom.stageFrame));
+  } else {
+    bindInputs(dom.buttons, dispatchAction);
+  }
   startAmbientLoop();
 }
 
