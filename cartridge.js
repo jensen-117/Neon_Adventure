@@ -37,6 +37,12 @@ function check(condition) {
 const record = obj => obj && typeof obj === 'object' && !Array.isArray(obj);
 const validIndex = (n,size) => Number.isInteger(n) && n >= 0 && n < size;
 
+function verifyHistory(entry, sequence) {
+  check(record(entry) && Number.isSafeInteger(entry.last) && entry.last > 0 && entry.last <= sequence);
+  check(entry.first === null || (Number.isSafeInteger(entry.first) && entry.first > 0 && entry.first <= entry.last));
+  check(entry.visits === null || (Number.isSafeInteger(entry.visits) && entry.visits > 0));
+}
+
 function verifyChart(key, chart, world) {
   const [region, site, extra] = key.split('@');
   check(extra === undefined && Object.hasOwn(world.regions,region));
@@ -73,6 +79,17 @@ function verifyChart(key, chart, world) {
     else check(pool.includes(poi) && feature === null);
   }
   check(used.has(entry));
+  if (chart.history !== undefined) {
+    check(inside);
+    verifyHistory(chart.history,world.sequence);
+  }
+  if (chart.sites !== undefined) {
+    check(!inside && record(chart.sites));
+    for (const [at, history] of Object.entries(chart.sites)) {
+      check(used.has(at) && at !== entry && visited.includes(at));
+      verifyHistory(history,world.sequence);
+    }
+  }
 }
 
 function verify(save) {
@@ -83,7 +100,9 @@ function verify(save) {
   check(Array.isArray(stack) && mode === (stack.length ? 'explore' : 'city'));
   check(record(rings) && record(world.regions) && record(world.charts));
   for (const biome of Object.keys(defaults)) check(parseAddress(rings[biome])?.biome === biome);
+  if (world.sequence !== undefined) check(Number.isSafeInteger(world.sequence) && world.sequence >= 0);
   for (const [key, region] of Object.entries(world.regions)) {
+    if (region.last !== undefined) verifyHistory(region,world.sequence);
     check(parseAddress(key) && region.version === VERSION && Number.isSafeInteger(region.visits) &&
       region.visits > 0 && world.charts[key]);
   }

@@ -396,7 +396,7 @@ export function generatePoiFrame(biomeId, poiId, siteKey, page = 1) {
 export function createInitialState() {
   return {
     mode: 'city', // 'city' | 'rune_gate' | 'explore'
-    world: { version: VERSION, regions: {}, charts: {} },
+    world: { version: VERSION, sequence: 0, regions: {}, charts: {} },
     cityCursor: 0,
     runeCursor: 0,
     stack: [],
@@ -524,13 +524,33 @@ export function returnToCity(state) {
 
 // Charts outlive the navigation stack. Only the active frame owns a cursor.
 // Store sparse player changes separately from generated tiles.
-function remember(state, frame) {
+// A sequence marks arrivals, not elapsed time. Older charts have no reliable
+// dates or counts for individual sites. Preserve that uncertainty on revisit.
+function visit(previous, sequence, known) {
+  return {
+    first: known ? previous?.first ?? null : sequence,
+    last: sequence,
+    visits: known && previous?.visits == null ? null : (previous?.visits ?? 0) + 1,
+  };
+}
+
+function remember(state, frame, entering = false, site = false) {
   const { world } = state;
-  const layout = world.charts[frame.key]?.layout ?? frame.grid.flat()
+  const previous = world.charts[frame.key];
+  const layout = previous?.layout ?? frame.grid.flat()
     .filter(t => t.feature || (frame.kind === 'overworld' && t.poiId))
     .map(t => [t.x, t.y, t.poiId, t.feature]);
-  const chart = { visited: frame.visited, changes: frame.changes, layout };
-  return { ...state, world: { ...world, charts: { ...world.charts, [frame.key]: chart } } };
+  const chart = { ...previous, visited: frame.visited, changes: frame.changes, layout };
+  let sequence = world.sequence ?? 0;
+  if (entering) {
+    sequence++;
+    if (frame.kind === 'poi') chart.history = visit(previous?.history,sequence,Boolean(previous));
+  } else if (site) {
+    const at = tileKey(frame.x,frame.y);
+    const history = visit(previous.sites?.[at], ++sequence, previous.visited.includes(at));
+    chart.sites = { ...previous.sites, [at]: history };
+  }
+  return { ...state, world: { ...world, sequence, charts: { ...world.charts, [frame.key]: chart } } };
 }
 
 function arrive(state, base) {
@@ -550,14 +570,14 @@ function arrive(state, base) {
     }
   }
   const frame = { ...base, changes: chart?.changes ?? {}, visited: chart?.visited ?? base.visited };
-  const next = remember(state, frame);
+  const next = remember(state, frame, true);
   return { frame, state: { ...next, stack: [...state.stack, frame] } };
 }
 
 export function deployToBiome(state, address) {
   const { world } = state;
   const previous = world.regions[address.key];
-  const region = { version: VERSION, visits: (previous?.visits ?? 0) + 1 };
+  const region = { ...previous, version: VERSION, ...visit(previous,(world.sequence ?? 0)+1,Boolean(previous)) };
   const regions = { ...world.regions, [address.key]: region };
   const start = { ...state, mode: 'explore', address, stack: [], world: { ...world, regions } };
   return { ...arrive(start, generateOverworldFrame(address)), biome: getBiome(address.biome) };
@@ -578,8 +598,10 @@ function updateTopFrame(state, nextFrame) {
   nextStack.push(nextFrame);
   const before = getActiveFrame(state);
   const next = { ...state, stack: nextStack };
-  return before.visited === nextFrame.visited && before.changes === nextFrame.changes
-    ? next : remember(next, nextFrame);
+  const site = nextFrame.kind === 'overworld' && before.stepCount !== nextFrame.stepCount &&
+    Boolean(nextFrame.grid[nextFrame.y][nextFrame.x].poiId);
+  return !site && before.visited === nextFrame.visited && before.changes === nextFrame.changes
+    ? next : remember(next, nextFrame, false, site);
 }
 
 function withVisited(visited, x, y) {

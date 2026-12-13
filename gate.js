@@ -110,7 +110,13 @@ export function createGate(host, dispatch, reducedMotion, visitedKeys) {
     const visited = visitedKeys();
     return `World · ${(100*visited.size/worldSize).toFixed(2)}% discovered`;
   }
-  return { open, render, input, list, choose, stats,
+  function attune(biome,key) {
+    const frame = open(biome);
+    tune(frame,parseAddress(key),1);
+    frame.cursor = 3;
+    return frame;
+  }
+  return { open, render, input, list, choose, stats, attune,
     choices: () => last,
     restore: choices => { last = { ...choices }; angle = 0; },
     angle: () => angle };

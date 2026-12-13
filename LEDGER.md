@@ -1,6 +1,6 @@
 # Neon Adventure · Working ledger
 
-[Beat 0 design](BEAT_0.md) · Baseline [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · [The Machine](MACHINE.md) · v0.4 complete · [v0.5 The World](WORLD.md) · W4 complete · W5 next
+[Beat 0 design](BEAT_0.md) · Baseline [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · [The Machine](MACHINE.md) · v0.4 complete · [v0.5 The World](WORLD.md) · W5.2 playtest
 
 Entries start open unless marked decided or verified. Targets indicate a useful time to revisit an item. Keep IDs stable, link fixes to commits and record the check that passed. Add discoveries from play here.
 
@@ -15,7 +15,8 @@ Entries start open unless marked decided or verified. Targets indicate a useful 
 - [ ] Try the registry and all six states on a phone. Check quick saving with MENU → USE.
 - [x] W4.3–W4.4 · [Transfer checks](tests/transfer.py) in Chromium. Six-state export, independent browser import, full shelf, cancellation, interrupted replacement, recovery, reload, large histories and a W4.2 profile upgrade. [File checks](tests/transfer.mjs) cover corruption and compatibility.
 - [ ] Phone playtest · Confirm the browser downloads an adventure and the system file picker can select it. Try importing to an empty slot, then compare checkpoints.
-- [ ] W5 exposes the Atlas. Keep the shared address available for future authored events.
+- [x] W5.0–W5.2 · [Atlas checks](tests/atlas.mjs) and [browser journey](tests/atlas.py). Legacy records, discovery notice timing, independent floors, reloading and redialing, nested navigation and checkpoint rewind.
+- [ ] Check Atlas readability and travel on a phone. Follow with remote chart inspection, bookmarks, notes and nicknames.
 
 ## v0.4 play check
 
@@ -44,7 +45,7 @@ All seven v0.4 bugs verified. BUG-003 stays open for v0.5. [Integration notes](M
 |---|---|---|---|
 | BUG-001 | High | M2 verified | Open MAP on ordinary ground and scout. The answer goes to the hidden log. Show feedback in the active viewer. |
 | BUG-002 | High | M1 verified in Chromium | At 375×700 open the overworld chart. The grid covers the heading and legend. Keep the full grid between both labels. |
-| BUG-003 | High | W4.2 restart verified, W5 Atlas pending | Explore an interior, withdraw and reenter. Timestamp seeds and discarded frames lose discovery and may move stairs. Restore each floor by instance across recall and reload. |
+| BUG-003 | High | W5.2 verified in Chromium | Explore an interior, withdraw and reenter. Timestamp seeds and discarded frames lose discovery and may move stairs. Restore each floor by instance across recall and reload. |
 | BUG-004 | Medium | M1 verified with P | Try opening expedition MENU by keyboard. Add a binding and check every deck action is reachable. |
 | BUG-005 | Medium | M5 verified | Read all three arrivals. Fix the Swamp sentence about earth yielding beneath the biome and clarify the Forest gate closing beside a glowing return rune. |
 | BUG-006 | Medium | M2 verified | Activate the Forge, then move the cursor to the Inn. Clear or update the old location note. |
@@ -87,15 +88,20 @@ All seven v0.4 bugs verified. BUG-003 stays open for v0.5. [Integration notes](M
 | DESIGN-010 | Open · whenever | The handheld is central to presentation. Its existence inside the fiction can remain a mystery. |
 | DESIGN-011 | Prototype · v0.6 | Seed occasional persistent regional peculiarities. Compare ordinary and surprising regions without spoiling the Atlas. |
 
+### Later ideas
+
+- Calendar · Consider time of day, actions that cost time, weeks and months, and how the monthly Infirmary Tab works. Keep the Atlas sequence independent of simulated time.
+- Authored discoveries · A quest could reveal a proper name for a landmark the player already nicknamed. Preserve both names and the original identity.
+
 ## v0.5 planning
 
-[W series and proposed defaults](WORLD.md) · No W passes implemented yet.
+[W series and proposed defaults](WORLD.md) · W0 through W5.2 implemented.
 
 | Work | Ledger coverage |
 |---|---|
 | W0–W1 · Vocabulary and dial | TECH-002, TECH-010, DESIGN-002 |
 | W2–W3 · Repeatable places and personal charts | TECH-003, TECH-005, DESIGN-003. Verify BUG-003 in memory. |
-| W4–W5 · Local saves and Atlas | TECH-004. Close BUG-003 only after reload and redial pass. |
+| W4–W5 · Local saves and Atlas | TECH-004. BUG-003 verified on reload and Atlas redial. |
 | W6 · Integration | Repeat the v0.4 checks and the two-tree journey. Leave route solvability for v0.6. |
 
 ## Milestone exits

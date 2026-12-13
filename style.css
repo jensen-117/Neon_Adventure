@@ -443,7 +443,8 @@ body {
 .map-view {
   position: relative;
   z-index: 1;
-  flex: 1 1 auto;
+  flex: 1 1 0;
+  min-width: 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
@@ -1252,3 +1253,26 @@ body {
   [data-page='title'] .menu-list { gap: 3px; }
   [data-page='title'] .menu-item { min-height: 30px; padding-block: 4px; }
 }
+
+/* W5 · Field journal */
+.log-entry--discovery { color: var(--accent); }
+#map-address {
+  font: 12px/1.2 var(--font-mono);
+  white-space: nowrap;
+  text-align: center;
+  color: var(--ink);
+}
+[data-page='atlas'] .menu-item { min-height: 42px; }
+[data-page='atlas'] .menu-subtitle { overflow-wrap: anywhere; }
+[data-page='atlas'] .item-value {
+  font: 13px var(--font-mono);
+  white-space: nowrap;
+}
+[data-page='atlas'] .menu-note { color: var(--accent); text-align: center; }
+@media (max-height: 680px) {
+  #map-address { font-size: 10px; }
+  .map-view .map-header { padding-bottom: 3px; }
+  [data-page='atlas'] .menu-item { min-height: 34px; }
+}
+.map-header { line-height: 14px; }
+#map-address { min-width: 0; overflow: hidden; text-overflow: ellipsis; }

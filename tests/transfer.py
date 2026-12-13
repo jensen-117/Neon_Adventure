@@ -71,7 +71,7 @@ with TemporaryDirectory() as folder, sync_playwright() as pw:
     keys("p")
     choose("SAVE ADVENTURE")
     expect(p.locator("#deck-note")).to_contain_text("Adventure saved")
-    keys("Escape","Enter","w","Enter","w","Enter","w","w","w","Enter","p","y")
+    keys("Escape","Enter","w","w","Enter","w","Enter","w","w","w","Enter","p","y")
     expect(p.locator("#deck-note")).to_contain_text("Quick save complete")
     keys("Escape","w","w","w","w","Enter","w","d","p")
     with p.expect_download() as export:
@@ -105,7 +105,7 @@ with TemporaryDirectory() as folder, sync_playwright() as pw:
     expect(p.locator("#log")).to_contain_text("Facing East")
     assert read() == original
     keys("m")
-    expect(p.locator("#map-status")).to_have_text("2 CHARTED")
+    expect(p.locator("#map-status")).to_have_text("8% CHARTED")
     title()
     new("Tiffany")
     title()
@@ -167,6 +167,7 @@ with TemporaryDirectory() as folder, sync_playwright() as pw:
       const base = createInitialState();
       for (const key of Object.values(catalog).flat()) {
         const {world} = deployToBiome(createInitialState(),parseAddress(key)).state;
+        base.world.sequence = world.sequence;
         Object.assign(base.world.regions,world.regions);
         Object.assign(base.world.charts,world.charts);
       }
@@ -188,6 +189,17 @@ with TemporaryDirectory() as folder, sync_playwright() as pw:
     expect(p.locator("#menu-note")).to_contain_text("Traveler")
     keys("Enter","x")
     expect(p.locator("#deck-note")).to_contain_text("100.00% discovered")
+    choose("ATLAS")
+    choose("RECENT VISITS")
+    choose("NEXT PAGE")
+    keys(*(["s"]*9))
+    selected = p.inner_text(".is-selected")
+    scroll = p.eval_on_selector("#menu-list","el => el.scrollTop")
+    assert scroll > 0
+    keys("Enter","Escape")
+    assert p.inner_text(".is-selected") == selected
+    assert p.eval_on_selector("#menu-list","el => el.scrollTop") == scroll
+    expect(p.locator("#menu-note")).to_contain_text("Page 2")
     assert not errors, errors
     browser.close()
     print("Transfer across devices, all six states, full shelf, cancellation, swap and recovery passed")

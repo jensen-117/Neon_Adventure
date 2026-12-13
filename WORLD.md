@@ -2,7 +2,7 @@
 
 [Beat 0 and the three word suites](BEAT_0.md#v05--the-world) · [Ledger](LEDGER.md) · [v0.4 baseline](https://github.com/jensen-117/Neon_Adventure/tree/ee94380b8d8a703f1c02057c18b9382251487a2e)
 
-**W4 complete. Next up is W5, the Atlas.** Three adventures can stay loaded in this browser. Each exported file holds one adventure and all its saves.
+**W5.0–W5.2 built. Pause for the Atlas playtest.** W5.3 adds remote charts and W5.4 adds personal annotations.
 
 You remember a particular Great Cypress. Yesterday you climbed to the second tier, found the passage up, then went home. Today you can dial the same swamp, find the same tree and pick up the trail on your own chart.
 
@@ -119,7 +119,24 @@ Run `node --test tests/*.mjs`, then serve the game locally and run [the browser 
 
 ## W5 · Adventurer’s field journal
 
-At the Gate, offer Recent, Favorites, By Biome and Statistics. Allow bookmarks and a freeform regional note. Record discovered landmarks by coordinates and deepest visited floor. Never expose unseen sites, hidden floors or catalog totals. Show percentages for world discovery, regional cells and individual floors separately. A rumor can mention a place without marking it visited.
+| Pass | Status | Scope |
+|---|---|---|
+| W5.0 | Built | Save-local chronology, A1–J10 surface coordinates, A1–E5 interiors and inherited discoveries |
+| W5.1 | Built | Global access, recent visits, biome catalogs, statistics and discovery notices |
+| W5.2 | Built | Regional records, landmark and floor records, Gate attunement. **Pause for play.** |
+| W5.3 | Planned | Inspect visited maps remotely with a cursor and LOOK. No movement or new discoveries. |
+| W5.4 | Planned | Favorites, regional field notes up to 500 characters and landmark nicknames up to 24 characters |
+| W5.5 | Planned | Navigation and long-list polish, compatibility, transfers and the two-tree journey |
+
+**Consultation.** Select MENU → Atlas in Haven, on the trail or inside a dungeon. At the Rune Gate use the Atlas row or press MENU from the biome picker, dial or word list. BACK returns one page. MENU closes the journal. At the Gate alone, Attune sets all three rings and selects Cross. The player must still confirm travel.
+
+**Disclosure.** Present world and biome discovery percentages without denominators. Catalogs sort by most recent crossing, twelve records per page. Show a landmark only after stepping on its cell, even if LOOK hinted at it. Never reveal unvisited floors or hidden sites. Chart all surface cells to complete a region regardless of interior progress. Each floor has separate coverage. Announce new regions, landmarks, floors and completed charts in the log, with feedback in MAP as appropriate.
+
+**History.** The sequence counts crossings, arrivals on landmarks and entries into floors. It measures order only. Each snapshot carries its own records. Loading an older state rewinds knowledge, including future personal annotations. Existing format 1 saves and exports derive records from their visited cells and floor charts. Unknown earlier visit order stays unknown. Older records sort alphabetically after dated visits. Reentering an older place establishes a last visit without inventing its first.
+
+**Identity.** Keep the address and original coordinates as the permanent key. A Great Cypress at F3 has type Great Cypress and may someday have an authored proper name, an adventurer’s nickname or both. Neither name changes the underlying key. A rumor may mention a place without marking it visited.
+
+**Playtest.** Cross to Murky Humid Bayou and walk north three steps to F3. Visit Tier II and compare the two floors in MENU → Atlas. Recall to Haven, reopen the game, then approach the Gate and select Atlas → Recent visits → Murky Humid Bayou → Attune. Check that the Gate waits on Cross. Try loading a pre-expedition save. [Journal tests](tests/atlas.mjs) and [browser journey](tests/atlas.py) cover the records and controls.
 
 ## W6 · Regional atmosphere
 

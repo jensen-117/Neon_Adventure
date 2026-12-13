@@ -65,6 +65,7 @@ test('large journal with every destination and all six saves', async () => {
   const base = createInitialState();
   for (const key of Object.values(catalog).flat()) {
     const {world} = deployToBiome(createInitialState(),parseAddress(key)).state;
+    base.world.sequence = world.sequence;
     Object.assign(base.world.regions,world.regions);
     Object.assign(base.world.charts,world.charts);
   }

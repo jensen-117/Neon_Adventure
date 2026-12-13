@@ -78,7 +78,7 @@ def check(page):
             if title != "Peat Swamps":
                 keys("Enter", "s")
         # Reopen the wheel and return its selection to Plains for the next size.
-        keys("Enter", "s", "Escape")
+        keys("Enter", "s", "s", "Escape")
     page.emulate_media(reduced_motion="no-preference")
     keys("Enter", "Enter", "w", "Enter", "d")
     page.emulate_media(reduced_motion="reduce")

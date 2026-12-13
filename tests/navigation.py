@@ -63,21 +63,21 @@ def exercise(page, touch):
     assert page.inner_text("#menu-title") == "HAVEN AVENUE"
 
     page.locator(".menu-item").first.click()
-    page.locator(".menu-item").last.click()
+    page.locator(".menu-item").filter(has_text="PEAT SWAMPS").click()
     press("w", "Enter", "m", "w", "w", "w", "x")
     assert page.inner_text("#map-title") == "PEAT SWAMPS"
     press("Enter", "x", "y", "i", "c", "p", "Escape")
     assert "TIER I" in page.inner_text("#map-title")
     press("w", "w", "w", "w", "Enter", "w")
     assert "TIER II" in page.inner_text("#map-title")
-    assert page.inner_text("#map-status") == "2 CHARTED"
+    assert page.inner_text("#map-status") == "8% CHARTED"
     press("p", "s", "s", "Enter")  # Recall from inside the second tier.
     press("Enter", "Enter", "w", "Enter", "m")
-    assert page.inner_text("#map-status") == "5 CHARTED"
+    assert page.inner_text("#map-status") == "5% CHARTED"
     press("w", "w", "w", "Enter")
-    assert page.inner_text("#map-status") == "5 CHARTED"
+    assert page.inner_text("#map-status") == "20% CHARTED"
     press("w", "w", "w", "w", "Enter")
-    assert page.inner_text("#map-status") == "2 CHARTED"
+    assert page.inner_text("#map-status") == "8% CHARTED"
     press("p", "s", "Enter")
     assert "TIER I" in page.inner_text("#map-title")
     press("p", "s", "Enter")
