@@ -2,7 +2,7 @@
 
 [Beat 0 and the three word suites](BEAT_0.md#v05--the-world) · [Ledger](LEDGER.md) · [v0.4 baseline](https://github.com/jensen-117/Neon_Adventure/tree/ee94380b8d8a703f1c02057c18b9382251487a2e)
 
-**W5 complete.** The Atlas playtest passed. Next comes W6 · Regional atmosphere.
+**W6.0–W6.1 · Swamp playtest.** [Compare the nine skies](docs/swamp.html) before extending the treatment to Plains and Forest.
 
 You remember a particular Great Cypress. Yesterday you climbed to the second tier, found the passage up, then went home. Today you can dial the same swamp, find the same tree and pick up the trail on your own chart.
 
@@ -146,7 +146,20 @@ Run `node --test tests/*.mjs`, then serve the game locally and run [the browser 
 
 ## W6 · Regional atmosphere
 
-- **Word effects.** Start with inexpensive shared parameters. Murky can darken distant water, Humid can add condensation, Bayou can favor Cypresses. Keep one-word comparisons reproducible. A different random arrangement alone does not demonstrate meaning. Respect the stored layouts when adding effects.
+| Phase | Scope |
+|---|---|
+| W6.0 | Built · Derive character, terrain and geography from the permanent address. Swamp supplies the first light profiles. |
+| W6.1 | Swamp built · Visible motion, palettes, water, and a little reflected regional light on landmarks. Playtest this first, then extend to Plains and Forest. |
+| W6.2 | Vary nearby terrain and regional silhouettes. Carry a restrained amount of local texture inside. Preserve the existing geography preferences and saved charts. |
+| W6.3 | Keep the stone wheel. Show the destination’s light and movement through its aperture as the rings turn. Reveal no sites and record no visits. |
+| W6.4 | Give arrival and occasional LOOK observations local character. Leave room for the log to breathe between observations. |
+| W6.5 | Compare one change per ring, repeat console and save checks and play the closing journey. |
+
+**Art direction.** The vista should feel appreciably alive, with stillness where a word calls for it. Keep the approved 96 × 48 display and five ambient frames per second. Reduced motion holds the scene still. Pan through a continuous 144-pixel horizon. Reflections follow the trees above them. Landmark scenes borrow regional light while retaining their own colors. The physical scene stays with the adventurer during Atlas inspection.
+
+**Swamp study.** Hold Humid Bayou fixed. Murky has dark water and hovering lights. Stagnant has gnats over a still mirror. Squelching bubbles, Rotting sheds leaves and Fetid gathers flies. Dank brings rain, Noxious lifts spores and Misty rolls banks of vapor across the trees. In Eerie a second ripple follows the first. Use [the comparison page](docs/swamp.html) to switch character, turn, step or pause without opening a save. Then cross in the game, enter a Great Cypress and return.
+
+**Keep for later.** Visibility, movement costs, encounters, hazards and other mechanical consequences are open ideas with no scheduled milestone. Atmosphere uses no world generation rolls and writes nothing into an adventure. Keep time of day separate from these palettes.
 
 ## The journey that closes v0.5
 

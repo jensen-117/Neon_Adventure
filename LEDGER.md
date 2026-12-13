@@ -1,6 +1,6 @@
 # Neon Adventure · Working ledger
 
-[Beat 0 design](BEAT_0.md) · Baseline [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · [The Machine](MACHINE.md) · v0.4 complete · [v0.5 The World](WORLD.md) · W5 complete
+[Beat 0 design](BEAT_0.md) · Baseline [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · [The Machine](MACHINE.md) · v0.4 complete · [v0.5 The World](WORLD.md) · W6.1 Swamp playtest
 
 Entries start open unless marked decided or verified. Targets indicate a useful time to revisit an item. Keep IDs stable, link fixes to commits and record the check that passed. Add discoveries from play here.
 
@@ -18,7 +18,9 @@ Entries start open unless marked decided or verified. Targets indicate a useful 
 - [x] W5.0–W5.2 · [Atlas checks](tests/atlas.mjs) and [browser journey](tests/atlas.py). Legacy records, discovery notice timing, independent floors, reloading and redialing, nested navigation and checkpoint rewind.
 - [x] W5.0–W5.2 Atlas playtest approved on device.
 - [x] W5.3–W5.5 · [Journal checks](tests/journal.mjs) and [mobile browser journey](tests/journal.py). Remote chart privacy, independent tree names, favorites, notes, discard protection, save rewind and transfer between simulated phones.
-- [ ] Check W5.5 with a phone keyboard. Rename F3 from inside Tier II, return to the live map, then redial through Favorites at the Gate.
+- [x] W5.3–W5.5 playtest approved.
+- [x] W6.0–W6.1 Swamp · [Renderer checks](tests/atmosphere.mjs) cover all 648 addresses, panning, animation and interior lighting. [Browser checks](tests/atmosphere.py) compare the study with an actual crossing, check Atlas isolation and toggle reduced motion.
+- [ ] [Swamp playtest](docs/swamp.html) · Compare the nine character runes on a phone, especially Murky, Stagnant and Eerie. Check movement and legibility before extending W6.1 to the other biomes.
 
 ## v0.4 play check
 
@@ -92,12 +94,13 @@ All seven v0.4 bugs verified. BUG-003 stays open for v0.5. [Integration notes](M
 
 ### Later ideas
 
+- Weather and terrain mechanics · Revisit possible effects on visibility, encounters and travel someday. No milestone assigned.
 - Calendar · Consider time of day, actions that cost time, weeks and months, and how the monthly Infirmary Tab works. Keep the Atlas sequence independent of simulated time.
 - Authored discoveries · A quest could reveal a proper name for a landmark the player already nicknamed. Preserve both names and the original identity.
 
 ## v0.5 planning
 
-[W series and proposed defaults](WORLD.md) · W0 through W5.5 implemented.
+[W series and proposed defaults](WORLD.md) · W0 through W5.5 complete. W6.0 and the first W6.1 biome implemented.
 
 | Work | Ledger coverage |
 |---|---|

@@ -1,3 +1,4 @@
+import { createSwamp } from './swamp.js';
 // The console's 96 × 48 pixel display. Each renderer owns its frame buffer.
 const CANVAS_W = 96;
 const CANVAS_H = 48;
@@ -380,71 +381,7 @@ export function createVistaRenderer(canvas, drawRidge) {
     }
   }
 
-  function drawSwamp(pan, stepPhase, tick) {
-    const SKY_TOP = [54, 68, 82];
-    const SKY_MIST = [122, 146, 140];
-    const MIST_PALE = [174, 192, 182];
-    const TREE_DARK = [28, 24, 22];
-    const TREE_BARK = [62, 48, 38];
-    const MOSS_HANG = [74, 102, 74];
-    const WATER_DARK = [22, 30, 26];
-    const WATER_MUD = [48, 56, 38];
-    const WATER_REFLECT = [96, 124, 122];
-    const WATER_GLINT = [184, 220, 208];
-
-    const mistShift = pan * 0.4 + tick * 0.25;
-
-    for (let y = 0; y < CANVAS_H; y++) {
-      for (let x = 0; x < CANVAS_W; x++) {
-        const wx = wrapAngle(x, pan);
-        const rad = (wx / 144) * Math.PI * 2;
-        const treeline = 25 + Math.round(Math.sin(rad * 3) * 1.5);
-
-        let rgb;
-        if (y < treeline) {
-          const skyT = y / Math.max(1, treeline);
-          rgb =
-            skyT < 0.6
-              ? ditherPick(x, y, skyT / 0.6, SKY_TOP, SKY_MIST)
-              : ditherPick(x, y, (skyT - 0.6) / 0.4, SKY_MIST, MIST_PALE);
-
-          const treeMod = (wx + 6) % 28;
-          if (y >= 6 && y <= 14 && Math.abs(treeMod - 14) < 8 - Math.abs(y - 10) * 0.7) {
-            rgb = y > 11 ? MOSS_HANG : TREE_DARK;
-          }
-          if (y > 13 && y < 21 && (treeMod === 9 || treeMod === 18) && ((y + Math.floor(wx)) % 2 === 0)) {
-            rgb = MOSS_HANG;
-          }
-          if (y >= 12 && Math.abs(treeMod - 14) <= (y > 19 ? 2 : 1)) {
-            rgb = treeMod === 14 ? TREE_BARK : TREE_DARK;
-          }
-        } else {
-          const dy = y - treeline;
-          const waterT = dy / Math.max(1, CANVAS_H - treeline);
-          const ripple = Math.sin(rad * 4 + dy * 0.9 + tick * 0.4 + stepPhase);
-          rgb =
-            ripple > 0.68
-              ? ditherPick(x, y, waterT, WATER_REFLECT, WATER_MUD)
-              : ditherPick(x, y, waterT, WATER_MUD, WATER_DARK);
-
-          if (dy > 2 && dy % 5 === 0 && hash2d(Math.floor(wx * 0.35), y + Math.floor(tick * 0.5)) > 0.92) {
-            rgb = WATER_GLINT;
-          }
-          const reedSlot = (wx + stepPhase * 5) % 19;
-          if (dy > 9 && (reedSlot === 2 || reedSlot === 3) && y > CANVAS_H - 12 + (reedSlot === 3 ? 3 : 0)) {
-            rgb = TREE_DARK;
-          }
-        }
-
-        const mx = wrapAngle(x, mistShift);
-        if (y >= 22 && y <= 26 && Math.sin((mx / 144) * Math.PI * 6) > 0.15) {
-          rgb = ditherPick(x, y, 0.35, rgb, MIST_PALE);
-        }
-
-        setPx(x, y, rgb);
-      }
-    }
-  }
+  const drawSwamp = createSwamp(setPx,hash2d);
 
   /* ==========================================================================
      Cinched-In POI Renderers
@@ -721,6 +658,17 @@ export function createVistaRenderer(canvas, drawRidge) {
   return function drawVista(scene, pan, steps, tick) {
     const draw = SCENE_DRAWERS[scene.sceneId] ?? drawCity;
     draw(pan, steps, tick, scene);
+    // Regional light reaches the landmark, but leave the dark frame and
+    // the original material colors visible through it.
+    const palette = scene.atmosphere?.light?.palette;
+    if (palette && scene.framing === 'cinched') {
+      for (let i=0; i<pixels.length; i+=4) {
+        const value = (pixels[i]+2*pixels[i+1]+pixels[i+2])/4;
+        if (value < 16) continue;
+        const tint = palette[Math.min(8,Math.round(value/26))];
+        for (let k=0;k<3;k++) pixels[i+k] = .68*pixels[i+k]+.32*tint[k];
+      }
+    }
     ctx.putImageData(frameImage, 0, 0);
   };
 }
