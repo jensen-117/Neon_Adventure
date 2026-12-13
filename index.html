@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="Neon Adventure — a late-80s handheld text-forward dungeon adventure with low-res Bayer-dithered vistas.">
+  <meta name="description" content="Neon Adventure — a late-80s handheld text-forward fantasy adventure.">
   <meta name="theme-color" content="#000000">
   <title>Neon Adventure</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23000'/%3E%3Cpath d='M1 1h14v14H1zM3 3v10h10V3z' fill='%23efe9d8' fill-rule='evenodd'/%3E%3Crect x='5' y='5' width='6' height='3' fill='%237cc8ff'/%3E%3Crect x='5' y='8' width='6' height='3' fill='%2378d948'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23000'/%3E%3Cpath d='M1 1h14v14H1zM3 3v10h10V3z' fill='%23efe9d8' fill-rule='evenodd'/%3E%3Crect x='5' y='5' width='6' height='3' fill='%237cc2ee'/%3E%3Crect x='5' y='8' width='6' height='3' fill='%23e8be52'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
@@ -35,8 +35,8 @@
     </defs>
   </svg>
 
-  <main id="console" class="console" data-theme="plains" data-framing="panoramic">
-    <h1 id="scene-title" class="sr-only">Neon Adventure — Sunlit Plains</h1>
+  <main id="console" class="console" data-theme="city" data-framing="panoramic">
+    <h1 id="scene-title" class="sr-only">Neon Adventure — Haven Avenue</h1>
 
     <!-- TOP + MIDDLE: DISPLAY FRAME -->
     <section id="screen" class="screen" aria-label="Console display">
@@ -45,7 +45,6 @@
       <svg class="corner corner--bl" aria-hidden="true"><use href="#px-corner" /></svg>
       <svg class="corner corner--br" aria-hidden="true"><use href="#px-corner" /></svg>
 
-      <!-- Hardware transition & impact veils -->
       <div id="dither-veil" class="dither-veil" aria-hidden="true"></div>
       <div id="flash-veil" class="flash-veil" aria-hidden="true"></div>
 
@@ -62,7 +61,7 @@
             width="96"
             height="48"
             role="img"
-            aria-label="Sunlit Plains panoramic horizon"
+            aria-label="Haven Avenue"
           ></canvas>
         </div>
 
@@ -123,17 +122,50 @@
         </div>
       </header>
 
-      <!-- MIDDLE: STAGE FRAME WITH SUBTLE DRIFTING BIOME PATTERN + SCROLLING LOG -->
-      <div class="stage-frame">
+      <!-- MIDDLE: MULTI-MODE STAGE (EXPLORE LOG · ACTIVE MAP · D-PAD MENUS) -->
+      <div id="stage-frame" class="stage-frame" data-stage-mode="menu">
         <div class="stage-pattern" aria-hidden="true"></div>
+
+        <!-- Mode 1: Scrolling Travel Log -->
         <section
           id="stage"
           class="stage"
-          data-mode="explore"
           aria-label="Story output"
           aria-live="polite"
         >
           <div id="log" class="log" role="log"></div>
+        </section>
+
+        <!-- Mode 2: Active Fog-of-War Grid Map -->
+        <section
+          id="map-view"
+          class="map-view"
+          aria-label="Charted terrain map"
+          hidden
+        >
+          <div class="map-header">
+            <span id="map-title" class="map-title">SUNLIT PLAINS</span>
+            <span id="map-status" class="map-status"></span>
+          </div>
+          <div class="map-board-wrap">
+            <div id="map-grid" class="map-grid" role="grid" aria-label="Discovered terrain"></div>
+          </div>
+          <p id="map-legend" class="map-legend"></p>
+        </section>
+
+        <!-- Mode 3: Diegetic D-Pad Menu (City Avenue, Rune Gate, Expedition Menu) -->
+        <section
+          id="menu-view"
+          class="menu-view"
+          aria-label="Location menu"
+          hidden
+        >
+          <div class="menu-header">
+            <h2 id="menu-title" class="menu-title">HAVEN AVENUE</h2>
+            <p id="menu-subtitle" class="menu-subtitle"></p>
+          </div>
+          <ul id="menu-list" class="menu-list" role="listbox"></ul>
+          <p id="menu-note" class="menu-note" aria-live="polite"></p>
         </section>
       </div>
     </section>
@@ -145,7 +177,7 @@
         class="btn btn-dpad btn-forward"
         type="button"
         data-action="forward"
-        aria-label="Move forward"
+        aria-label="Move forward or cursor up"
       >
         <span class="btn-glyph" aria-hidden="true">▲</span>
         <span class="btn-label">FWD</span>
@@ -168,7 +200,7 @@
           class="btn btn-confirm"
           type="button"
           data-action="confirm"
-          aria-label="Confirm or inspect"
+          aria-label="Confirm or interact"
         >
           <span class="btn-confirm-ring" aria-hidden="true"></span>
           <span class="btn-label">ACT</span>
@@ -191,7 +223,7 @@
         class="btn btn-dpad btn-turn-180"
         type="button"
         data-action="turn-180"
-        aria-label="Turn 180 degrees"
+        aria-label="Turn 180 degrees or cursor down"
       >
         <span class="btn-glyph" aria-hidden="true">▼</span>
         <span class="btn-label">180°</span>
@@ -222,7 +254,7 @@
         class="btn btn-util btn-map"
         type="button"
         data-action="map"
-        aria-label="Map"
+        aria-label="Toggle map"
       >
         <span class="btn-label">MAP</span>
       </button>

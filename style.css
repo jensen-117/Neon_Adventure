@@ -1,60 +1,69 @@
 /* ==========================================================================
-   Neon Adventure — Late-80s Handheld Console Stylesheet (v0.2)
-   Stark 2-Bit Console Chrome + Multi-Color Bayer-Dithered Viewport Window
-   + Subtle Drifting Geometric Biome Backdrops on the Text Stage.
+   Neon Adventure — Late-80s Warm-Fantasy Handheld Console Stylesheet (v0.3)
+   Stark 2-Bit Console Chrome + Classic Warm-Fantasy Low-Res Canvas Window
+   + Multi-Mode Middle Stage (Explore Log, Active Fog-of-War Map, D-Pad Menus).
    ========================================================================== */
 
 :root {
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --font-display: 'Silkscreen', 'IBM Plex Mono', ui-monospace, monospace;
 
-  /* 2-Bit Console Chrome Tokens */
+  /* 2-Bit Console Chrome Tokens (warm bone & deep slate-black) */
   --void: #000000;
-  --ink: #efe9d8;
-  --ink-dim: #979182;
-  --ink-shadow: #575349;
-  --accent: #ffd84a;
-  --danger: #ff4560;
+  --ink: #efe7d2;
+  --ink-dim: #9c927d;
+  --ink-shadow: #575044;
+  --accent: #e8b85a;
+  --danger: #e2534d;
 
-  /* Stage Biome Backdrop Defaults (overridden per master biome) */
-  --stage-bg: #081509;
-  --stage-pattern-opacity: 0.2;
+  /* Stage Biome Backdrop Defaults */
+  --stage-bg: #0c0a08;
+  --stage-pattern-opacity: 0.22;
   --stage-pattern-size: 32px;
   --stage-pattern: none;
 
   /* 1-Bit Pixel Dither Patterns */
-  --dither-25: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='1' height='1' fill='%23efe9d8' fill-opacity='0.22'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%23efe9d8' fill-opacity='0.22'/%3E%3C/svg%3E");
-  --dither-50: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='2' height='2' fill='%23efe9d8'/%3E%3Crect x='2' y='2' width='2' height='2' fill='%23efe9d8'/%3E%3C/svg%3E");
+  --dither-25: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='1' height='1' fill='%23efe7d2' fill-opacity='0.22'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%23efe7d2' fill-opacity='0.22'/%3E%3C/svg%3E");
+  --dither-50: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='2' height='2' fill='%23efe7d2'/%3E%3Crect x='2' y='2' width='2' height='2' fill='%23efe7d2'/%3E%3C/svg%3E");
 }
 
-/* Master Biome Theme: Sunlit Plains (warm gold signal + drifting 3-tuft spring grass) */
+/* Hub City Theme: Warm Lantern Gold + Drifting Cobblestone Pattern */
+[data-theme='city'] {
+  --accent: #e8b85a;
+  --stage-bg: #0e0b08;
+  --stage-pattern-opacity: 0.2;
+  --stage-pattern-size: 36px;
+  --stage-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' shape-rendering='crispEdges'%3E%3Crect x='1' y='2' width='7' height='4' fill='none' stroke='%23b89668' stroke-width='1'/%3E%3Crect x='10' y='2' width='6' height='4' fill='none' stroke='%23b89668' stroke-width='1'/%3E%3Crect x='5' y='10' width='7' height='4' fill='none' stroke='%23b89668' stroke-width='1'/%3E%3Crect x='14' y='10' width='3' height='4' fill='none' stroke='%23b89668' stroke-width='1'/%3E%3C/svg%3E");
+}
+
+/* Sunlit Plains Theme: Warm Wheat Gold + Drifting 3-Tuft Spring Grass */
 [data-theme='plains'] {
-  --accent: #ffd84a;
-  --stage-bg: #09170a;
-  --stage-pattern-opacity: 0.26;
+  --accent: #e8be52;
+  --stage-bg: #091509;
+  --stage-pattern-opacity: 0.25;
   --stage-pattern-size: 32px;
-  --stage-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Crect x='3' y='10' width='1' height='3' fill='%2359df64'/%3E%3Crect x='2' y='9' width='1' height='1' fill='%2359df64'/%3E%3Crect x='5' y='8' width='1' height='5' fill='%2378f06e'/%3E%3Crect x='7' y='10' width='1' height='3' fill='%2359df64'/%3E%3Crect x='8' y='9' width='1' height='1' fill='%2359df64'/%3E%3Crect x='11' y='3' width='1' height='2' fill='%2359df64'/%3E%3Crect x='13' y='2' width='1' height='3' fill='%2378f06e'/%3E%3Crect x='15' y='3' width='1' height='2' fill='%2359df64'/%3E%3C/svg%3E");
+  --stage-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Crect x='3' y='10' width='1' height='3' fill='%2356cc5c'/%3E%3Crect x='2' y='9' width='1' height='1' fill='%2356cc5c'/%3E%3Crect x='5' y='8' width='1' height='5' fill='%2378de66'/%3E%3Crect x='7' y='10' width='1' height='3' fill='%2356cc5c'/%3E%3Crect x='8' y='9' width='1' height='1' fill='%2356cc5c'/%3E%3Crect x='11' y='3' width='1' height='2' fill='%2356cc5c'/%3E%3Crect x='13' y='2' width='1' height='3' fill='%2378de66'/%3E%3Crect x='15' y='3' width='1' height='2' fill='%2356cc5c'/%3E%3C/svg%3E");
 }
 
-/* Master Biome Theme: Deep Forest (emerald signal + drifting geometric pine chevrons) */
+/* Deep Forest Theme: Classic Woodland Emerald + Drifting Pine Chevrons */
 [data-theme='forest'] {
-  --accent: #4be884;
-  --stage-bg: #05110a;
+  --accent: #56c478;
+  --stage-bg: #06100a;
   --stage-pattern-opacity: 0.24;
   --stage-pattern-size: 36px;
-  --stage-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' shape-rendering='crispEdges'%3E%3Crect x='4' y='3' width='1' height='1' fill='%233fd174'/%3E%3Crect x='3' y='4' width='3' height='1' fill='%233fd174'/%3E%3Crect x='2' y='5' width='5' height='1' fill='%232fa85b'/%3E%3Crect x='4' y='6' width='1' height='2' fill='%23704d2c'/%3E%3Crect x='13' y='11' width='1' height='1' fill='%233fd174'/%3E%3Crect x='12' y='12' width='3' height='1' fill='%233fd174'/%3E%3Crect x='11' y='13' width='5' height='1' fill='%232fa85b'/%3E%3Crect x='13' y='14' width='1' height='2' fill='%23704d2c'/%3E%3C/svg%3E");
+  --stage-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' shape-rendering='crispEdges'%3E%3Crect x='4' y='3' width='1' height='1' fill='%2346ba6c'/%3E%3Crect x='3' y='4' width='3' height='1' fill='%2346ba6c'/%3E%3Crect x='2' y='5' width='5' height='1' fill='%23328f52'/%3E%3Crect x='4' y='6' width='1' height='2' fill='%23704d2c'/%3E%3Crect x='13' y='11' width='1' height='1' fill='%2346ba6c'/%3E%3Crect x='12' y='12' width='3' height='1' fill='%2346ba6c'/%3E%3Crect x='11' y='13' width='5' height='1' fill='%23328f52'/%3E%3Crect x='13' y='14' width='1' height='2' fill='%23704d2c'/%3E%3C/svg%3E");
 }
 
-/* Master Biome Theme: Peat Swamps (wisp-teal signal + drifting marsh ripples & pale specks) */
+/* Peat Swamps Theme: Pale Marsh Teal + Drifting Ripples */
 [data-theme='swamp'] {
-  --accent: #5cf2cc;
+  --accent: #63bfa8;
   --stage-bg: #07100c;
   --stage-pattern-opacity: 0.24;
   --stage-pattern-size: 40px;
-  --stage-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' shape-rendering='crispEdges'%3E%3Crect x='2' y='6' width='4' height='1' fill='%234ab596'/%3E%3Crect x='7' y='5' width='2' height='1' fill='%234ab596'/%3E%3Crect x='12' y='14' width='5' height='1' fill='%234ab596'/%3E%3Crect x='14' y='4' width='1' height='1' fill='%2399ffe0'/%3E%3Crect x='5' y='15' width='1' height='1' fill='%2385c452'/%3E%3C/svg%3E");
+  --stage-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' shape-rendering='crispEdges'%3E%3Crect x='2' y='6' width='4' height='1' fill='%234ea38a'/%3E%3Crect x='7' y='5' width='2' height='1' fill='%234ea38a'/%3E%3Crect x='12' y='14' width='5' height='1' fill='%234ea38a'/%3E%3Crect x='14' y='4' width='1' height='1' fill='%23a6ebd8'/%3E%3Crect x='5' y='15' width='1' height='1' fill='%2385b858'/%3E%3C/svg%3E");
 }
 
-/* Cinched-In POI Framing: deepens & quiets the middle stage for enclosed interiors/vignettes */
+/* Cinched-In POI Framing darkens & quiets the stage backdrop */
 [data-framing='cinched'] {
   --stage-bg: #030404;
   --stage-pattern-opacity: 0.08;
@@ -131,7 +140,7 @@ body {
 }
 
 /* ==========================================================================
-   Display Frame (1-Bit Ornate Pixel Border + Subtle Monitor Scanlines)
+   Display Frame (1-Bit Ornate Pixel Border + Subtle Scanlines)
    ========================================================================== */
 
 .screen {
@@ -156,7 +165,7 @@ body {
   background: repeating-linear-gradient(
     to bottom,
     transparent 0 2px,
-    rgba(0, 0, 0, 0.14) 2px 3px
+    rgba(0, 0, 0, 0.13) 2px 3px
   );
   pointer-events: none;
   z-index: 6;
@@ -191,7 +200,6 @@ body {
 .pip--bl { bottom: -1px; left: -1px; transform: scaleY(-1); }
 .pip--br { bottom: -1px; right: -1px; transform: scale(-1, -1); }
 
-/* Ordered Bayer Dither-Dissolve Veil (biome & POI switches) */
 .dither-veil {
   position: absolute;
   inset: 0;
@@ -214,7 +222,6 @@ body {
   100% { opacity: 0; }
 }
 
-/* Crisp 1-bit Bone Flash Veil (wall bumps — preserves multi-color canvas palette) */
 .flash-veil {
   position: absolute;
   inset: 0;
@@ -236,7 +243,7 @@ body {
 }
 
 /* ==========================================================================
-   Header: Full-Bleed Low-Res Vista Canvas (Left) + Compass Dial (Right)
+   Header: Full-Bleed Low-Res Vista Canvas + Locked-In Compass Dial
    ========================================================================== */
 
 .screen-header {
@@ -276,10 +283,6 @@ body {
   100% { transform: translateX(0); clip-path: none; }
 }
 
-/* ==========================================================================
-   Rotating-Dial Compass (Locked In: Upright-Orbiting Cardinals)
-   ========================================================================== */
-
 .compass-panel {
   position: relative;
   display: flex;
@@ -300,19 +303,9 @@ body {
   overflow: visible;
 }
 
-.compass-outer {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 2;
-}
-
-.compass-index {
-  fill: var(--accent);
-}
-
-.compass-notch {
-  fill: var(--ink);
-}
+.compass-outer { fill: none; stroke: var(--ink); stroke-width: 2; }
+.compass-index { fill: var(--accent); }
+.compass-notch { fill: var(--ink); }
 
 .compass-dial {
   --dial-angle: 0deg;
@@ -323,27 +316,10 @@ body {
   will-change: transform;
 }
 
-.compass-ring {
-  fill: none;
-  stroke: var(--ink-dim);
-  stroke-width: 1.5;
-  stroke-dasharray: 4 3;
-}
-
-.compass-inner {
-  fill: none;
-  stroke: var(--ink-dim);
-  stroke-width: 1.5;
-}
-
-.compass-subtick {
-  stroke: var(--ink-dim);
-  stroke-width: 1.5;
-}
-
-.compass-hub {
-  fill: var(--accent);
-}
+.compass-ring { fill: none; stroke: var(--ink-dim); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.compass-inner { fill: none; stroke: var(--ink-dim); stroke-width: 1.5; }
+.compass-subtick { stroke: var(--ink-dim); stroke-width: 1.5; }
+.compass-hub { fill: var(--accent); }
 
 .compass-cardinal-group {
   transform-box: fill-box;
@@ -352,30 +328,13 @@ body {
   transition: transform 240ms cubic-bezier(0.2, 0.9, 0.3, 1);
 }
 
-.compass-pill {
-  fill: var(--void);
-  stroke: transparent;
-  stroke-width: 1.5;
-}
-
-.compass-cardinal {
-  font-family: var(--font-display);
-  font-size: 13px;
-  font-weight: 700;
-  fill: var(--ink-dim);
-}
-
-.compass-cardinal-group.is-active .compass-pill {
-  fill: var(--accent);
-  stroke: var(--void);
-}
-
-.compass-cardinal-group.is-active .compass-cardinal {
-  fill: var(--void);
-}
+.compass-pill { fill: var(--void); stroke: transparent; stroke-width: 1.5; }
+.compass-cardinal { font-family: var(--font-display); font-size: 13px; font-weight: 700; fill: var(--ink-dim); }
+.compass-cardinal-group.is-active .compass-pill { fill: var(--accent); stroke: var(--void); }
+.compass-cardinal-group.is-active .compass-cardinal { fill: var(--void); }
 
 /* ==========================================================================
-   Main Stage (Tinted Biome Backdrop + Slowly Scrolling Pixel Pattern + Log)
+   Middle Stage Frame (Explore Log · Active Map · D-Pad Menu)
    ========================================================================== */
 
 .stage-frame {
@@ -389,7 +348,6 @@ body {
   transition: background-color 260ms ease;
 }
 
-/* Slowly drifting geometric biome tile pattern anchored behind the scrollable log */
 .stage-pattern {
   position: absolute;
   inset: -64px;
@@ -405,14 +363,11 @@ body {
 }
 
 @keyframes stage-drift {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(32px, 32px, 0);
-  }
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(32px, 32px, 0); }
 }
 
+/* Mode 1: Scrolling Travel Log */
 .stage {
   position: relative;
   z-index: 1;
@@ -427,18 +382,15 @@ body {
   scrollbar-color: var(--ink) var(--void);
 }
 
-.stage::-webkit-scrollbar {
-  width: 6px;
+.stage[hidden],
+.map-view[hidden],
+.menu-view[hidden] {
+  display: none;
 }
 
-.stage::-webkit-scrollbar-track {
-  background: var(--void);
-  border-left: 1px solid var(--ink-shadow);
-}
-
-.stage::-webkit-scrollbar-thumb {
-  background: var(--ink);
-}
+.stage::-webkit-scrollbar { width: 6px; }
+.stage::-webkit-scrollbar-track { background: var(--void); border-left: 1px solid var(--ink-shadow); }
+.stage::-webkit-scrollbar-thumb { background: var(--ink); }
 
 .log {
   margin-top: auto;
@@ -481,41 +433,241 @@ body {
   text-shadow: 0 1px 0 #000;
 }
 
-.log-entry--system {
+.log-entry--system { color: var(--ink-dim); font-size: 0.8rem; }
+.log-entry--biome { padding: 4px 0 4px 8px; border-left: 3px solid var(--accent); }
+.log-entry--poi { padding: 5px 7px; border-left: 3px solid var(--accent); background: rgba(0, 0, 0, 0.58); }
+.log-prefix { color: var(--accent); margin-right: 6px; font-weight: 700; }
+.log-entry--blocked .log-prefix { color: var(--danger); }
+
+/* Mode 2: Active Fog-of-War Grid Map */
+.map-view {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  gap: 8px;
+  background: rgba(0, 0, 0, 0.72);
+}
+
+.map-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--ink-shadow);
+}
+
+.map-title {
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.map-status {
+  font-family: var(--font-display);
+  font-size: 0.6rem;
   color: var(--ink-dim);
-  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
 }
 
-.log-entry--biome {
-  padding: 4px 0 4px 8px;
-  border-left: 3px solid var(--accent);
+.map-board-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.log-entry--poi {
-  padding: 5px 7px;
-  border-left: 3px solid var(--accent);
-  background: rgba(0, 0, 0, 0.55);
+.map-grid {
+  display: grid;
+  width: min(100%, 286px);
+  aspect-ratio: 1 / 1;
+  gap: 3px;
+  padding: 6px;
+  border: 2px solid var(--ink);
+  background: var(--void);
 }
 
-.log-entry--blocked {
+.map-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  line-height: 1;
+  user-select: none;
+  border: 1px solid #1d1a16;
+  background-color: #060605;
+  background-image: var(--dither-25);
+  background-size: 4px 4px;
+  color: transparent;
+}
+
+.map-cell--visited {
+  background-image: none;
+  background-color: #161410;
+  border-color: var(--ink-dim);
   color: var(--ink);
 }
 
-.log-prefix {
+.map-cell--landmark {
+  border-color: var(--accent);
   color: var(--accent);
-  margin-right: 6px;
-  font-weight: 700;
+  background-color: #1c1912;
 }
 
-.log-entry--blocked .log-prefix {
-  color: var(--danger);
+.map-cell--player {
+  background-image: none;
+  background-color: var(--accent);
+  border-color: var(--ink);
+  color: var(--void);
 }
 
-/* Text Juice Hooks (used with restraint on meaningful beats) */
-.fx-highlight {
-  color: var(--accent);
-  font-weight: 700;
+.map-grid--large .map-cell {
+  font-size: 0.72rem;
 }
+
+.map-grid--small .map-cell {
+  font-size: 1.05rem;
+}
+
+.map-legend {
+  margin: 0;
+  min-height: 1.4em;
+  font-size: 0.74rem;
+  color: var(--ink-dim);
+  text-align: center;
+  line-height: 1.35;
+}
+
+/* Mode 3: Diegetic D-Pad Menu (City Avenue, Rune Gate, Expedition Menu) */
+.menu-view {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 12px 10px;
+  gap: 10px;
+  background: rgba(0, 0, 0, 0.56);
+  overflow-y: auto;
+}
+
+.menu-header {
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--ink-shadow);
+}
+
+.menu-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+
+.menu-subtitle {
+  margin: 4px 0 0;
+  font-size: 0.78rem;
+  color: var(--ink-dim);
+  line-height: 1.4;
+}
+
+.menu-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 10px;
+  font-family: var(--font-mono);
+  text-align: left;
+  background: rgba(0, 0, 0, 0.72);
+  color: var(--ink);
+  border: 2px solid var(--ink-shadow);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.menu-item.is-selected {
+  border-color: var(--accent);
+  background: var(--void);
+  box-shadow: 0 2px 0 var(--ink-shadow);
+}
+
+.menu-item.is-muted .menu-item-name {
+  color: var(--ink-dim);
+}
+
+.menu-item.is-selected .menu-item-name {
+  color: var(--accent);
+}
+
+.menu-cursor {
+  flex: 0 0 14px;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  color: var(--accent);
+}
+
+.menu-item-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.menu-item-name {
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  color: var(--ink);
+}
+
+.menu-item-sub {
+  font-size: 0.74rem;
+  color: var(--ink-dim);
+}
+
+.menu-swatch {
+  flex: 0 0 10px;
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--ink);
+}
+
+.menu-note {
+  margin: auto 0 0;
+  padding-top: 8px;
+  border-top: 1px dashed var(--ink-shadow);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--ink);
+  min-height: 2.8em;
+}
+
+/* Text Juice Hooks */
+.fx-highlight { color: var(--accent); font-weight: 700; }
 
 .fx-badge {
   display: inline-block;
@@ -556,9 +708,7 @@ body {
   text-shadow: none;
 }
 
-.fx-dim {
-  color: var(--ink-dim);
-}
+.fx-dim { color: var(--ink-dim); }
 
 .fx-tremor {
   display: inline-block;
@@ -583,15 +733,9 @@ body {
   animation: cursor-blink 520ms steps(2, start) infinite;
 }
 
-.fx-shake {
-  animation: hit-shake 200ms steps(1) both;
-}
+.fx-shake { animation: hit-shake 200ms steps(1) both; }
 
-@keyframes cursor-blink {
-  0%, 49% { opacity: 1; }
-  50%, 100% { opacity: 0; }
-}
-
+@keyframes cursor-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
 @keyframes hit-shake {
   0% { transform: translate(0, 0); }
   20% { transform: translate(-5px, 1px); }
@@ -602,7 +746,7 @@ body {
 }
 
 /* ==========================================================================
-   Bottom Section: 1-Bit Mechanical Thumb Deck (Unchanged Proven Ergonomics)
+   Bottom Section: 1-Bit Mechanical Thumb Deck
    ========================================================================== */
 
 .controls {
@@ -642,14 +786,8 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-.btn:hover {
-  border-color: var(--accent);
-}
-
-.btn:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
+.btn:hover { border-color: var(--accent); }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .btn:active,
 .btn.is-pressed {
@@ -749,21 +887,14 @@ body {
   box-shadow: 0 2px 0 var(--ink-shadow);
 }
 
-.btn-util .btn-label {
-  font-size: 0.52rem;
-  letter-spacing: 0.03em;
+.btn-util.is-toggled {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
-.btn-util:hover {
-  color: var(--ink);
-  border-color: var(--ink);
-}
-
-.btn-util:active,
-.btn-util.is-pressed {
-  transform: translateY(2px);
-  box-shadow: 0 0 0 var(--ink-shadow);
-}
+.btn-util .btn-label { font-size: 0.52rem; letter-spacing: 0.03em; }
+.btn-util:hover { color: var(--ink); border-color: var(--ink); }
+.btn-util:active, .btn-util.is-pressed { transform: translateY(2px); box-shadow: 0 0 0 var(--ink-shadow); }
 
 .btn-menu { grid-column: 1 / 2; grid-row: 3; }
 .btn-back { grid-column: 2 / 3; grid-row: 3; }
@@ -779,48 +910,15 @@ body {
   box-shadow: none;
 }
 
-.btn-blank:active,
-.btn-blank.is-pressed {
-  transform: translateY(1px);
-  background: var(--ink-shadow);
-  border-color: var(--ink-dim);
-  color: var(--void);
-}
-
-/* Compact Height Safeguard */
 @media (max-height: 680px) {
-  .screen-header {
-    grid-template-columns: minmax(0, 1fr) 98px;
-  }
-
-  .vista-panel,
-  .compass-panel {
-    height: 98px;
-  }
-
-  .compass-svg {
-    max-width: 88px;
-  }
-
-  .controls {
-    grid-template-rows: 50px 76px 50px;
-    gap: 6px;
-    padding: 6px 6px 8px;
-  }
-
-  .confirm-well {
-    width: 76px;
-    height: 76px;
-  }
-
-  .btn-confirm {
-    width: 68px;
-    height: 68px;
-  }
-
-  .btn-util {
-    height: 40px;
-  }
+  .screen-header { grid-template-columns: minmax(0, 1fr) 98px; }
+  .vista-panel, .compass-panel { height: 98px; }
+  .compass-svg { max-width: 88px; }
+  .controls { grid-template-rows: 50px 76px 50px; gap: 6px; padding: 6px 6px 8px; }
+  .confirm-well { width: 76px; height: 76px; }
+  .btn-confirm { width: 68px; height: 68px; }
+  .btn-util { height: 40px; }
+  .map-grid { width: min(100%, 238px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
