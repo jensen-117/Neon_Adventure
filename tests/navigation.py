@@ -4,7 +4,6 @@ from playwright.sync_api import sync_playwright
 
 
 def exercise(page, touch):
-    page.add_init_script("Date.now = () => 117")
     page.goto(os.getenv("GAME_URL", "http://localhost:8000"))
     page.evaluate("document.fonts.ready")
     names = dict(w="forward", d="turn-right", a="turn-left", s="turn-180",
@@ -42,7 +41,7 @@ def exercise(page, touch):
     assert "Return Rune" in chart()[1]
     press("w", "Enter")
     assert "Clear ground" in chart()[1]
-    press("w", "w", "d", "w", "w")
+    press("s", "w", "d", "w")  # Merchant at (4,5)
     assert "Merchant Train" in chart()[1]
     press("Enter")
     merchant = chart()
@@ -61,9 +60,21 @@ def exercise(page, touch):
 
     page.locator(".menu-item").first.click()
     page.locator(".menu-item").last.click()
-    press("w", "Enter", "m", "a", "w", "w", "a", "w", "x")
+    press("w", "Enter", "m", "w", "w", "w", "x")
     assert page.inner_text("#map-title") == "PEAT SWAMPS"
     press("Enter", "x", "y", "i", "c", "p", "Escape")
+    assert "TIER I" in page.inner_text("#map-title")
+    press("w", "w", "w", "w", "Enter", "w")
+    assert "TIER II" in page.inner_text("#map-title")
+    assert page.inner_text("#map-status") == "2 CHARTED"
+    press("p", "s", "s", "Enter")  # Recall from inside the second tier.
+    press("Enter", "Enter", "w", "Enter", "m")
+    assert page.inner_text("#map-status") == "5 CHARTED"
+    press("w", "w", "w", "Enter")
+    assert page.inner_text("#map-status") == "5 CHARTED"
+    press("w", "w", "w", "w", "Enter")
+    assert page.inner_text("#map-status") == "2 CHARTED"
+    press("p", "s", "Enter")
     assert "TIER I" in page.inner_text("#map-title")
     press("p", "s", "Enter")
     assert mode() == "map" and "Great Cypress" in chart()[1]

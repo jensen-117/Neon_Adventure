@@ -2,7 +2,7 @@
 
 [Beat 0 and the three word suites](BEAT_0.md#v05--the-world) · [Ledger](LEDGER.md) · [v0.4 baseline](https://github.com/jensen-117/Neon_Adventure/tree/ee94380b8d8a703f1c02057c18b9382251487a2e)
 
-**W0 and W1 built. Pause for the Gate playtest.** The address is stable. Expeditions still use v0.4 geography until W2. Reloading clears dial choices and visits. W2–W6 remain ahead.
+**W0–W3 built. Gate approved. Pause for a return trip.** Reloading reproduces the terrain and clears personal history until W4. W5 adds the Atlas. W6 brings the words to life.
 
 You remember a particular Great Cypress. Yesterday you climbed to the second tier, found the passage up, then went home. Today you can dial the same swamp, find the same tree and pick up the trail on your own chart.
 
@@ -57,13 +57,19 @@ The Atlas sits alongside the biome choices in W5. Choosing an entry fills the di
 | What does the Atlas record? | One entry per visited address. Show chart progress and discovered landmarks with map coordinates, plus deepest visited tier or depth. Most recent first. | Two Great Cypresses can be told apart. Known but unvisited leads can be added later. An example address learned from a rumor need not teach its individual words. |
 | What survives a world update? | Keep the first generated layout of each visited map and store personal changes separately. Pin the region's generation version for future floors. | Previously charted stairs stay put. Before retiring an old generator, migrate its regions or preserve the old rules for unopened interiors. |
 
-## Engineering notes
+## W2 and W3 · Returning to a place
 
-- **Identity.** Use stable text keys such as `swamp/murky/humid/bayou`. Derive a landmark key from that address and a stable site ID or its original coordinates. Append the floor number for interiors. An address is the lookup key. A numeric seed is only a generator input. Test for seed collisions across the small catalog. Keep separate random streams for geography and cosmetic variation.
-- **Current seams.** In v0.4, `activateRuneDeployment` goes straight from biome to expedition. The generators and entry functions in `engine.js` default to the clock. `retreatLayer` discards the child and `returnToCity` clears the stack. Preserve those stack semantics and move ownership of lasting knowledge into the world record. Keep `viewport.js` for screen history.
-- **Regression fixtures.** Both `tests/navigation.py` and `tests/console.py` rely on a clock frozen at 117. Before switching generation, preserve the intent of those tests with named fixture addresses and verified routes. Keep normal play and both preview URLs working during the transition.
+**Density.** On the first generator version, a seeded roll chooses 4–10 landmarks uniformly 90% of the time. The remaining 10% roll 1–15 uniformly, including the middle results. Of 2,025 regions, 190 took the d15 roll. Fifteen have one landmark and eleven have fifteen. The Return Rune is separate. At least one landmark is two or three steps away. Start with three steps between sites and relax spacing only if needed.
+
+**Geography.** Each geography word gives one site type three extra tickets in the biome pool. A Bayou favors Great Cypresses. A Fen favors Wisp Fens. Any eligible site can still appear. See [world.js](world.js) for all 25 preferences. Keep the world version, address, coordinate and tier in mind when changing generation. The 38,561 region, site and floor keys in version one have distinct layout seeds. Flavor and density have independent streams.
+
+**Memory.** The engine records visits by address, with a chart per region and floor. For example, `swamp/murky/humid/bayou@5,2/2` is Tier II of the northern Cypress. Charts keep revealed cells and sparse object changes outside the travel stack. Ordinary reentry starts at the threshold facing north. Withdrawing restores the parent position and facing. Only a new crossing increments visits. Random Attunement and the dial read the same records.
+
+**Playtest.** Cross to Murky Humid Bayou. Open MAP, walk north three times, ACT, walk north four times and ACT again. Explore Tier II. Recall through MENU, then cross again and compare both charts. Try a different tree. In a fresh tab the same paths should work with a clean chart. [World checks](tests/world.mjs) cover this route and a detour through the Forest. [Navigation](tests/navigation.py) checks keyboard and touch. [Console](tests/console.py) also verifies stable map bounds.
+
+## Engineering notes for W4 onward
+
 - **Saving.** Start with one browser-local profile on the same origin. Consider IndexedDB for per-region records and atomic updates. Save meaningful changes as they occur. Keep separate save-format and generation versions. Never silently overwrite an unreadable or newer save. Surface unavailable storage, quota exhaustion and failed writes. Test interrupted writes, a previous version, missing data and preview isolation. Local browser data can be cleared and does not automatically follow someone to another device.
-- **History.** W3 can verify a changed object using a test fixture. No need to invent an inventory or quest system. Count a region visit on actual entry. Resuming, browsing and moving between floors do not increment it.
 - **Word effects.** Start with inexpensive shared parameters. Murky can darken distant water, Humid can add condensation, Bayou can favor Cypresses. Keep one-word comparisons reproducible. A different random arrangement alone does not demonstrate meaning. Establish any placement rules that affect saved layouts before W4 freezes the first generator version.
 
 ## The journey that closes v0.5

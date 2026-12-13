@@ -1,9 +1,9 @@
 import { RINGS, catalog, defaults, parseAddress, spin, suites, turnRing, worldSize } from './addresses.js';
 
-// The dial remembers adjustments separately from actual crossings. W3/W4 will own history.
-export function createGate(host, dispatch, reducedMotion) {
+// The dial remembers adjustments separately from actual crossings. The engine owns history.
+export function createGate(host, dispatch, reducedMotion, visitedKeys) {
   const last = { ...defaults };
-  const visited = new Set();
+
   let angle = 0;
   const dial = document.createElement('section');
   dial.className = 'dial';
@@ -43,6 +43,7 @@ export function createGate(host, dispatch, reducedMotion) {
     if (dial.hidden) return;
     const { biome, address, cursor } = frame;
     const keys = catalog[biome.id];
+    const visited = visitedKeys();
     const count = keys.filter(key => visited.has(key)).length;
     dial.querySelector('.dial-top span').textContent = biome.name;
     dial.querySelector('.dial-top span:last-child').textContent = count + '/' + keys.length + ' visited';
@@ -77,7 +78,7 @@ export function createGate(host, dispatch, reducedMotion) {
   function input(frame, action, index) {
     if (action === 'back' || action === 'menu') return 'close';
     if (action === 'use') {
-      const key = spin(catalog[frame.biome.id], frame.address.key, visited);
+      const key = spin(catalog[frame.biome.id], frame.address.key, visitedKeys());
       frame.cursor = 0;
       tune(frame, parseAddress(key), 'spin');
     } else if (action === 'forward' || action === 'turn-180') {
@@ -106,9 +107,9 @@ export function createGate(host, dispatch, reducedMotion) {
   }
 
   function stats() {
+    const visited = visitedKeys();
     return `This session · ${visited.size}/${worldSize} visited (${(100*visited.size/worldSize).toFixed(2)}%)`;
   }
   return { open, render, input, list, choose, stats,
-    visit: address => visited.add(address.key),
     angle: () => angle };
 }

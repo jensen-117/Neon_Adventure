@@ -78,7 +78,8 @@ let ambientTick = 0;
 let activeTypewriter = null;
 let lastStepIndex = -1;
 
-const gate = createGate(dom.stageFrame, dispatchAction, prefersReducedMotion);
+const gate = createGate(dom.stageFrame, dispatchAction, prefersReducedMotion,
+  () => new Set(Object.keys(state.world.regions)));
 const viewer = createViewport({ id: 'city' });
 let cityNote = 'Select a destination along the avenue.';
 
@@ -353,6 +354,7 @@ function renderMapView() {
     }
   }
 
+  dom.mapLegend.scrollTop = 0;
   if (viewer.active.reply) {
     dom.mapLegend.textContent = viewer.active.reply;
     return;
@@ -464,11 +466,8 @@ function dialInput(action, index) {
 }
 
 function activateRuneDeployment(address) {
-  const chosen = RUNE_DESTINATIONS[state.runeCursor] ?? RUNE_DESTINATIONS[0];
-  const deployed = deployToBiome(state, chosen.id);
-  // W1 labels the existing expedition. W2 will derive its geography from the key.
-  state = { ...deployed.state, address };
-  gate.visit(address);
+  const deployed = deployToBiome(state, address);
+  state = deployed.state;
   viewer.reset({ id: 'log' });
   lastStepIndex = -1;
   syncCompassToFacing(deployed.frame.facing);
@@ -738,6 +737,7 @@ function chartReply(text) {
   if (viewer.active.id !== 'map') return;
   viewer.active.reply = text;
   dom.mapLegend.textContent = text;
+  dom.mapLegend.scrollTop = 0;
 }
 
 function observe() {

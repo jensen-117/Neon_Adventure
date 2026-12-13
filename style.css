@@ -543,7 +543,11 @@ body {
 
 .map-legend {
   margin: 0;
-  min-height: 1.4em;
+  /* Keep the chart still as terrain hints give way to longer LOOK replies. */
+  flex: 0 0 5.4em;
+  min-height: 0;
+  overflow-y: auto;
+  touch-action: pan-y;
   font-size: 0.74rem;
   color: var(--ink-dim);
   text-align: center;
@@ -919,6 +923,7 @@ body {
   .vista-panel, .compass-panel { height: 98px; }
   .compass-svg { max-width: 88px; }
   .map-view { padding: 5px; gap: 4px; }
+  .map-legend { font-size: 11px; }
   .map-grid { gap: 1px; padding: 2px; }
   .map-grid--large .map-cell { font-size: min(12px, 7cqh); }
 }

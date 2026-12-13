@@ -1,5 +1,7 @@
+import { VERSION, createRng, populate, seedFor } from './world.js';
+
 /**
- * Neon Adventure — Headless Game Engine (v0.4)
+ * Neon Adventure — Headless Game Engine (v0.5)
  * Pure state machine: City Hub, Rune Gate dialing, 10x10 Master Biome expeditions,
  * 5x5 nesting-doll POI pages, and per-map fog-of-war discovery. Zero DOM access.
  */
@@ -271,26 +273,6 @@ export const RUNE_DESTINATIONS = Object.values(BIOMES);
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
 
-function createRng(seed) {
-  let a = seed >>> 0;
-  return function nextRandom() {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function shuffle(list, rng) {
-  const copy = [...list];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
-
 export function tileKey(x, y) {
   return `${x},${y}`;
 }
@@ -299,9 +281,11 @@ export function tileKey(x, y) {
  * Generates a fresh 10x10 Master Biome expedition grid with a Return Rune at center
  * and biome-appropriate POIs spaced comfortably across the terrain.
  */
-export function generateOverworldFrame(biomeId, seed = Date.now()) {
-  const rng = createRng(seed);
-  const biome = BIOMES[biomeId] ?? BIOMES.plains;
+export function generateOverworldFrame(address) {
+  const key = address.key;
+  const seed = seedFor(key);
+  const rng = createRng(seedFor(key, 'flavor'));
+  const biome = BIOMES[address.biome];
   const size = OVERWORLD_SIZE;
   const startX = Math.floor(size / 2);
   const startY = Math.floor(size / 2);
@@ -322,44 +306,16 @@ export function generateOverworldFrame(biomeId, seed = Date.now()) {
         flavorIndex: Math.floor(rng() * 4),
       });
       if (!isGate) {
-        candidates.push({ x, y });
+        candidates.push(row[x]);
       }
     }
     grid.push(row);
   }
 
-  // Place 7-8 well-spaced POIs (at least 1 tile near start so early discovery feels rewarding)
-  const pool = biome.poiPool ?? [];
-  const placed = [];
-  const desiredCount = Math.min(8, Math.max(pool.length * 2, 6));
-
-  // Guarantee one nearby POI within 2-3 steps of the arrival rune
-  const nearby = shuffle(
-    candidates.filter((c) => {
-      const d = Math.abs(c.x - startX) + Math.abs(c.y - startY);
-      return d >= 2 && d <= 3;
-    }),
-    rng
-  );
-  if (nearby.length > 0 && pool.length > 0) {
-    const first = nearby[0];
-    grid[first.y][first.x].poiId = pool[0];
-    placed.push(first);
-  }
-
-  const others = shuffle(candidates, rng);
-  for (const coord of others) {
-    if (placed.length >= desiredCount) break;
-    const tooClose = placed.some(
-      (p) => Math.abs(p.x - coord.x) + Math.abs(p.y - coord.y) < 3
-    );
-    if (tooClose) continue;
-    const poiId = pool[placed.length % pool.length];
-    grid[coord.y][coord.x].poiId = poiId;
-    placed.push(coord);
-  }
+  populate(address, biome.poiPool, candidates, startX, startY);
 
   return {
+    key,
     kind: 'overworld',
     biomeId: biome.id,
     poiId: null,
@@ -381,8 +337,10 @@ export function generateOverworldFrame(biomeId, seed = Date.now()) {
  * Generates a fresh 5x5 nesting-doll POI interior page.
  * Entry/exit sits on the south edge; if deeper pages exist, a way onward spawns near the far side.
  */
-export function generatePoiFrame(biomeId, poiId, page = 1, seed = Date.now()) {
-  const rng = createRng(seed);
+export function generatePoiFrame(biomeId, poiId, siteKey, page = 1) {
+  const key = siteKey + '/' + page;
+  const seed = seedFor(key);
+  const rng = createRng(seedFor(key, 'flavor'));
   const poi = POIS[poiId];
   const size = POI_SIZE;
   const entryX = Math.floor(size / 2);
@@ -412,11 +370,12 @@ export function generatePoiFrame(biomeId, poiId, page = 1, seed = Date.now()) {
   }
 
   if (page < totalPages && farCandidates.length > 0) {
-    const pick = farCandidates[Math.floor(rng() * farCandidates.length)];
+    const pick = farCandidates[Math.floor(createRng(seed)() * farCandidates.length)];
     grid[pick.y][pick.x].feature = 'poi_deeper';
   }
 
   return {
+    key, siteKey,
     kind: 'poi',
     biomeId,
     poiId,
@@ -437,6 +396,7 @@ export function generatePoiFrame(biomeId, poiId, page = 1, seed = Date.now()) {
 export function createInitialState() {
   return {
     mode: 'city', // 'city' | 'rune_gate' | 'explore'
+    world: { version: VERSION, regions: {}, charts: {} },
     cityCursor: 0,
     runeCursor: 0,
     stack: [],
@@ -562,17 +522,34 @@ export function returnToCity(state) {
   };
 }
 
-export function deployToBiome(state, biomeId, seed = Date.now()) {
-  const frame = generateOverworldFrame(biomeId, seed);
-  return {
-    state: {
-      ...state,
-      mode: 'explore',
-      stack: [frame],
-    },
-    frame,
-    biome: getBiome(biomeId),
-  };
+// Charts outlive the navigation stack. Only the active frame owns a cursor.
+// Store sparse player changes separately from generated tiles.
+function remember(state, frame) {
+  const { world } = state;
+  const chart = { visited: frame.visited, changes: frame.changes };
+  return { ...state, world: { ...world, charts: { ...world.charts, [frame.key]: chart } } };
+}
+
+function arrive(state, base) {
+  const chart = state.world.charts[base.key];
+  const frame = { ...base, changes: {}, ...chart };
+  const next = remember(state, frame);
+  return { frame, state: { ...next, stack: [...state.stack, frame] } };
+}
+
+export function deployToBiome(state, address) {
+  const { world } = state;
+  const previous = world.regions[address.key];
+  const region = { version: VERSION, visits: (previous?.visits ?? 0) + 1 };
+  const regions = { ...world.regions, [address.key]: region };
+  const start = { ...state, mode: 'explore', address, stack: [], world: { ...world, regions } };
+  return { ...arrive(start, generateOverworldFrame(address)), biome: getBiome(address.biome) };
+}
+
+export function recordChange(state, objectId, value) {
+  const frame = getActiveFrame(state);
+  if (!frame) return state;
+  return updateTopFrame(state, { ...frame, changes: { ...frame.changes, [objectId]: value } });
 }
 
 /* ==========================================================================
@@ -582,7 +559,10 @@ export function deployToBiome(state, biomeId, seed = Date.now()) {
 function updateTopFrame(state, nextFrame) {
   const nextStack = state.stack.slice(0, -1);
   nextStack.push(nextFrame);
-  return { ...state, stack: nextStack };
+  const before = getActiveFrame(state);
+  const next = { ...state, stack: nextStack };
+  return before.visited === nextFrame.visited && before.changes === nextFrame.changes
+    ? next : remember(next, nextFrame);
 }
 
 function withVisited(visited, x, y) {
@@ -671,7 +651,7 @@ export function turn180(state) {
 /**
  * Steps inside a dungeon POI from the overworld, or deeper into the next page.
  */
-export function enterPoiOrDeeper(state, seed = Date.now()) {
+export function enterPoiOrDeeper(state) {
   const frame = getActiveFrame(state);
   const tile = getCurrentTile(state);
   if (!frame || !tile) return null;
@@ -679,12 +659,11 @@ export function enterPoiOrDeeper(state, seed = Date.now()) {
   if (frame.kind === 'overworld' && tile.poiId) {
     const poi = getPoi(tile.poiId);
     if (poi && poi.kind === 'dungeon') {
-      const poiFrame = generatePoiFrame(frame.biomeId, poi.id, 1, seed);
+      const poiFrame = generatePoiFrame(frame.biomeId, poi.id, tile.siteKey);
       return {
         kind: 'enter_poi',
         poi,
-        frame: poiFrame,
-        state: { ...state, stack: [...state.stack, poiFrame] },
+        ...arrive(state, poiFrame),
       };
     }
     if (poi && poi.kind === 'vignette') {
@@ -699,12 +678,11 @@ export function enterPoiOrDeeper(state, seed = Date.now()) {
   if (frame.kind === 'poi' && tile.feature === 'poi_deeper') {
     const poi = getPoi(frame.poiId);
     const nextPage = frame.page + 1;
-    const deeperFrame = generatePoiFrame(frame.biomeId, poi.id, nextPage, seed);
+    const deeperFrame = generatePoiFrame(frame.biomeId, poi.id, frame.siteKey, nextPage);
     return {
       kind: 'go_deeper',
       poi,
-      frame: deeperFrame,
-      state: { ...state, stack: [...state.stack, deeperFrame] },
+      ...arrive(state, deeperFrame),
     };
   }
 

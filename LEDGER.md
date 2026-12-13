@@ -1,6 +1,6 @@
 # Neon Adventure · Working ledger
 
-[Beat 0 design](BEAT_0.md) · Baseline [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · [The Machine](MACHINE.md) · v0.4 complete · [v0.5 The World](WORLD.md) · W1 playtest
+[Beat 0 design](BEAT_0.md) · Baseline [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · [The Machine](MACHINE.md) · v0.4 complete · [v0.5 The World](WORLD.md) · W3 return trip
 
 Entries start open unless marked decided or verified. Targets indicate a useful time to revisit an item. Keep IDs stable, link fixes to commits and record the check that passed. Add discoveries from play here.
 
@@ -8,8 +8,10 @@ Entries start open unless marked decided or verified. Targets indicate a useful 
 
 - [x] W0 · Check 79 entries, all 2,025 addresses, invalid keys, label and order changes, and Random Attunement with small or exhausted pools. [Address tests](tests/addresses.mjs)
 - [x] W1 · Check three biomes, long names, touch and keyboard input, list cancellation, spin, return trips, unique visit totals and reload at 320×568 and 390×844. [Gate checks](tests/gate.py). Console, navigation and both preview suites passed.
-- [ ] Try the rings on a phone. Are the arrows comfortable? Does USE feel good? Is the separate Cross step clear?
-- [ ] W2 replaces clock-based geography. W3 moves session visits into personal charts. W4 persists them. W5 exposes the Atlas. Keep the shared address available for future authored events.
+- [x] W1 approved on a phone. Map resizing reported during play.
+- [x] W2–W3 · [Survey](tests/world.mjs) all 2,025 addresses, compare independent Cypress floors and restore chart history through withdrawal, recall and a Forest detour. Keyboard and touch checks cover Tier II recall.
+- [ ] Play the return trip on a phone and check the fixed chart and scrolling legend.
+- [ ] W4 persists personal charts. W5 exposes the Atlas. Keep the shared address available for future authored events.
 
 ## v0.4 play check
 
@@ -38,14 +40,17 @@ All seven v0.4 bugs verified. BUG-003 stays open for v0.5. [Integration notes](M
 |---|---|---|---|
 | BUG-001 | High | M2 verified | Open MAP on ordinary ground and scout. The answer goes to the hidden log. Show feedback in the active viewer. |
 | BUG-002 | High | M1 verified in Chromium | At 375×700 open the overworld chart. The grid covers the heading and legend. Keep the full grid between both labels. |
-| BUG-003 | High | v0.5 | Explore an interior, withdraw and reenter. Timestamp seeds and discarded frames lose discovery and may move stairs. Restore each floor by instance across recall and reload. |
+| BUG-003 | High | W3 verified in memory, W4 reload pending | Explore an interior, withdraw and reenter. Timestamp seeds and discarded frames lose discovery and may move stairs. Restore each floor by instance across recall and reload. |
 | BUG-004 | Medium | M1 verified with P | Try opening expedition MENU by keyboard. Add a binding and check every deck action is reachable. |
 | BUG-005 | Medium | M5 verified | Read all three arrivals. Fix the Swamp sentence about earth yielding beneath the biome and clarify the Forest gate closing beside a glowing return rune. |
 | BUG-006 | Medium | M2 verified | Activate the Forge, then move the cursor to the Inn. Clear or update the old location note. |
 | BUG-007 | Low | M5 verified | Step off a charted upward passage in Great Cypress. Show ascent instead of the descent glyph and keep it distinct from the player arrow. |
 | BUG-008 | Low | M2 verified | Merchant Train says “press ACT to speak” on the map. The driver silently tips a hat in the hidden log. Match the prompt to the encounter and show the reply. Related to BUG-001. |
+| BUG-009 | Medium | W3 verified in Chromium | MAP changed size as replies wrapped. Reserve four lines, allow longer replies to scroll and compare board bounds at five phone sizes. |
 
-**Reproduction shortcut** — In the v0.3 browser check, fixing the clock to seed 117 puts a Merchant Train at (7, 2) in Peat Swamps. From arrival, move north three times, turn right, advance twice and press ACT with MAP open. To reach a Cypress from arrival, turn left, advance twice, turn left again and advance once. These are zero-based coordinates for the baseline generator.
+**Current fixture.** In Murky Humid Bayou the merchant is one step west and the Cypress is three north of arrival.
+
+**Historical reproduction shortcut** — In the v0.3 browser check, fixing the clock to seed 117 puts a Merchant Train at (7, 2) in Peat Swamps. From arrival, move north three times, turn right, advance twice and press ACT with MAP open. To reach a Cypress from arrival, turn left, advance twice, turn left again and advance once. These are zero-based coordinates for the baseline generator.
 
 ## Technical debt
 
@@ -53,7 +58,7 @@ All seven v0.4 bugs verified. BUG-003 stays open for v0.5. [Integration notes](M
 |---|---|---|
 | TECH-001 | M5 verified | Isolate vista drawing when touching the renderers. Check all 13 existing scenes and reduced motion. |
 | TECH-002 | v0.5 | Separate authored content from traversal. Adding a rune should require a content edit only. |
-| TECH-003 | v0.5 | Stable region, landmark and floor identities. Two trees in one region retain their own layouts and histories. |
+| TECH-003 | W2–W3 verified | Stable region, landmark and floor identities. Two trees in one region retain their own layouts and histories. |
 | TECH-004 | v0.5 | Version saves and generation. Test browser restart, old saves and safe handling of unreadable data. |
 | TECH-005 | v0.5–0.6 | Add headless checks for address determinism, parent restoration, chart persistence and solvable required routes. |
 | TECH-006 | v0.6 | Distinguish occupied cells and blocked edges. Movement, LOOK and the map agree about passage. |

@@ -27,7 +27,6 @@ def layout(page, screen):
 
 
 def check(page):
-    page.add_init_script("Date.now = () => 117")
     page.goto(URL)
     page.evaluate("document.fonts.ready")
 
@@ -54,18 +53,22 @@ def check(page):
             assert page.inner_text("#log .fx-highlight") == title
             arrival = page.inner_text("#log .log-entry")
             assert "return rune" in arrival and arrival.endswith(".")
-            keys("m", "x")
+            keys("m")
+            board = page.locator("#map-grid").bounding_box()
+            keys("x")
+            assert page.locator("#map-grid").bounding_box() == board
             layout(page, "map")
             if title == "Deep Forest":
-                keys("w", "w", "w", "w", "Enter")
+                keys("d", "w", "w", "Enter")  # Verdant Canopied Woods, Old Growth (7,5)
             elif title == "Peat Swamps":
-                keys("a", "w", "w", "a", "w", "Enter")
+                keys("w", "w", "w", "Enter")  # Murky Humid Bayou, Cypress (5,2)
             if title != "Sunlit Plains":
-                keys("w", "w", "w", "w", "d", "w", "s", "w")
+                keys("w", "w", "w", "w", "d", "w")
                 up = title == "Peat Swamps"
                 passage = page.locator('[aria-label="Passage %s"]' % ("up" if up else "down"))
                 assert passage.count() == 1 and passage.inner_text() == ("↑" if up else "↓")
                 layout(page, "map")
+                assert page.locator("#map-grid").bounding_box() == board
                 keys("p", "s", "Enter")
             keys("p", "s", "Enter")
             if title != "Peat Swamps":
@@ -77,6 +80,8 @@ def check(page):
     page.emulate_media(reduced_motion="reduce")
     page.wait_for_function("!document.querySelector('.fx-typewriter')")
     canvas = "document.querySelector('canvas').toDataURL()"
+    # Allow the media change handler to snap an in-flight turn before sampling.
+    page.evaluate("new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
     still = page.evaluate(canvas)
     page.wait_for_timeout(500)
     assert page.evaluate(canvas) == still
