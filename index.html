@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Neon Adventure — a mobile-first, narrative-driven handheld neo-terminal exploration game.">
+  <meta name="theme-color" content="#050a0e">
+  <title>Neon Adventure</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23050a0e'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%2335f2ff' stroke-width='2'/%3E%3Cpolygon points='16,3 13,9 19,9' fill='%2335f2ff'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%2335f2ff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main id="console" class="console" data-theme="sector_cyan">
+    <!-- TOP + MIDDLE: DISPLAY FRAME -->
+    <section id="screen" class="screen" aria-label="Console display">
+      <!-- HEADER: ASCII ART (LEFT) + ROTATING COMPASS DIAL (RIGHT) -->
+      <header class="screen-header">
+        <div class="ascii-panel" aria-label="Current biome banner">
+          <div class="biome-bar">
+            <h1 id="biome-name" class="biome-name">SIGNAL CONCOURSE</h1>
+            <span id="coords-readout" class="coords-readout" aria-label="Grid coordinates">[2,2]</span>
+          </div>
+          <pre id="ascii-art" class="ascii-art" aria-hidden="true"></pre>
+        </div>
+
+        <div class="compass-panel" aria-label="Directional compass">
+          <svg
+            class="compass-svg"
+            viewBox="0 0 120 120"
+            role="img"
+            aria-labelledby="compass-aria-label"
+          >
+            <title id="compass-aria-label">Facing North</title>
+            <!-- Fixed outer bezel -->
+            <circle class="compass-outer" cx="60" cy="60" r="56" />
+            <!-- Fixed 12 o'clock heading index marker -->
+            <polygon class="compass-index" points="60,2 55,10 65,10" />
+            <line class="compass-tick" x1="114" y1="60" x2="118" y2="60" />
+            <line class="compass-tick" x1="60" y1="114" x2="60" y2="118" />
+            <line class="compass-tick" x1="2" y1="60" x2="6" y2="60" />
+
+            <!-- Rotating dial: active facing always rotates to 12 o'clock -->
+            <g id="compass-dial" class="compass-dial">
+              <circle class="compass-ring" cx="60" cy="60" r="46" />
+              <circle class="compass-inner" cx="60" cy="60" r="15" />
+
+              <!-- Intercardinal hairline ticks -->
+              <line class="compass-subtick" x1="92.5" y1="27.5" x2="88" y2="32" />
+              <line class="compass-subtick" x1="92.5" y1="92.5" x2="88" y2="88" />
+              <line class="compass-subtick" x1="27.5" y1="92.5" x2="32" y2="88" />
+              <line class="compass-subtick" x1="27.5" y1="27.5" x2="32" y2="32" />
+
+              <!-- Center reticle -->
+              <circle class="compass-hub" cx="60" cy="60" r="3.2" />
+
+              <!-- Radial cardinals (upright when rotated to 12 o'clock) -->
+              <text
+                class="compass-cardinal is-active"
+                data-cardinal="N"
+                x="60"
+                y="29"
+                text-anchor="middle"
+                dominant-baseline="central"
+              >N</text>
+              <text
+                class="compass-cardinal"
+                data-cardinal="E"
+                x="91"
+                y="60"
+                text-anchor="middle"
+                dominant-baseline="central"
+                transform="rotate(90, 91, 60)"
+              >E</text>
+              <text
+                class="compass-cardinal"
+                data-cardinal="S"
+                x="60"
+                y="91"
+                text-anchor="middle"
+                dominant-baseline="central"
+                transform="rotate(180, 60, 91)"
+              >S</text>
+              <text
+                class="compass-cardinal"
+                data-cardinal="W"
+                x="29"
+                y="60"
+                text-anchor="middle"
+                dominant-baseline="central"
+                transform="rotate(-90, 29, 60)"
+              >W</text>
+            </g>
+          </svg>
+        </div>
+      </header>
+
+      <!-- MIDDLE: MAIN STAGE (SCROLLABLE MONOSPACE LOG, SWAPPABLE FOR FUTURE BEATS) -->
+      <section
+        id="stage"
+        class="stage"
+        data-mode="explore"
+        aria-label="Story output"
+        aria-live="polite"
+      >
+        <div id="log" class="log" role="log"></div>
+      </section>
+    </section>
+
+    <!-- BOTTOM: THUMB CONTROLS -->
+    <nav class="controls" aria-label="Console controls">
+      <button
+        id="btn-forward"
+        class="btn btn-dpad btn-forward"
+        type="button"
+        data-action="forward"
+        aria-label="Move forward"
+      >
+        <span class="btn-glyph" aria-hidden="true">▲</span>
+        <span class="btn-label">FWD</span>
+      </button>
+
+      <button
+        id="btn-turn-left"
+        class="btn btn-dpad btn-turn-left"
+        type="button"
+        data-action="turn-left"
+        aria-label="Turn left"
+      >
+        <span class="btn-glyph" aria-hidden="true">↺</span>
+        <span class="btn-label">LEFT</span>
+      </button>
+
+      <button
+        id="btn-confirm"
+        class="btn btn-confirm"
+        type="button"
+        data-action="confirm"
+        aria-label="Confirm or inspect"
+      >
+        <span class="btn-confirm-ring" aria-hidden="true"></span>
+        <span class="btn-label">ACT</span>
+      </button>
+
+      <button
+        id="btn-turn-right"
+        class="btn btn-dpad btn-turn-right"
+        type="button"
+        data-action="turn-right"
+        aria-label="Turn right"
+      >
+        <span class="btn-glyph" aria-hidden="true">↻</span>
+        <span class="btn-label">RIGHT</span>
+      </button>
+
+      <button
+        id="btn-turn-180"
+        class="btn btn-dpad btn-turn-180"
+        type="button"
+        data-action="turn-180"
+        aria-label="Turn 180 degrees"
+      >
+        <span class="btn-glyph" aria-hidden="true">▼</span>
+        <span class="btn-label">180°</span>
+      </button>
+
+      <!-- Bottom utility row flanking 180° turn -->
+      <button
+        id="btn-menu"
+        class="btn btn-util btn-menu"
+        type="button"
+        data-action="menu"
+        aria-label="Menu"
+      >
+        <span class="btn-label">MENU</span>
+      </button>
+
+      <button
+        id="btn-back"
+        class="btn btn-util btn-back"
+        type="button"
+        data-action="back"
+        aria-label="Back or cancel"
+      >
+        <span class="btn-label">BACK</span>
+      </button>
+
+      <button
+        id="btn-map"
+        class="btn btn-util btn-map"
+        type="button"
+        data-action="map"
+        aria-label="Map"
+      >
+        <span class="btn-label">MAP</span>
+      </button>
+
+      <button
+        id="btn-blank"
+        class="btn btn-util btn-blank"
+        type="button"
+        data-action="blank"
+        aria-label="Reserved slot"
+      >
+        <span class="btn-label" aria-hidden="true">·</span>
+      </button>
+    </nav>
+  </main>
+
+  <script type="module" src="./ui.js"></script>
+</body>
+</html>
