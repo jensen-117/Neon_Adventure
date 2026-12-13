@@ -1,6 +1,6 @@
 # Neon Adventure · Working ledger
 
-[Beat 0 design](BEAT_0.md) · Baseline [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · [The Machine](MACHINE.md) · M1 approved on device · M2 and M3 implemented · M4 next
+[Beat 0 design](BEAT_0.md) · Baseline [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · [The Machine](MACHINE.md) · M1 approved on device · M2–M4 implemented · M5 next
 
 Entries start open unless marked decided or verified. Targets indicate a useful time to revisit an item. Keep IDs stable, link fixes to commits and record the check that passed. Add discoveries from play here.
 
@@ -19,7 +19,7 @@ Entries start open unless marked decided or verified. Targets indicate a useful 
 
 - [x] Use the shared selection list for Haven, Rune Gate and expedition options, and formatted text for travel. Repeat M2 navigation checks.
 - [x] Verify the [Haven Post sampler](MACHINE.md#m3--interface-vocabulary) with [component tests](tests/components.py) at 320×568, 375×667 and 390×844. Confirm letter scroll, anchored choices, disabled entries, quantity bounds, totals and reset.
-- [ ] M4 — compose the twelve example screens with disposable data. Keep the approved controls unchanged.
+- [x] M4 — [preview cartridge](MACHINE.md#m4--preview-cartridge) and [browser checks](tests/machine.py) compose the twelve example screens with disposable data. Keep the approved controls unchanged.
 
 ## Defects and rough edges
 

@@ -2,7 +2,7 @@ import { selectionList, nextIndex, revealSelection, textBlock } from './componen
 import { bindInputs } from './input.js';
 import { createViewport } from './viewport.js';
 /**
- * Neon Adventure — Console UI Controller & Low-Res Vista Renderer (v0.4 M3)
+ * Neon Adventure — Console UI Controller & Low-Res Vista Renderer (v0.4 M4)
  * Connects tactile 1-bit buttons & keyboard controls to engine.js,
  * renders Bayer-dithered City skyline, spinning stone Rune Gate wheel,
  * panoramic biomes & cinched POIs, active fog-of-war Map, and D-pad Menus.
@@ -745,8 +745,9 @@ const SCENE_DRAWERS = {
   wisp_fen: (_p, _s, tick) => drawWispFen(tick),
 };
 
+let previewVista;
 function renderCanvas() {
-  const scene = getViewportScene(state);
+  const scene = previewVista ?? getViewportScene(state);
   const frame = getActiveFrame(state);
   const draw = SCENE_DRAWERS[scene.sceneId] ?? drawCity;
   draw(currentPan, frame?.stepCount ?? 0, ambientTick, scene);
@@ -1514,7 +1515,22 @@ function startAmbientLoop() {
 
 async function boot() {
   renderConsole();
-  if (new URLSearchParams(location.search).get('preview') === 'components') {
+  const preview = new URLSearchParams(location.search).get('preview');
+  if (preview === 'machine') {
+    const { mountMachine } = await import('./machine.js');
+    const { drawRidge } = await import('./ridge.js');
+    SCENE_DRAWERS.nest = (p,s,t) => drawRidge(setPx, ditherPick, hash2d, t, false);
+    SCENE_DRAWERS.roost = (p,s,t) => drawRidge(setPx, ditherPick, hash2d, t, true);
+    dom.menuView.hidden = true;
+    const setVista = (sceneId, title, theme) => {
+      previewVista = { sceneId };
+      dom.console.dataset.theme = theme;
+      dom.canvas.setAttribute('aria-label', title);
+      dom.sceneTitle.textContent = title;
+      renderCanvas();
+    };
+    bindInputs(dom.buttons, mountMachine(dom.stageFrame, setVista));
+  } else if (preview === 'components') {
     const { mountSampler } = await import('./sampler.js');
     dom.menuView.hidden = true;
     bindInputs(dom.buttons, mountSampler(dom.stageFrame));

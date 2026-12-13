@@ -1,6 +1,6 @@
 # v0.4 · The Machine
 
-[Beat 0](BEAT_0.md) · [Ledger](LEDGER.md) · **M1 approved on device · M2 and M3 implemented**
+[Beat 0](BEAT_0.md) · [Ledger](LEDGER.md) · **M1 approved on device · M2–M4 implemented**
 
 Keep the vista and compass in their upper slots. The art can change with the scene. Everything from the exploration log to a merchant's quantity prompt lives inside the contextual viewer. Keep the same physical buttons throughout.
 
@@ -94,11 +94,13 @@ The functions in `components.js` return DOM nodes. Screens own data and callback
 
 With the M2 test setup, run `python tests/components.py` for behavior at three phone sizes, including six choices, empty and disabled states, a 30-item list, long names and large prices. Run `python tests/navigation.py` for the ordinary game.
 
-## M4 examples for later
+## M4 · Preview cartridge
 
-- **Exploration and event** — scroll a travel log, then play a Pterosaur nest choice. Keep the choices visible while the story scrolls. Egg, hatchling, feathers and waiting for the mother suggest different consequences.
-- **Merchant, Buy and Sell** — show gold and commands, then a list with a quantity and total window. Keep the selected item visible and restore it on cancel.
-- **Combat, Victory and Defeat** — select a character, give an order, mark it with a star, revise or commit, then account for gains or losses. Two heroes and four enemies are layout examples.
-- **Haven, Job Placement, Job Listing and Job Details** — browse ranks and contracts, read requirements and accept or decline. Rank, skill and reward examples are sample copy.
+Append `?preview=machine` to the game URL or open [the local cartridge](http://localhost:8000/?preview=machine). MENU returns to the twelve-entry index. BACK retraces a selection. Reload to reset all samples. The cartridge holds its own frames and purse in memory. It cannot access a character save.
 
-Try long names, six choices, empty stock, a 30-item list and large prices. Combat rules, character progression and actual commerce stay open for future stories.
+- **Pterosaur nest and exploring log** — walk through the Spine Trail entry with up/down and ACT. On the ridge scroll vertically, then cycle horizontally through Egg, Hatchling, Feathers, Wait and Leave. Waiting trades the peaceful rewards for a skirmish. The summit and mother have their own procedural vistas.
+- **Combat, Victory and Defeat** — pick a hero, ACT, select Fight and choose a target in the two-by-two formation. Defend and Pouch (tonic) need no target. A star records each order. Once both orders are ready, BACK lets you revise either hero and ACT commits. One order against the Crownwing gives victory. Any other pair gives defeat. This is a deterministic test of both result screens. HP, rewards and the Infirmary bill are illustrative.
+- **Merchant, Buy and Sell** — browse 30 goods with the D-pad. ACT opens quantity, up/right adds, down/left subtracts. ACT settles at the displayed total. BACK cancels. The merchant and both direct listings share a temporary purse and pack. Gold and stock bound the quantity.
+- **Haven, Job Placement, Job Listing and Job Details** — try three sample ranks, read the requirements, then accept or decline. Accepting shows a temporary slip. The Rune Gate shortcut at Haven opens the sample log.
+
+Run `python tests/machine.py` with the M2 test setup. It checks all twelve direct entries, every nest branch, combat revision, both results, transactions, job acceptance, fixed hardware and reset at three portrait sizes. Keep the M3 sampler at `?preview=components` and ordinary play at the bare URL.
