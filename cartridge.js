@@ -1,7 +1,7 @@
 // One adventure is portable. Its shelf position and write token belong to this browser.
 import { VERSION } from './world.js';
 import { parseAddress, defaults } from './addresses.js';
-import { getFrameTitle, getActiveFrame, getPoi, CARDINALS, CITY_LOCATIONS, RUNE_DESTINATIONS } from './engine.js';
+import { deployToBiome, enterPoiOrDeeper, getBiome, getFrameTitle, getActiveFrame, getPoi, CARDINALS, CITY_LOCATIONS, RUNE_DESTINATIONS } from './engine.js';
 
 export const FORMAT = 1;
 export const SLOT_COUNT = 3;
@@ -34,49 +34,97 @@ function check(condition) {
   if (!condition) throw new Error('Unreadable save');
 }
 
+const record = obj => obj && typeof obj === 'object' && !Array.isArray(obj);
+const validIndex = (n,size) => Number.isInteger(n) && n >= 0 && n < size;
+
+function verifyChart(key, chart, world) {
+  const [region, site, extra] = key.split('@');
+  check(extra === undefined && Object.hasOwn(world.regions,region));
+  const inside = site !== undefined;
+  const size = inside ? 5 : 10;
+  const entry = inside ? '2,4' : '5,5';
+  const pool = getBiome(region.split('/')[0]).poiPool;
+  let type, onward = false;
+  if (inside) {
+    check(/^\d,\d\/[1-9]$/.test(site));
+    const [at, tier] = site.split('/');
+    const parent = world.charts[region];
+    check(parent.visited.includes(at));
+    type = parent.layout.find(([x,y]) => x+','+y === at)?.[2];
+    check(pool.includes(type) && Number(tier) <= getPoi(type).pages);
+    if (tier > 1) check(world.charts[region+'@'+at+'/'+(tier-1)]);
+    onward = tier < getPoi(type).pages;
+  }
+  const { visited, layout, changes } = chart;
+  check(record(changes) && Array.isArray(visited) && visited.includes(entry));
+  check(visited.length <= size*size && new Set(visited).size === visited.length);
+  check(visited.every(c => typeof c === 'string' && /^\d,\d$/.test(c) && c[0] < size && c[2] < size));
+  check(Array.isArray(layout) && layout.length <= size*size);
+  if (inside) check(layout.length === (onward ? 2 : 1));
+  const used = new Set();
+  for (const point of layout) {
+    check(Array.isArray(point) && point.length === 4);
+    const [x,y,poi,feature] = point;
+    const cell = x+','+y;
+    check(validIndex(x,size) && validIndex(y,size) && !used.has(cell));
+    used.add(cell);
+    if (inside) check(poi === type && feature === (cell === entry ? 'poi_exit' : 'poi_deeper'));
+    else if (cell === entry) check(poi === null && feature === 'return_gate');
+    else check(pool.includes(poi) && feature === null);
+  }
+  check(used.has(entry));
+}
+
 function verify(save) {
   const { state, rings, time } = save;
   const { world, stack, mode, cityCursor, runeCursor } = state;
-  check(Number.isFinite(time) && world.version === VERSION);
-  check(Number.isInteger(cityCursor) && Number.isInteger(runeCursor) && CITY_LOCATIONS[cityCursor] && RUNE_DESTINATIONS[runeCursor]);
+  check(Number.isSafeInteger(time) && time >= 0 && time <= 8640000000000000 && world.version === VERSION);
+  check(validIndex(cityCursor,CITY_LOCATIONS.length) && validIndex(runeCursor,RUNE_DESTINATIONS.length));
   check(Array.isArray(stack) && mode === (stack.length ? 'explore' : 'city'));
+  check(record(rings) && record(world.regions) && record(world.charts));
   for (const biome of Object.keys(defaults)) check(parseAddress(rings[biome])?.biome === biome);
   for (const [key, region] of Object.entries(world.regions)) {
-    check(parseAddress(key) && region.version === VERSION && region.visits > 0 && world.charts[key]);
+    check(parseAddress(key) && region.version === VERSION && Number.isSafeInteger(region.visits) &&
+      region.visits > 0 && world.charts[key]);
   }
-  for (const [key, chart] of Object.entries(world.charts)) {
-    check(world.regions[key.split('@')[0]] && Array.isArray(chart.visited) && chart.changes);
-    const side = key.includes('@') ? 5 : 10;
-    check(Array.isArray(chart.layout) && chart.layout.length > 0);
-    for (const [x,y,poi,feature] of chart.layout) {
-      check([x,y].every(n => Number.isInteger(n) && n >= 0 && n < side));
-      check((!poi || getPoi(poi)) && [null,'return_gate','poi_exit','poi_deeper'].includes(feature));
-    }
-    check(chart.visited.every(cell => /^\d,\d$/.test(cell)));
-  }
-  if (stack.length) check(parseAddress(state.address.key) && stack[0].key === state.address.key);
+  for (const [key, chart] of Object.entries(world.charts)) verifyChart(key,chart,world);
+  if (!stack.length) return;
+  const address = parseAddress(state.address.key);
+  check(address && state.address.name === address.name && address.biome === state.address.biome);
+  // Rebuild only the active path from the saved layouts. No gameplay writes.
+  let trail = deployToBiome(state,address).state;
   for (const [i, frame] of stack.entries()) {
-    const { grid, x, y, key, width, height } = frame;
-    const side = i ? 5 : 10;
-    check(width === side && height === side && grid.length === side && grid.every(row =>
-      row.length === side && row.every(tile => tile && (!tile.poiId || getPoi(tile.poiId)))));
-    check(CARDINALS.includes(frame.facing) && grid[y]?.[x] && world.charts[key]?.visited.includes(x+','+y));
-    check(frame.kind === (i ? 'poi' : 'overworld') && frame.visited.includes(x+','+y));
-    if (i) {
-      const parent = stack[i-1];
-      const tile = parent.grid[parent.y][parent.x];
-      check(frame.page === i && key === frame.siteKey+'/'+i && getPoi(frame.poiId));
-      check(i === 1 ? tile.siteKey === frame.siteKey && tile.poiId === frame.poiId :
-        tile.feature === 'poi_deeper' && parent.siteKey === frame.siteKey);
-    }
+    if (i) trail = enterPoiOrDeeper(trail)?.state;
+    check(trail?.stack.length === i+1);
+    const expected = getActiveFrame(trail);
+    for (const k of ['kind','biomeId','key','siteKey','poiId','width','height','page','totalPages'])
+      check(frame[k] === expected[k]);
+    const { x,y,width,height,grid } = frame;
+    check(validIndex(x,width) && validIndex(y,height) && CARDINALS.includes(frame.facing));
+    check(Number.isSafeInteger(frame.stepCount) && frame.stepCount >= 0);
+    check(Array.isArray(frame.visited) && expected.visited.includes(x+','+y));
+    check(JSON.stringify(frame.visited) === JSON.stringify(expected.visited));
+    check(JSON.stringify(frame.changes) === JSON.stringify(expected.changes));
+    check(Array.isArray(grid) && grid.length === height && grid.every((row,b) =>
+      Array.isArray(row) && row.length === width && row.every((tile,a) => {
+        const target = expected.grid[b][a];
+        return record(tile) && validIndex(tile.flavorIndex,4) &&
+          ['x','y','biomeId','poiId','siteKey','feature'].every(k => tile[k] === target[k]);
+      })));
+    trail.stack[i] = { ...expected, x, y };
   }
 }
 
 export function validate(book) {
-  check(book.format === FORMAT && typeof book.id === 'string' && typeof book.name === 'string' && book.name.trim());
+  check(book.format === FORMAT && typeof book.id === 'string' && book.id.length > 0 && !book.locked);
+  check(typeof book.name === 'string' && book.name.trim() && book.name.length <= 20);
   check(Array.isArray(book.autos) && book.autos.length <= 3);
   verify(book.current);
-  for (const save of [book.manual, book.quick, ...book.autos]) if (save !== null) verify(save);
+  for (const save of [book.manual, book.quick]) if (save !== null) verify(save);
+  for (const save of book.autos) {
+    check(['Returned','Crossed','Entered','Withdrew'].includes(save.event));
+    verify(save);
+  }
   return book;
 }
 
@@ -92,10 +140,17 @@ export async function openShelf() {
   db.onversionchange = () => db.close();
   const rows = Array(SLOT_COUNT).fill(null);
   const tokens = [];
+  const backups = Array(SLOT_COUNT).fill(null);
   await new Promise((resolve, reject) => {
     const tx = db.transaction('shelf');
     const store = tx.objectStore('shelf');
     rows.forEach((_, slot) => {
+      const backup = store.get('backup'+slot);
+      backup.onsuccess = () => {
+        if (!backup.result) return;
+        try { backups[slot] = validate(backup.result); }
+        catch { backups[slot] = { locked:true }; }
+      };
       const data = store.get(slot);
       const token = store.get('revision'+slot);
       token.onsuccess = () => {
@@ -103,7 +158,7 @@ export async function openShelf() {
         if (data.result === undefined && token.result === undefined) return;
         try {
           check(typeof token.result === 'string');
-          rows[slot] = validate(data.result);
+          rows[slot] = data.result === null ? null : validate(data.result);
         } catch {
           rows[slot] = { locked:true };
         }
@@ -112,8 +167,14 @@ export async function openShelf() {
     tx.oncomplete = resolve;
     tx.onabort = reject;
   });
-  function write(slot, book) {
+  function write(slot, book, exchange = false) {
     return new Promise((resolve, reject) => {
+      const old = rows[slot];
+      if (!validIndex(slot,SLOT_COUNT) || old?.locked || (exchange && old && backups[slot]?.locked)) {
+        reject(new Error('Protected save. This slot cannot be replaced.'));
+        return;
+      }
+      const preserve = exchange && Boolean(old);
       const previous = tokens[slot];
       const next = crypto.randomUUID();
       const tx = db.transaction('shelf','readwrite');
@@ -126,16 +187,18 @@ export async function openShelf() {
           tx.abort();
           return;
         }
+        if (preserve) store.put(old,'backup'+slot);
         store.put(book,slot);
         store.put(next,'revision'+slot);
       };
       tx.oncomplete = () => {
         tokens[slot] = next;
+        if (preserve) backups[slot] = old;
         rows[slot] = book;
         resolve();
       };
       tx.onabort = () => reject(new Error(conflict ? 'Another tab saved. Reload to continue.' : 'Save failed. Check device storage.'));
     });
   }
-  return { rows, write };
+  return { rows, backups, write };
 }

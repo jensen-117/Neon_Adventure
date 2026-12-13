@@ -1,4 +1,5 @@
 // Title, clerk and save menus share the console's normal selection list.
+import { download, unpack } from './transfer.js';
 import { openShelf, begin, advance, snapshot, locationOf } from './cartridge.js';
 import { createInitialState } from './engine.js';
 import { defaults } from './addresses.js';
@@ -61,11 +62,11 @@ export function createDesk({ viewer, render, restore, note, field, status, setti
     pending = book;
     flush();
   }
-  async function commit(index, candidate, done) {
+  async function commit(index, candidate, done, exchange = false) {
     if (busy || pending) return note('Finishing your last save.');
     busy = true;
     try {
-      await shelf.write(index, candidate);
+      await shelf.write(index, candidate, exchange);
     } catch (error) {
       warning(error.message || 'Could not write this save.');
       return;
@@ -109,11 +110,11 @@ export function createDesk({ viewer, render, restore, note, field, status, setti
       field.blur();
       const create = () => {
         const initial = snapshot(createInitialState(),defaults);
-        commit(index,begin(name,initial),() => restore(initial,name));
+        commit(index,begin(name,initial),() => restore(initial,name),true);
       };
       const old = shelf.rows[index];
       if (old) {
-        confirm('Replace '+old.name+'?', 'All six states will be erased. File export arrives in W4.3.', create,'Erase & begin');
+        confirm('Replace '+old.name+'?', 'Replaces all saves and updates the recovery copy. Export first to keep a file.', create,'Erase & begin');
       } else create();
     };
     push('clerk','Haven Registry',[row('Sign the ledger',sign)],
@@ -130,8 +131,97 @@ export function createDesk({ viewer, render, restore, note, field, status, setti
     const index = fresh ? shelf.rows.indexOf(null) :
       shelf.rows.reduce((best,b,i) => (b?.current?.time ?? 0) > (shelf.rows[best]?.current?.time ?? 0) ? i : best,0);
     push('slots',fresh ? 'New Game' : 'Continue',items,
-      fresh && index < 0 ? 'Full shelf. Replacing an adventure erases its saves.' : 'ACT choose · BACK title',
+      fresh && index < 0 ? 'Full shelf. Export before replacing.' : 'ACT choose · BACK title',
       'Adventures on this device',Math.max(index,0));
+  }
+  function describe(b) {
+    return locationOf(b.current)+' · '+stamp(b.current.time);
+  }
+  function exportBook(b) {
+    try {
+      download(b);
+      note('Download requested. Check your files for '+b.name+'.');
+    } catch (error) {
+      note(error.message || 'Cannot create an adventure file.');
+    }
+  }
+  function exportsMenu() {
+    push('slots','Export Adventure',shelf.rows.map((b,i) =>
+      row(roman[i]+' · '+(b?.name ?? (b ? 'Protected' : 'Empty')),
+        b?.current ? () => exportBook(b) : null, b?.current && describe(b))),
+      'ACT download · BACK cancel','One file includes all saves.');
+  }
+  function replace(index, candidate, recovery = false) {
+    const old = shelf.rows[index];
+    const install = () => {
+      // A second loaded copy may diverge without sharing its adventure ID.
+      const duplicate = shelf.rows.some((b,i) => i !== index && b?.id === candidate.id);
+      const copy = duplicate ? { ...candidate,id:crypto.randomUUID() } : candidate;
+      commit(index,copy,() => restore(copy.current,copy.name),true);
+    };
+    if (recovery) {
+      confirm('Restore slot '+roman[index]+'?', old ? 'Swap '+old.name+' with '+candidate.name+'?' :
+        'Return '+candidate.name+' to this slot?',install,'Restore & play');
+    } else if (old) {
+      confirm('Replace '+old.name+'?', 'Slot '+roman[index]+' · '+candidate.name+
+        ' replaces all saves. '+old.name+' becomes the only recovery copy.',install,'Replace & play');
+    } else install();
+  }
+  function destinations(candidate) {
+    const items = shelf.rows.map((b,i) => {
+      if (b?.locked) return row(roman[i]+' · Protected',null);
+      return row(roman[i]+' · '+(b?.name ?? 'Empty'), () => replace(i,candidate),
+        b ? (b.id === candidate.id ? 'Same adventure · ' : '')+describe(b) : 'Import & play');
+    });
+    push('slots','Import '+candidate.name,items,'Choose a slot · BACK cancel',
+      'Occupied slots ask before replacing.',Math.max(0,shelf.rows.indexOf(null)));
+  }
+  function pickFile() {
+    const picker = document.createElement('input');
+    picker.type = 'file';
+    picker.accept = '.json,application/json';
+    picker.hidden = true;
+    document.body.append(picker);
+    picker.oncancel = () => picker.remove();
+    picker.onchange = async () => {
+      const file = picker.files[0];
+      picker.remove();
+      if (!file) return;
+      busy = true;
+      try {
+        const b = await unpack(file);
+        const count = 1 + Number(Boolean(b.manual)) + Number(Boolean(b.quick)) + b.autos.length;
+        push('import',b.name,[row('Choose slot',() => destinations(b),describe(b)),row('Cancel',back)],
+          count+' saved '+(count === 1 ? 'state' : 'states')+' · BACK cancel',
+          'Import Adventure · '+(b.current.state.stack.length ? b.current.state.address.name : 'Haven'));
+      } catch (error) {
+        push('import','Import failed',[row('Back',back)],error.message);
+      } finally { busy = false; }
+    };
+    picker.click();
+  }
+
+  function manage() {
+    const items = shelf.rows.map((b,i) => {
+      const backup = shelf.backups[i];
+      const label = roman[i]+' · '+(b?.name ?? (b ? 'Protected' : 'Empty'));
+      const actions = [row('Back',back)];
+      if (b?.current) {
+        actions.push(row('Export Adventure',() => exportBook(b)));
+        actions.push(row('Unload',() => confirm('Unload '+b.name+'?',
+          'This replaces the previous recovery copy. Export first to keep a file.',
+          () => commit(i,null,title,true),'Unload adventure')));
+      }
+      if (backup?.current) {
+        actions.push(row('Export recovery',() => exportBook(backup),backup.name));
+        if (!b?.locked) actions.push(row('Restore '+backup.name,
+          () => replace(i,backup,true),describe(backup)));
+      }
+      return row(label,actions.length > 1 ? () => push('manage',label,actions,
+        'One recovery copy per slot.','Save management') : null,
+        backup?.current ? 'Recovery · '+backup.name : b?.locked ? 'Unreadable or newer save' : '');
+    });
+    push('slots','Manage saves',items.concat(row('Back',back)),'BACK options','Export before unloading.');
   }
   function options() {
     const items = [
@@ -139,6 +229,7 @@ export function createDesk({ viewer, render, restore, note, field, status, setti
       row('Motion',() => settings.toggleMotion(),settings.reduced ? 'Reduced' : 'Follow device'),
       row('Back',back),
     ];
+    if (home() && shelf) items.splice(2,0,row('Manage saves',manage));
     return screen('options','Options',items,'ACT change · BACK return','This device');
   }
   function title() {
@@ -148,6 +239,8 @@ export function createDesk({ viewer, render, restore, note, field, status, setti
     const items = [
       row('Continue',has ? () => slots(false) : null),
       row('New Game',space ? () => slots(true) : null),
+      row('Import Adventure',space ? pickFile : null),
+      row('Export Adventure',has ? exportsMenu : null),
       row('Options',() => { viewer.push(options()); render(); }),
     ];
     if (!shelf) items.unshift(row('Retry storage',() => location.reload()));
@@ -182,6 +275,12 @@ export function createDesk({ viewer, render, restore, note, field, status, setti
     }
   }
   function pause(action) {
+    // Keep file actions on the user's click, even if a device write failed.
+    if (action === 'export') return exportBook(book);
+    if (action === 'import') {
+      if (pending) return note('Save pending. Export first if storage failed.');
+      return pickFile();
+    }
     if (pending) { afterWrite = action; return flush(); }
     if (action === 'quick' || action === 'manual') return save(action);
     if (action === 'load') return history(slot);

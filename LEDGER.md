@@ -1,6 +1,6 @@
 # Neon Adventure · Working ledger
 
-[Beat 0 design](BEAT_0.md) · Baseline [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · [The Machine](MACHINE.md) · v0.4 complete · [v0.5 The World](WORLD.md) · W4.2 save playtest
+[Beat 0 design](BEAT_0.md) · Baseline [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · [The Machine](MACHINE.md) · v0.4 complete · [v0.5 The World](WORLD.md) · W4 complete · W5 next
 
 Entries start open unless marked decided or verified. Targets indicate a useful time to revisit an item. Keep IDs stable, link fixes to commits and record the check that passed. Add discoveries from play here.
 
@@ -13,7 +13,8 @@ Entries start open unless marked decided or verified. Targets indicate a useful 
 - [x] W2–W3 return trip approved.
 - [x] W4.0–W4.2 · [Cartridge checks](tests/cartridge.py) in Chromium. Resume on Tier II after process restart, withdraw, load earlier states, isolate three adventures and previews, cancel replacement, reject a stale tab, abort a write and protect unsupported data.
 - [ ] Try the registry and all six states on a phone. Check quick saving with MENU → USE.
-- [ ] W4.3–W4.4 · Portable adventure files, replacement and recovery, compatibility and large histories.
+- [x] W4.3–W4.4 · [Transfer checks](tests/transfer.py) in Chromium. Six-state export, independent browser import, full shelf, cancellation, interrupted replacement, recovery, reload, large histories and a W4.2 profile upgrade. [File checks](tests/transfer.mjs) cover corruption and compatibility.
+- [ ] Phone playtest · Confirm the browser downloads an adventure and the system file picker can select it. Try importing to an empty slot, then compare checkpoints.
 - [ ] W5 exposes the Atlas. Keep the shared address available for future authored events.
 
 ## v0.4 play check
@@ -62,7 +63,7 @@ All seven v0.4 bugs verified. BUG-003 stays open for v0.5. [Integration notes](M
 | TECH-001 | M5 verified | Isolate vista drawing when touching the renderers. Check all 13 existing scenes and reduced motion. |
 | TECH-002 | v0.5 | Separate authored content from traversal. Adding a rune should require a content edit only. |
 | TECH-003 | W2–W3 verified | Stable region, landmark and floor identities. Two trees in one region retain their own layouts and histories. |
-| TECH-004 | v0.5 | Version saves and generation. Test browser restart, old saves and safe handling of unreadable data. |
+| TECH-004 | W4 verified in Chromium | Version saves and generation. Test browser restart, old saves and safe handling of unreadable data. |
 | TECH-005 | v0.5–0.6 | Add headless checks for address determinism, parent restoration, chart persistence and solvable required routes. |
 | TECH-006 | v0.6 | Distinguish occupied cells and blocked edges. Movement, LOOK and the map agree about passage. |
 | TECH-007 | M5 verified | Let arrivals use complete authored sentences with independent highlighting. Check BUG-005. |

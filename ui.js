@@ -291,7 +291,9 @@ function getPauseMenuItems() {
   });
   return items.concat([
     { id:'quick', name:'Quick Save' }, { id:'manual', name:'Save Adventure' },
-    { id:'load', name:'Load Adventure' }, { id:'options', name:'Options' },
+    { id:'load', name:'Load Adventure' },
+    { id:'export', name:'Export Adventure' }, { id:'import', name:'Import Adventure' },
+    { id:'options', name:'Options' },
     { id:'title', name:'Return to Title' },
   ]);
 }
@@ -536,7 +538,7 @@ function activatePauseSelection() {
   const chosen = items[viewer.active.cursor];
   if (!chosen) return;
 
-  if (['quick','manual','load','options','title'].includes(chosen.id)) return desk.pause(chosen.id);
+  if (['quick','manual','load','options','title','export','import'].includes(chosen.id)) return desk.pause(chosen.id);
   if (chosen.id === 'resume') {
     viewer.pop();
     renderConsole();

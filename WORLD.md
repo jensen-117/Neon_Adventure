@@ -2,7 +2,7 @@
 
 [Beat 0 and the three word suites](BEAT_0.md#v05--the-world) · [Ledger](LEDGER.md) · [v0.4 baseline](https://github.com/jensen-117/Neon_Adventure/tree/ee94380b8d8a703f1c02057c18b9382251487a2e)
 
-**W0–W3 approved. W4.0–W4.2 built. Pause for a save playtest.** The browser holds three independent adventures. File transfer follows in W4.3. W5 adds the Atlas and W6 brings the words to life.
+**W4 complete. Next up is W5, the Atlas.** Three adventures can stay loaded in this browser. Each exported file holds one adventure and all its saves.
 
 You remember a particular Great Cypress. Yesterday you climbed to the second tier, found the passage up, then went home. Today you can dial the same swamp, find the same tree and pick up the trail on your own chart.
 
@@ -69,19 +69,19 @@ The Atlas sits alongside the biome choices in W5. Choosing an entry fills the di
 
 ## W4 · Close the cartridge
 
-An adventure is one cartridge. The browser has three places to keep adventures loaded. David, Tiffany and Gregory can live side by side. Each gets a unique ID independent of name or slot. W4.3 will let us keep any number of exported adventures elsewhere.
+An adventure is one cartridge. The browser has three places to keep adventures loaded. David, Tiffany and Gregory can live side by side. Each gets a unique ID independent of name or slot. Keep any number of exported adventures elsewhere.
 
 | Pass | Status | Scope |
 |---|---|---|
 | W4.0 | Built | Versioned adventure records, atomic local writes, independent histories and conflict checks |
 | W4.1 | Built | Haven at twilight, Continue, New Game, the registry clerk and device options |
 | W4.2 | Built | Resume, manual and quick saves, three rotating event checkpoints, load and return to title |
-| W4.3 | Next | Export Adventure and Import Adventure, recovery and save management |
-| W4.4 | Planned | Device checks, compatibility fixtures, large histories, interrupted writes and transfer polish |
+| W4.3 | Built | Export Adventure and Import Adventure, recovery and save management |
+| W4.4 | Built | Device checks, compatibility fixtures, large histories, interrupted writes and transfer polish |
 
 ### Playing on one device
 
-Choose New Game and an empty slot. The clerk asks for a name. Tap to type or sign as Adventurer with ACT. Leave the full introduction for Beat 1. An occupied slot requires a separate confirmation that defaults to Cancel. Replacing it erases every state, so keep occupied slots until export arrives if you want to preserve them.
+Choose New Game and an empty slot. The clerk asks for a name. Tap to type or sign as Adventurer with ACT. Leave the full introduction for Beat 1. An occupied slot requires a separate confirmation that defaults to Cancel. A replacement moves the outgoing adventure to the recovery position for that slot. Export before replacing if you want a lasting copy.
 
 Continue opens the shelf. Select an adventure to see six timestamped entries. The title screen favors Continue when a readable adventure exists. In Haven or on an expedition, MENU opens the same save actions. Return to Title leaves the adventure loaded. No browser Exit command.
 
@@ -98,9 +98,24 @@ Loading a checkpoint restores that entire moment, including discoveries. Confirm
 
 [Cartridge records](cartridge.js) use IndexedDB and a separate per-slot revision token. Write both in the same transaction. A stale tab cannot replace newer progress. An interrupted transaction leaves the last committed state intact. Rapid moves may share a write. If storage fails the console warns the player. Unreadable and unsupported records stay protected. The previews bypass the shelf. Keep the format version independent of generator versions. Charts preserve the first layout of landmarks and passages. Maintain generation support for unvisited floors or migrate before changing the generator.
 
-Browser data belongs to this browser profile and site. Clearing site data can erase the shelf. W4.3 will export one complete adventure as a dated, adventurer-named file, including all six states. Save updates the loaded copy. A subsequent export creates another snapshot. Import should validate and summarize the file before choosing a destination and confirming any replacement. Offer transfer at title and from the in-game menu without requiring recall. Keep the file independent of browser slot numbers, revision tokens and device options so another client can read it later.
+Browser data belongs to this browser profile and site. Clearing site data can erase the shelf and its recovery copies. Keep downloaded files somewhere safe.
 
-Run `node --test tests/*.mjs` and [the browser profile test](tests/cartridge.py) with a local server. A decisive test is to save manually in Haven, quick save on Tier I, close the browser on Tier II facing east, then check each state.
+### Moving an adventure
+
+1. Select **Export Adventure** on the title screen and pick a name, or use **MENU → Export Adventure** to download the active adventure in the middle of a trip. Check Downloads for a file such as `NeonAdventure_David_2026-12-13-20-10-45Z.json`. The time in the filename is UTC.
+2. On the receiving device choose **Import Adventure** at the title or through MENU. Select the file. Review the name, location, timestamp and number of populated states. BACK cancels without changing the shelf.
+3. Select **Choose slot**. Empty slots take priority. Selecting an empty slot imports and resumes. Replacing an occupied one requires a second choice with Cancel selected. A second loaded copy of the same adventure gets its own ID so the two can diverge.
+4. Saving updates the browser copy. Export again to capture later progress. The previous file stays unchanged.
+
+### Recovery
+
+Open **Title → Options → Manage saves**. Select a slot to export or unload its adventure, export the recovery copy or restore that copy. Each slot remembers one displaced adventure. Replacing or unloading another occupied adventure in that slot updates its recovery copy. Restoring into an occupied slot swaps them. A local write failure still leaves the active in-memory adventure available for export. A protected slot cannot be replaced.
+
+The [file format](transfer.js) stores a JSON envelope with a file version, export date, CRC-32 over the serialized adventure and the complete cartridge. Slot numbers, browser write tokens, recovery copies and device preferences stay local. CRC-32 checks accidental damage. Imports also validate versions, addresses, visited cells, layouts, current grids and the parent path for each populated state. W4.2 format 1 remains readable. Unsupported versions, incomplete data and files above 64 MiB are declined before a slot is written.
+
+### Release checks
+
+Run `node --test tests/*.mjs`, then serve the game locally and run [the browser profile test](tests/cartridge.py) and [transfer test](tests/transfer.py). The latter downloads and imports a six-state expedition between independent Chromium profiles, cancels and interrupts replacements, restores occupied and unloaded slots, and exercises a journal with all 2,025 regions. Try a real phone file picker and Downloads folder as a follow-up.
 
 ## W5 · Adventurer’s field journal
 

@@ -1233,7 +1233,6 @@ body {
   font-size: 12px;
 }
 @media (max-height: 650px) {
-  [data-page='title'] .menu-item { min-height: 32px; }
   [data-page='clerk'] .menu-subtitle { font-size: 11px; }
 }
 [data-page='title'] .menu-note { margin: 0; }
@@ -1244,4 +1243,12 @@ body {
 #console.still *, #console.still *::after {
   transition-duration: 0s !important;
   animation: none !important;
+}
+
+/* Keep every title action within reach on short phones. */
+.menu-view .menu-title, .menu-view .menu-note { overflow-wrap: anywhere; }
+@media (max-height: 650px) {
+  [data-page='title'] .menu-note { display: none; }
+  [data-page='title'] .menu-list { gap: 3px; }
+  [data-page='title'] .menu-item { min-height: 30px; padding-block: 4px; }
 }
