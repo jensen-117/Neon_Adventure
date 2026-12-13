@@ -526,13 +526,30 @@ export function returnToCity(state) {
 // Store sparse player changes separately from generated tiles.
 function remember(state, frame) {
   const { world } = state;
-  const chart = { visited: frame.visited, changes: frame.changes };
+  const layout = world.charts[frame.key]?.layout ?? frame.grid.flat()
+    .filter(t => t.feature || (frame.kind === 'overworld' && t.poiId))
+    .map(t => [t.x, t.y, t.poiId, t.feature]);
+  const chart = { visited: frame.visited, changes: frame.changes, layout };
   return { ...state, world: { ...world, charts: { ...world.charts, [frame.key]: chart } } };
 }
 
 function arrive(state, base) {
   const chart = state.world.charts[base.key];
-  const frame = { ...base, changes: {}, ...chart };
+  // Freeze discovered regions and floors without saving every empty cell.
+  // Only edit the freshly generated grid, never an earlier snapshot.
+  if (chart) {
+    for (const tile of base.grid.flat()) {
+      tile.feature = null;
+      tile.poiId = base.poiId;
+      delete tile.siteKey;
+    }
+    for (const [x,y,poiId,feature] of chart.layout) {
+      const tile = base.grid[y][x];
+      Object.assign(tile,{ poiId, feature });
+      if (base.kind === 'overworld' && poiId) tile.siteKey = base.key+'@'+tileKey(x,y);
+    }
+  }
+  const frame = { ...base, changes: chart?.changes ?? {}, visited: chart?.visited ?? base.visited };
   const next = remember(state, frame);
   return { frame, state: { ...next, stack: [...state.stack, frame] } };
 }

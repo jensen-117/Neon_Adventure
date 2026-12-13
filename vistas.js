@@ -647,7 +647,57 @@ export function createVistaRenderer(canvas, drawRidge) {
     }
   }
 
+  // Beyond the west wall. The Gate stays lit long after the last windows darken.
+  function twilight(_pan, _steps, tick) {
+    const sky = [[26,23,57],[65,47,92],[155,76,108],[245,145,101],[255,199,123]];
+    const dark = [17,16,34], amber = [255,195,98], teal = [94,242,216];
+    for (let x = 0; x < 96; x++) {
+      const hill = 24 + Math.sin(x/6)*2 + Math.sin(x/13)*4 + hash2d(x,1)*2;
+      for (let y = 0; y < 48; y++) {
+        const t = Math.min(3.99,y/6.8), i = Math.floor(t);
+        let c = ditherPick(x,y,t-i,sky[i],sky[i+1]);
+        if (y < 13 && hash2d(x,y) > .982) c = (x+tick)%21 < 4 ? amber : [196,150,184];
+        if (Math.hypot(x-23,y-17)<6) c = [255,231,162];
+        if (y > hill) c = [99,58,88];
+        if (y > 27+Math.sin(x/9)*3+hash2d(x,2)*2) c = [56,39,73];
+        if (y > 34) c = [32,26,56];
+        setPx(x,y,c);
+      }
+    }
+    for (let x = 39; x <= 67; x++) for (let y = 5; y < 32; y++) {
+      const r = Math.hypot(x-53,y-19);
+      if (r < 13 && r >= 9) setPx(x,y,r > 12 ? [139,99,119] : dark);
+      if (r >= 9 && r < 10) setPx(x,y,teal);
+      if (r < 9) setPx(x,y,ditherPick(x,y,.45+.25*Math.sin(tick*.19+y),[34,78,101],[54,153,152]));
+      if (r > 10 && r < 12 && Math.abs(Math.sin(Math.atan2(y-19,x-53)*8)) < .24) setPx(x,y,amber);
+    }
+    for (let layer = 0; layer < 2; layer++) {
+      for (let x = 0; x < 104; x += 8+layer*3) {
+        const w = 4+layer*2, tower = x === 32 || x === 72;
+        const eave = tower ? 21 : 27 + layer*7 + Math.floor(hash2d(x,5+layer)*6);
+        for (let dx = -w; dx <= w; dx++) {
+          const top = eave - (w-Math.abs(dx))*(tower ? 3 : 1);
+          for (let y = top; y < 43; y++) {
+            let c = layer ? dark : [43,30,56];
+            if (y === top && dx < 0) c = [174,90,93];
+            if (y >= eave+1 && y < eave+4 && Math.abs(dx) === 2)
+              c = hash2d(x+dx,layer) > .38 || (tick+x)%60 < 6 ? amber : [114,68,79];
+            setPx(x+dx,y,c);
+          }
+        }
+      }
+    }
+    for (let x = 0; x < 96; x++) {
+      const ground = 43 - Math.abs(x-48)*.14 - hash2d(x,9)*2;
+      for (let y = 28; y < 48; y++) {
+        if (y > ground || (x%3 === 1 && (x < 15 || x > 80) && y > 28+hash2d(x,3)*9))
+          setPx(x,y,[9,10,23]);
+      }
+    }
+  }
+
   const SCENE_DRAWERS = {
+    twilight,
     city: drawCity,
     rune_gate: drawRuneGate,
     plains: drawPlains,

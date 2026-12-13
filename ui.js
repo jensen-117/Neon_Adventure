@@ -1,6 +1,7 @@
 import { createGate } from './gate.js';
+import { createDesk } from './desk.js';
 import { RINGS } from './addresses.js';
-// Neon Adventure v0.4 · The Machine
+// Neon Adventure v0.5 · The World
 import { createVistaRenderer } from './vistas.js';
 import { selectionList, nextIndex, revealSelection, textBlock } from './components.js';
 import { bindInputs } from './input.js';
@@ -67,7 +68,42 @@ const dom = {
   buttons: Array.from(document.querySelectorAll('[data-action]')),
 };
 
-const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+const settings = {
+  instant:false, reduced:false,
+  toggleText() { this.instant = !this.instant; saveSettings(); flushActiveTypewriter(); },
+  toggleMotion() { this.reduced = !this.reduced; saveSettings(); syncMotion(); },
+};
+function saveSettings() {
+  try { localStorage.setItem('neon-options',JSON.stringify(settings)); }
+  catch { showDeckNote('Options apply to this session only.'); }
+}
+const prefersReducedMotion = { get matches() { return settings.reduced || media.matches; } };
+const field = document.getElementById('signature');
+let desk;
+function sceneForDisplay() {
+  return desk?.home() ? { sceneId:'twilight', theme:'city', framing:'panoramic', title:'Haven at twilight' }
+    : getViewportScene(state);
+}
+function restore(save, name) {
+  clearLog();
+  state = save?.state ?? createInitialState();
+  lastStepIndex = -1;
+  const frame = getActiveFrame(state);
+  syncCompassToFacing(frame?.facing ?? 'N');
+  if (save) {
+    gate.restore(save.rings);
+    viewer.reset({ id:frame ? 'log' : 'city' });
+    cityNote = 'Welcome to Haven, '+name+'.';
+    if (!frame) currentPan = targetPan = state.cityCursor * 22;
+  }
+  renderConsole();
+  if (frame) {
+    appendRule(state.address.name.toUpperCase());
+    appendLog({ segments:[name+' · '+getFrameTitle(frame)+' · Facing '+DIRECTION_VECTORS[frame.facing].label+'.'], typewriter:false });
+    observe();
+  }
+}
 
 let state = createInitialState();
 let dialAngle = 0;
@@ -86,7 +122,7 @@ let cityNote = 'Select a destination along the avenue.';
 let drawVista;
 let previewVista;
 function renderCanvas() {
-  const scene = previewVista ?? getViewportScene(state);
+  const scene = previewVista ?? sceneForDisplay();
   const frame = getActiveFrame(state);
   if (scene.sceneId === 'rune_gate') scene.gateAngle = gate.angle();
   drawVista(scene, currentPan, frame?.stepCount ?? 0, ambientTick);
@@ -194,7 +230,7 @@ function appendLog({
   dom.log.appendChild(entry);
   trimLog();
 
-  if (typewriter && !prefersReducedMotion.matches && viewer.active.id === 'log') {
+  if (typewriter && !settings.instant && !prefersReducedMotion.matches && viewer.active.id === 'log') {
     entry.classList.add('fx-typewriter');
     const nodes = Array.from(bodyEl.childNodes, el => {
       const fullText = el.textContent;
@@ -248,16 +284,21 @@ function getPauseMenuItems() {
       subtitle: frame.page > 1 ? 'Return to the prior passage' : 'Withdraw to open ground',
     });
   }
-  items.push({
+  if (frame) items.push({
     id: 'recall',
     name: 'Recall to Haven',
     subtitle: 'Step back through the Rune Gate',
   });
-  return items;
+  return items.concat([
+    { id:'quick', name:'Quick Save' }, { id:'manual', name:'Save Adventure' },
+    { id:'load', name:'Load Adventure' }, { id:'options', name:'Options' },
+    { id:'title', name:'Return to Title' },
+  ]);
 }
 
 function menuModel() {
   switch (viewer.active.id) {
+    case 'desk': return viewer.active;
     case 'city':
       return {
         title: 'Haven Avenue', subtitle: 'Warm gables rise above the cobbles.',
@@ -276,8 +317,8 @@ function menuModel() {
     }
     case 'pause':
       return {
-        title: getFrameTitle(getActiveFrame(state)), subtitle: 'Expedition options.' + (state.address ? ' ' + state.address.name : ''),
-        note: 'Press ACT to choose or BACK to return.',
+        title: getFrameTitle(getActiveFrame(state)), subtitle: desk.name() + (state.stack.length ? ' · ' + state.address.name : ''),
+        note: 'USE quick save · BACK resume',
         items: getPauseMenuItems(), cursor: viewer.active.cursor,
       };
   }
@@ -285,6 +326,8 @@ function menuModel() {
 
 function renderMenuView() {
   const { title, subtitle, note, items, cursor } = menuModel();
+  dom.menuView.dataset.page = viewer.active.kind ?? '';
+  field.hidden = viewer.active.kind !== 'clerk';
   dom.menuTitle.textContent = title.toUpperCase();
   dom.menuSubtitle.textContent = subtitle;
   dom.menuNote.textContent = note;
@@ -380,7 +423,7 @@ function renderMapView() {
 }
 
 function renderConsole({ transition = false } = {}) {
-  const scene = getViewportScene(state);
+  const scene = sceneForDisplay();
   const frame = getActiveFrame(state);
   const facing = frame ? frame.facing : 'N';
   const dirLabel = DIRECTION_VECTORS[facing].label;
@@ -399,7 +442,7 @@ function renderConsole({ transition = false } = {}) {
 
   const id = viewer.active.id;
   gate.render(viewer.active);
-  const activeStageMode = ['city', 'rune_gate', 'words'].includes(id) ? 'menu' : id;
+  const activeStageMode = ['desk', 'city', 'rune_gate', 'words'].includes(id) ? 'menu' : id;
   dom.stageFrame.dataset.stageMode = activeStageMode;
   dom.stage.hidden = activeStageMode !== 'log';
   dom.mapView.hidden = activeStageMode !== 'map';
@@ -493,6 +536,7 @@ function activatePauseSelection() {
   const chosen = items[viewer.active.cursor];
   if (!chosen) return;
 
+  if (['quick','manual','load','options','title'].includes(chosen.id)) return desk.pause(chosen.id);
   if (chosen.id === 'resume') {
     viewer.pop();
     renderConsole();
@@ -653,7 +697,7 @@ function handleExploreTurn(turnFn, dialDelta, panDelta) {
   dialAngle += dialDelta;
   targetPan += panDelta;
 
-  const scene = getViewportScene(state);
+  const scene = sceneForDisplay();
   renderConsole();
   if (scene.framing === 'panoramic') {
     animateHorizonPan();
@@ -773,7 +817,6 @@ function showDeckNote(message) {
 }
 
 const reserved = {
-  self: 'The nameplate is still blank.',
   pack: 'Your pack is empty.',
   use: 'Nothing ready to use.',
 };
@@ -832,13 +875,17 @@ function menuInput(action, index) {
     return activatePauseSelection();
   }
   if (action === 'map') {
-    if (id !== 'pause') return showDeckNote('No wild chart is open in Haven.');
+    if (id !== 'pause' || !getActiveFrame(state)) return showDeckNote('No wild chart is open in Haven.');
     // MAP is a shortcut to the live chart. Never stack duplicates.
     if (viewer.parent.id === 'map') viewer.pop();
     else viewer.replace({ id: 'map' });
     return renderConsole();
   }
   if (action !== 'back' && action !== 'menu') return;
+  if (id === 'city' && action === 'menu') {
+    viewer.push({ id:'pause', cursor:0 });
+    return renderConsole();
+  }
   if (id === 'city') return showDeckNote('Choose the Rune Gate to dial a realm.');
   viewer.pop();
   if (id === 'rune_gate') {
@@ -880,6 +927,13 @@ function dispatchAction(action, index) {
   window.clearTimeout(noteTimer);
   dom.deckNote.hidden = true;
   const current = viewer.active;
+  if (desk.blocked()) return;
+  if (current.id === 'desk') {
+    current.scroll = dom.menuList.scrollTop;
+    return desk.input(action,index);
+  }
+  if (action === 'self') return showDeckNote(desk.name());
+  if (action === 'use' && current.id === 'pause') return desk.pause('quick');
   const spin = action === 'use' && ['rune_gate', 'words', 'dial'].includes(current.id);
   if (reserved[action] && !spin) return showDeckNote(reserved[action]);
   if (!dom.menuView.hidden) current.scroll = dom.menuList.scrollTop;
@@ -889,11 +943,15 @@ function dispatchAction(action, index) {
     current.scroll = dom.stage.scrollHeight - dom.stage.clientHeight - dom.stage.scrollTop < 2
       ? null : dom.stage.scrollTop;
   }
+  const before = state;
+  const rings = gate.choices();
   screens[current.id](action, index);
+  if (!desk.home() && (before !== state || rings !== gate.choices())) desk.changed(state,gate.choices());
 }
 
 let ambientTimer;
 function syncMotion() {
+  dom.console.classList.toggle('still', prefersReducedMotion.matches);
   window.clearInterval(ambientTimer);
   if (prefersReducedMotion.matches) {
     stopPan();
@@ -913,7 +971,7 @@ async function boot() {
   const preview = new URLSearchParams(location.search).get('preview');
   const ridge = preview === 'machine' ? await import('./ridge.js') : null;
   drawVista = createVistaRenderer(dom.canvas, ridge?.drawRidge);
-  renderConsole();
+  if (preview === 'machine' || preview === 'components') renderConsole();
   if (preview === 'machine') {
     const { mountMachine } = await import('./machine.js');
     dom.menuView.hidden = true;
@@ -930,6 +988,14 @@ async function boot() {
     dom.menuView.hidden = true;
     bindInputs(dom.buttons, mountSampler(dom.stageFrame));
   } else {
+    try {
+      const saved = JSON.parse(localStorage.getItem('neon-options'));
+      settings.instant = saved?.instant === true;
+      settings.reduced = saved?.reduced === true;
+    } catch { /* Use defaults when storage is unavailable. */ }
+    desk = createDesk({ viewer, render:renderConsole, restore, note:showDeckNote, field,
+      status:document.getElementById('save-warning'), settings });
+    await desk.init();
     // Mobile browser chrome and late font loads can move the selected row.
     const keepCursorVisible = () => {
       if (!dom.menuView.hidden) revealSelection(dom.menuList);
@@ -938,7 +1004,7 @@ async function boot() {
     document.fonts.ready.then(keepCursorVisible);
     bindInputs(dom.buttons, dispatchAction);
   }
-  prefersReducedMotion.addEventListener('change', syncMotion);
+  media.addEventListener('change', syncMotion);
   syncMotion();
 }
 

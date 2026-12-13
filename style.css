@@ -1197,3 +1197,51 @@ body {
   .dial .cross { height: 29px; font-size: 12px; }
   .dial-help { font-size: 10px; }
 }
+
+/* Haven registry and the title cartridge */
+.menu-view[data-page='title'] {
+  justify-content: space-evenly;
+  text-align: center;
+}
+[data-page='title'] .menu-title { font-size: clamp(16px, 5.8vw, 24px); letter-spacing: .04em; }
+[data-page='title'] .menu-subtitle { font-family: var(--font-display); color: var(--ink); }
+[data-page='title'] .menu-list { width: 88%; align-self: center; }
+[data-page='title'] .menu-item { min-height: 44px; }
+.menu-item:disabled { opacity: .52; }
+.menu-item-name { overflow-wrap: anywhere; }
+#signature {
+  flex: none;
+  min-width: 0;
+  width: 100%;
+  border: 1px solid var(--accent);
+  padding: 10px;
+  font: 16px var(--font-mono);
+  color: var(--ink);
+  background: var(--void);
+  user-select: text;
+}
+[data-page='clerk'] .menu-subtitle { display: block; color: var(--ink); }
+[data-page='clerk'] .menu-list { flex-shrink: 0; }
+#save-warning {
+  position: absolute;
+  inset: 0 0 auto;
+  pointer-events: none;
+  z-index: 4;
+  padding: 4px;
+  background: #53242a;
+  color: var(--ink);
+  font-size: 12px;
+}
+@media (max-height: 650px) {
+  [data-page='title'] .menu-item { min-height: 32px; }
+  [data-page='clerk'] .menu-subtitle { font-size: 11px; }
+}
+[data-page='title'] .menu-note { margin: 0; }
+[data-page='clerk'] { justify-content: center; }
+[data-page='clerk'] .menu-note { margin: 0; }
+[data-page='history'] .menu-item-sub { text-wrap: balance; }
+
+#console.still *, #console.still *::after {
+  transition-duration: 0s !important;
+  animation: none !important;
+}

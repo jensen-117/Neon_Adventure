@@ -2,7 +2,7 @@
 
 [Beat 0 and the three word suites](BEAT_0.md#v05--the-world) · [Ledger](LEDGER.md) · [v0.4 baseline](https://github.com/jensen-117/Neon_Adventure/tree/ee94380b8d8a703f1c02057c18b9382251487a2e)
 
-**W0–W3 built. Gate approved. Pause for a return trip.** Reloading reproduces the terrain and clears personal history until W4. W5 adds the Atlas. W6 brings the words to life.
+**W0–W3 approved. W4.0–W4.2 built. Pause for a save playtest.** The browser holds three independent adventures. File transfer follows in W4.3. W5 adds the Atlas and W6 brings the words to life.
 
 You remember a particular Great Cypress. Yesterday you climbed to the second tier, found the passage up, then went home. Today you can dial the same swamp, find the same tree and pick up the trail on your own chart.
 
@@ -42,7 +42,7 @@ The Atlas sits alongside the biome choices in W5. Choosing an entry fills the di
 
 **Random Attunement.** USE spins within the selected biome from the biome picker, dial or word list. Skip the current address when possible. When both pools exist, choose an unvisited destination 85% of the time and a familiar one otherwise, then pick uniformly within that pool. The odds are a tuning choice. Return focus to the first word. Only Cross travels.
 
-**Coverage.** LOOK on the biome picker or Cross shows distinct destinations visited this session out of 2,025 and the percentage. The dial counts visits by biome. A second crossing adds no new discovery. Keep this denominator even if future adventurers know fewer words. Track currently reachable combinations and local chart coverage separately.
+**Coverage.** LOOK on the biome picker or Cross shows the percentage of destinations visited by this adventurer. The dial shows the biome percentage. Keep the totals hidden in play. A second crossing adds no new discovery. Keep this denominator even if future adventurers know fewer words. Track currently reachable combinations and local chart coverage separately.
 
 **Story spine.** An authored encounter can be scribed at a universal address with a stable event ID. For example, the first kobold parley might anchor a story at a particular warren. Other warrens can reuse the dialogue branches, fights and reward rules with different local details. Each instance keeps its own outcomes per adventurer. Settling a dispute in a mirror encounter must never advance the canon story or claim its unique reward. This is a future use of W0 keys.
 
@@ -65,12 +65,50 @@ The Atlas sits alongside the biome choices in W5. Choosing an entry fills the di
 
 **Memory.** The engine records visits by address, with a chart per region and floor. For example, `swamp/murky/humid/bayou@5,2/2` is Tier II of the northern Cypress. Charts keep revealed cells and sparse object changes outside the travel stack. Ordinary reentry starts at the threshold facing north. Withdrawing restores the parent position and facing. Only a new crossing increments visits. Random Attunement and the dial read the same records.
 
-**Playtest.** Cross to Murky Humid Bayou. Open MAP, walk north three times, ACT, walk north four times and ACT again. Explore Tier II. Recall through MENU, then cross again and compare both charts. Try a different tree. In a fresh tab the same paths should work with a clean chart. [World checks](tests/world.mjs) cover this route and a detour through the Forest. [Navigation](tests/navigation.py) checks keyboard and touch. [Console](tests/console.py) also verifies stable map bounds.
+**Playtest.** Cross to Murky Humid Bayou. Open MAP, walk north three times, ACT, walk north four times and ACT again. Explore Tier II. Recall through MENU, then cross again and compare both charts. Try a different tree. In a new adventure the same paths should work with a clean chart. [World checks](tests/world.mjs) cover this route and a detour through the Forest. [Navigation](tests/navigation.py) checks keyboard and touch. [Console](tests/console.py) also verifies stable map bounds.
 
-## Engineering notes for W4 onward
+## W4 · Close the cartridge
 
-- **Saving.** Start with one browser-local profile on the same origin. Consider IndexedDB for per-region records and atomic updates. Save meaningful changes as they occur. Keep separate save-format and generation versions. Never silently overwrite an unreadable or newer save. Surface unavailable storage, quota exhaustion and failed writes. Test interrupted writes, a previous version, missing data and preview isolation. Local browser data can be cleared and does not automatically follow someone to another device.
-- **Word effects.** Start with inexpensive shared parameters. Murky can darken distant water, Humid can add condensation, Bayou can favor Cypresses. Keep one-word comparisons reproducible. A different random arrangement alone does not demonstrate meaning. Establish any placement rules that affect saved layouts before W4 freezes the first generator version.
+An adventure is one cartridge. The browser has three places to keep adventures loaded. David, Tiffany and Gregory can live side by side. Each gets a unique ID independent of name or slot. W4.3 will let us keep any number of exported adventures elsewhere.
+
+| Pass | Status | Scope |
+|---|---|---|
+| W4.0 | Built | Versioned adventure records, atomic local writes, independent histories and conflict checks |
+| W4.1 | Built | Haven at twilight, Continue, New Game, the registry clerk and device options |
+| W4.2 | Built | Resume, manual and quick saves, three rotating event checkpoints, load and return to title |
+| W4.3 | Next | Export Adventure and Import Adventure, recovery and save management |
+| W4.4 | Planned | Device checks, compatibility fixtures, large histories, interrupted writes and transfer polish |
+
+### Playing on one device
+
+Choose New Game and an empty slot. The clerk asks for a name. Tap to type or sign as Adventurer with ACT. Leave the full introduction for Beat 1. An occupied slot requires a separate confirmation that defaults to Cancel. Replacing it erases every state, so keep occupied slots until export arrives if you want to preserve them.
+
+Continue opens the shelf. Select an adventure to see six timestamped entries. The title screen favors Continue when a readable adventure exists. In Haven or on an expedition, MENU opens the same save actions. Return to Title leaves the adventure loaded. No browser Exit command.
+
+| State | Behavior |
+|---|---|
+| Resume | Tracks movement, facing, parent floors, exploration, changes and per-biome dial settings. Reopen at the trail log or in Haven. Menus and transient prompts close. |
+| Manual save | MENU → Save Adventure. Only another explicit manual save with confirmation can replace it during play. |
+| Quick save | MENU → USE or Quick Save. Replaces the previous quick save immediately. |
+| Auto I–III | Newest first. Record arrival after crossing, changing floors, withdrawing or returning home. Walking and turning update Resume alone. |
+
+Loading a checkpoint restores that entire moment, including discoveries. Confirm before replacing Resume. Keep the other checkpoints available. Future triggers include quests, combat and consequential decisions. Consider taking the checkpoint before those decisions. Keep combat save rules open.
+
+### Storage and portability
+
+[Cartridge records](cartridge.js) use IndexedDB and a separate per-slot revision token. Write both in the same transaction. A stale tab cannot replace newer progress. An interrupted transaction leaves the last committed state intact. Rapid moves may share a write. If storage fails the console warns the player. Unreadable and unsupported records stay protected. The previews bypass the shelf. Keep the format version independent of generator versions. Charts preserve the first layout of landmarks and passages. Maintain generation support for unvisited floors or migrate before changing the generator.
+
+Browser data belongs to this browser profile and site. Clearing site data can erase the shelf. W4.3 will export one complete adventure as a dated, adventurer-named file, including all six states. Save updates the loaded copy. A subsequent export creates another snapshot. Import should validate and summarize the file before choosing a destination and confirming any replacement. Offer transfer at title and from the in-game menu without requiring recall. Keep the file independent of browser slot numbers, revision tokens and device options so another client can read it later.
+
+Run `node --test tests/*.mjs` and [the browser profile test](tests/cartridge.py) with a local server. A decisive test is to save manually in Haven, quick save on Tier I, close the browser on Tier II facing east, then check each state.
+
+## W5 · Adventurer’s field journal
+
+At the Gate, offer Recent, Favorites, By Biome and Statistics. Allow bookmarks and a freeform regional note. Record discovered landmarks by coordinates and deepest visited floor. Never expose unseen sites, hidden floors or catalog totals. Show percentages for world discovery, regional cells and individual floors separately. A rumor can mention a place without marking it visited.
+
+## W6 · Regional atmosphere
+
+- **Word effects.** Start with inexpensive shared parameters. Murky can darken distant water, Humid can add condensation, Bayou can favor Cypresses. Keep one-word comparisons reproducible. A different random arrangement alone does not demonstrate meaning. Respect the stored layouts when adding effects.
 
 ## The journey that closes v0.5
 

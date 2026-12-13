@@ -5,6 +5,10 @@ from playwright.sync_api import sync_playwright
 
 def exercise(page):
     page.goto(os.getenv("GAME_URL", "http://localhost:8000"))
+    page.wait_for_selector("[data-page=title]")
+    for _ in range(3):
+        page.keyboard.press("Enter")
+    page.wait_for_function("document.querySelector('#menu-title').textContent === 'HAVEN AVENUE'")
     page.evaluate("document.fonts.ready")
 
     def keys(*seq):
@@ -32,7 +36,7 @@ def exercise(page):
     keys("a", "w", "y")
     spun = name()
     assert spun != "Murky Humid Bayou"
-    assert "0/648" in page.inner_text(".dial-top")
+    assert "0.00%" in page.inner_text(".dial-top")
     assert page.locator(".ring.selected").count() == 1
     keys("Escape", "w", "Enter")
     assert name() == "Primeval Leaf-strewn Undergrowth"
@@ -42,19 +46,22 @@ def exercise(page):
         page.locator(".cross").tap()
         assert spun.upper() in page.inner_text("#log")
         keys("p", "s", "Enter", "Enter", "x")
-        assert "1/2025 visited (0.05%)" in page.inner_text("#deck-note")
+        assert "0.05% discovered" in page.inner_text("#deck-note")
         keys("Enter")
         if name() != spun:
             keys("Escape", "w", "Enter")
-        assert name() == spun and "1/648" in page.inner_text(".dial-top")
+        assert name() == spun and "0.15%" in page.inner_text(".dial-top")
         assert page.text_content(".cross") == "Cross again"
     keys("Enter", "y")
     assert name() != spun and page.is_visible(".dial")
     keys("Escape", "y")
     assert page.is_visible(".dial")
     page.reload()
+    page.wait_for_selector("[data-page=title]")
+    keys("Enter", "Enter", "Enter")
+    page.wait_for_function("document.querySelector('#menu-title').textContent === 'HAVEN AVENUE'")
     keys("Enter", "x")
-    assert "0/2025" in page.inner_text("#deck-note")
+    assert "0.05% discovered" in page.inner_text("#deck-note")
 
 
 with sync_playwright() as pw:

@@ -5,6 +5,10 @@ from playwright.sync_api import sync_playwright
 
 def exercise(page, touch):
     page.goto(os.getenv("GAME_URL", "http://localhost:8000"))
+    page.wait_for_selector("[data-page=title]")
+    for _ in range(3):
+        page.keyboard.press("Enter")
+    page.wait_for_function("document.querySelector('#menu-title').textContent === 'HAVEN AVENUE'")
     page.evaluate("document.fonts.ready")
     names = dict(w="forward", d="turn-right", a="turn-left", s="turn-180",
                  x="look", y="use", i="pack", c="self", m="map", p="menu",

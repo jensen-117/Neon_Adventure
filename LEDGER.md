@@ -1,6 +1,6 @@
 # Neon Adventure · Working ledger
 
-[Beat 0 design](BEAT_0.md) · Baseline [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · [The Machine](MACHINE.md) · v0.4 complete · [v0.5 The World](WORLD.md) · W3 return trip
+[Beat 0 design](BEAT_0.md) · Baseline [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · [The Machine](MACHINE.md) · v0.4 complete · [v0.5 The World](WORLD.md) · W4.2 save playtest
 
 Entries start open unless marked decided or verified. Targets indicate a useful time to revisit an item. Keep IDs stable, link fixes to commits and record the check that passed. Add discoveries from play here.
 
@@ -10,8 +10,11 @@ Entries start open unless marked decided or verified. Targets indicate a useful 
 - [x] W1 · Check three biomes, long names, touch and keyboard input, list cancellation, spin, return trips, unique visit totals and reload at 320×568 and 390×844. [Gate checks](tests/gate.py). Console, navigation and both preview suites passed.
 - [x] W1 approved on a phone. Map resizing reported during play.
 - [x] W2–W3 · [Survey](tests/world.mjs) all 2,025 addresses, compare independent Cypress floors and restore chart history through withdrawal, recall and a Forest detour. Keyboard and touch checks cover Tier II recall.
-- [ ] Play the return trip on a phone and check the fixed chart and scrolling legend.
-- [ ] W4 persists personal charts. W5 exposes the Atlas. Keep the shared address available for future authored events.
+- [x] W2–W3 return trip approved.
+- [x] W4.0–W4.2 · [Cartridge checks](tests/cartridge.py) in Chromium. Resume on Tier II after process restart, withdraw, load earlier states, isolate three adventures and previews, cancel replacement, reject a stale tab, abort a write and protect unsupported data.
+- [ ] Try the registry and all six states on a phone. Check quick saving with MENU → USE.
+- [ ] W4.3–W4.4 · Portable adventure files, replacement and recovery, compatibility and large histories.
+- [ ] W5 exposes the Atlas. Keep the shared address available for future authored events.
 
 ## v0.4 play check
 
@@ -40,7 +43,7 @@ All seven v0.4 bugs verified. BUG-003 stays open for v0.5. [Integration notes](M
 |---|---|---|---|
 | BUG-001 | High | M2 verified | Open MAP on ordinary ground and scout. The answer goes to the hidden log. Show feedback in the active viewer. |
 | BUG-002 | High | M1 verified in Chromium | At 375×700 open the overworld chart. The grid covers the heading and legend. Keep the full grid between both labels. |
-| BUG-003 | High | W3 verified in memory, W4 reload pending | Explore an interior, withdraw and reenter. Timestamp seeds and discarded frames lose discovery and may move stairs. Restore each floor by instance across recall and reload. |
+| BUG-003 | High | W4.2 restart verified, W5 Atlas pending | Explore an interior, withdraw and reenter. Timestamp seeds and discarded frames lose discovery and may move stairs. Restore each floor by instance across recall and reload. |
 | BUG-004 | Medium | M1 verified with P | Try opening expedition MENU by keyboard. Add a binding and check every deck action is reachable. |
 | BUG-005 | Medium | M5 verified | Read all three arrivals. Fix the Swamp sentence about earth yielding beneath the biome and clarify the Forest gate closing beside a glowing return rune. |
 | BUG-006 | Medium | M2 verified | Activate the Forge, then move the cursor to the Inn. Clear or update the old location note. |

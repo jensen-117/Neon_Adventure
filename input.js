@@ -22,6 +22,10 @@ export function bindInputs(buttons, dispatch) {
   }
 
   window.addEventListener('keydown', event => {
+    if (event.target instanceof HTMLInputElement) {
+      if (event.isComposing || !['Enter','Escape'].includes(event.key)) return;
+      event.target.blur();
+    }
     const action = keyAction(event);
     if (!action) return;
     event.preventDefault();

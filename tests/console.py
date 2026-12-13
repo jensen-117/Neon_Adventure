@@ -28,6 +28,10 @@ def layout(page, screen):
 
 def check(page):
     page.goto(URL)
+    page.wait_for_selector("[data-page=title]")
+    for _ in range(3):
+        page.keyboard.press("Enter")
+    page.wait_for_function("document.querySelector('#menu-title').textContent === 'HAVEN AVENUE'")
     page.evaluate("document.fonts.ready")
 
     def keys(*actions):
