@@ -38,7 +38,7 @@ def exercise(page, touch):
       const menu = document.querySelector('#menu-view').getBoundingClientRect();
       return row.top >= menu.top && row.bottom <= menu.bottom;
     }""")
-    press("s", "Enter", "s", "s", "Enter", "x", "m")
+    press("s", "Enter", "s", "s", "Enter", "w", "Enter", "x", "m")
     assert "Return Rune" in chart()[1]
     press("w", "Enter")
     assert "Clear ground" in chart()[1]
@@ -61,7 +61,7 @@ def exercise(page, touch):
 
     page.locator(".menu-item").first.click()
     page.locator(".menu-item").last.click()
-    press("m", "a", "w", "w", "a", "w", "x")
+    press("w", "Enter", "m", "a", "w", "w", "a", "w", "x")
     assert page.inner_text("#map-title") == "PEAT SWAMPS"
     press("Enter", "x", "y", "i", "c", "p", "Escape")
     assert "TIER I" in page.inner_text("#map-title")

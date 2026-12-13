@@ -1,3 +1,5 @@
+import { createGate } from './gate.js';
+import { RINGS } from './addresses.js';
 // Neon Adventure v0.4 · The Machine
 import { createVistaRenderer } from './vistas.js';
 import { selectionList, nextIndex, revealSelection, textBlock } from './components.js';
@@ -76,6 +78,7 @@ let ambientTick = 0;
 let activeTypewriter = null;
 let lastStepIndex = -1;
 
+const gate = createGate(dom.stageFrame, dispatchAction, prefersReducedMotion);
 const viewer = createViewport({ id: 'city' });
 let cityNote = 'Select a destination along the avenue.';
 
@@ -84,6 +87,7 @@ let previewVista;
 function renderCanvas() {
   const scene = previewVista ?? getViewportScene(state);
   const frame = getActiveFrame(state);
+  if (scene.sceneId === 'rune_gate') scene.gateAngle = gate.angle();
   drawVista(scene, currentPan, frame?.stepCount ?? 0, ambientTick);
 }
 
@@ -260,13 +264,18 @@ function menuModel() {
       };
     case 'rune_gate':
       return {
-        title: 'Rune Gate', subtitle: 'Turn the stone wheel to attune a realm.',
-        note: `Press ACT to cross into ${RUNE_DESTINATIONS[state.runeCursor].name}. Press BACK for Haven Avenue.`,
+        title: 'Rune Gate', subtitle: 'Choose a biome. USE spins its rings.',
+        note: `ACT to dial · LOOK for world visits · BACK to Haven.`,
         items: RUNE_DESTINATIONS, cursor: state.runeCursor,
       };
+    case 'words': {
+      const { items, ring, cursor } = viewer.active;
+      return { title: RINGS[ring], subtitle: 'ACT to set · BACK to cancel',
+        note: items[cursor].hint, items, cursor };
+    }
     case 'pause':
       return {
-        title: getFrameTitle(getActiveFrame(state)), subtitle: 'Expedition options.',
+        title: getFrameTitle(getActiveFrame(state)), subtitle: 'Expedition options.' + (state.address ? ' ' + state.address.name : ''),
         note: 'Press ACT to choose or BACK to return.',
         items: getPauseMenuItems(), cursor: viewer.active.cursor,
       };
@@ -387,7 +396,8 @@ function renderConsole({ transition = false } = {}) {
   }
 
   const id = viewer.active.id;
-  const activeStageMode = id === 'city' || id === 'rune_gate' ? 'menu' : id;
+  gate.render(viewer.active);
+  const activeStageMode = ['city', 'rune_gate', 'words'].includes(id) ? 'menu' : id;
   dom.stageFrame.dataset.stageMode = activeStageMode;
   dom.stage.hidden = activeStageMode !== 'log';
   dom.mapView.hidden = activeStageMode !== 'map';
@@ -402,7 +412,7 @@ function renderConsole({ transition = false } = {}) {
     renderMapView();
   } else if (activeStageMode === 'menu' || activeStageMode === 'pause') {
     renderMenuView();
-  } else {
+  } else if (id === 'log') {
     dom.stage.scrollTop = viewer.active.scroll ?? dom.stage.scrollHeight;
   }
 
@@ -439,10 +449,26 @@ function activateCitySelection() {
   renderConsole();
 }
 
-function activateRuneDeployment() {
+function dialInput(action, index) {
+  const frame = viewer.active;
+  switch (gate.input(frame, action, index)) {
+    case 'close': viewer.pop(); break;
+    case 'cross': return activateRuneDeployment(frame.address);
+    case 'list': viewer.push(gate.list(frame)); break;
+    case 'inspect': {
+      const word = frame.address.words[frame.cursor];
+      return showDeckNote(word ? RINGS[frame.cursor] + ' · ' + word.name + ' — ' + word.hint : gate.stats());
+    }
+  }
+  renderConsole();
+}
+
+function activateRuneDeployment(address) {
   const chosen = RUNE_DESTINATIONS[state.runeCursor] ?? RUNE_DESTINATIONS[0];
   const deployed = deployToBiome(state, chosen.id);
-  state = deployed.state;
+  // W1 labels the existing expedition. W2 will derive its geography from the key.
+  state = { ...deployed.state, address };
+  gate.visit(address);
   viewer.reset({ id: 'log' });
   lastStepIndex = -1;
   syncCompassToFacing(deployed.frame.facing);
@@ -450,7 +476,7 @@ function activateRuneDeployment() {
 
   renderConsole({ transition: true });
   const { name, arriveText } = deployed.biome;
-  appendRule(name.toUpperCase());
+  appendRule(address.name.toUpperCase());
   const at = arriveText.indexOf(name);
   appendLog({
     prefix: '»',
@@ -757,7 +783,14 @@ const steps = { forward: -1, 'turn-left': -1, 'turn-right': 1, 'turn-180': 1 };
 function menuInput(action, index) {
   const { items, cursor } = menuModel();
   const id = viewer.active.id;
+  if (action === 'use' && (id === 'rune_gate' || id === 'words')) {
+    if (id === 'words') viewer.pop();
+    else viewer.push(gate.open(RUNE_DESTINATIONS[state.runeCursor]));
+    return dialInput('use');
+  }
   if (action === 'look') {
+    if (id === 'rune_gate') return showDeckNote(gate.stats());
+    if (id === 'words') return showDeckNote(items[cursor].hint);
     const item = items[cursor];
     return showDeckNote(item.stubText ?? item.subtitle ?? item.name);
   }
@@ -786,7 +819,16 @@ function menuInput(action, index) {
       if (delta) animateHorizonPan();
       return activateCitySelection();
     }
-    if (id === 'rune_gate') return activateRuneDeployment();
+    if (id === 'rune_gate') {
+      viewer.push(gate.open(RUNE_DESTINATIONS[state.runeCursor]));
+      return renderConsole();
+    }
+    if (id === 'words') {
+      const choice = viewer.active;
+      viewer.pop();
+      gate.choose(viewer.active, choice);
+      return renderConsole();
+    }
     return activatePauseSelection();
   }
   if (action === 'map') {
@@ -830,15 +872,16 @@ function travelInput(action) {
 }
 
 const screens = {
-  city: menuInput, rune_gate: menuInput, pause: menuInput,
+  city: menuInput, rune_gate: menuInput, pause: menuInput, words: menuInput, dial: dialInput,
   log: travelInput, map: travelInput,
 };
 
 function dispatchAction(action, index) {
   window.clearTimeout(noteTimer);
   dom.deckNote.hidden = true;
-  if (reserved[action]) return showDeckNote(reserved[action]);
   const current = viewer.active;
+  const spin = action === 'use' && ['rune_gate', 'words', 'dial'].includes(current.id);
+  if (reserved[action] && !spin) return showDeckNote(reserved[action]);
   if (!dom.menuView.hidden) current.scroll = dom.menuList.scrollTop;
   if (current.id === 'log') {
     flushActiveTypewriter();

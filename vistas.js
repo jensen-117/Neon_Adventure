@@ -164,7 +164,9 @@ export function createVistaRenderer(canvas, drawRidge) {
    * Rune Gate: slowly spinning carved stone wheel inset with biome-colored wisp runes,
    * mounted against an ancient cut-stone wall under open sky.
    */
-  function drawRuneGate(_pan, _step, tick, activeIndex = 0) {
+  function drawRuneGate(_pan, _step, tick, scene) {
+    // Decorative stones keep their physical position when the biome menu changes.
+    const activeIndex = ({ plains: 0, forest: 1, swamp: 2 })[scene.gateBiome] ?? 0;
     const SKY_TOP = [68, 134, 198];
     const SKY_LOW = [166, 206, 232];
     const WALL_LIGHT = [132, 124, 112];
@@ -189,7 +191,7 @@ export function createVistaRenderer(canvas, drawRidge) {
     const cy = 27;
     const activeColor = WISP_COLORS[activeIndex % WISP_COLORS.length];
     // Slow steady wheel rotation + subtle alignment angle toward the active rune
-    const spin = tick * 0.08 - activeIndex * ((Math.PI * 2) / WISP_COLORS.length);
+    const spin = tick * 0.08 + (scene.gateAngle ?? 0) - activeIndex * ((Math.PI * 2) / WISP_COLORS.length);
 
     const wisps = WISP_COLORS.map((col, idx) => {
       const a = spin + idx * ((Math.PI * 2) / WISP_COLORS.length) - Math.PI / 2;
@@ -647,7 +649,7 @@ export function createVistaRenderer(canvas, drawRidge) {
 
   const SCENE_DRAWERS = {
     city: drawCity,
-    rune_gate: (p, s, t, sc) => drawRuneGate(p, s, t, sc.runeIndex ?? 0),
+    rune_gate: drawRuneGate,
     plains: drawPlains,
     forest: drawForest,
     swamp: drawSwamp,

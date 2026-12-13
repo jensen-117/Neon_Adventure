@@ -49,7 +49,7 @@ def check(page):
         keys("s", "Enter")
         for title in ("Sunlit Plains", "Deep Forest", "Peat Swamps"):
             layout(page, "menu")
-            keys("Enter")
+            keys("Enter", "w", "Enter")
             layout(page, "log")
             assert page.inner_text("#log .fx-highlight") == title
             arrival = page.inner_text("#log .log-entry")
@@ -73,7 +73,7 @@ def check(page):
         # Reopen the wheel and return its selection to Plains for the next size.
         keys("Enter", "s", "Escape")
     page.emulate_media(reduced_motion="no-preference")
-    keys("Enter", "Enter", "d")
+    keys("Enter", "Enter", "w", "Enter", "d")
     page.emulate_media(reduced_motion="reduce")
     page.wait_for_function("!document.querySelector('.fx-typewriter')")
     canvas = "document.querySelector('canvas').toDataURL()"

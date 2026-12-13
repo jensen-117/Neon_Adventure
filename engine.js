@@ -498,7 +498,7 @@ export function getViewportScene(state) {
       framing: 'panoramic',
       title: 'Rune Gate',
       theme: selected.theme,
-      runeIndex: state.runeCursor,
+      gateBiome: selected.id,
     };
   }
 

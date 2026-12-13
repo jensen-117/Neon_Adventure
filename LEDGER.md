@@ -1,8 +1,15 @@
 # Neon Adventure · Working ledger
 
-[Beat 0 design](BEAT_0.md) · Baseline [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · [The Machine](MACHINE.md) · v0.4 complete · Next up [v0.5 The World](WORLD.md) · Planning only
+[Beat 0 design](BEAT_0.md) · Baseline [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · [The Machine](MACHINE.md) · v0.4 complete · [v0.5 The World](WORLD.md) · W1 playtest
 
 Entries start open unless marked decided or verified. Targets indicate a useful time to revisit an item. Keep IDs stable, link fixes to commits and record the check that passed. Add discoveries from play here.
+
+## v0.5 play check
+
+- [x] W0 · Check 79 entries, all 2,025 addresses, invalid keys, label and order changes, and Random Attunement with small or exhausted pools. [Address tests](tests/addresses.mjs)
+- [x] W1 · Check three biomes, long names, touch and keyboard input, list cancellation, spin, return trips, unique visit totals and reload at 320×568 and 390×844. [Gate checks](tests/gate.py). Console, navigation and both preview suites passed.
+- [ ] Try the rings on a phone. Are the arrows comfortable? Does USE feel good? Is the separate Cross step clear?
+- [ ] W2 replaces clock-based geography. W3 moves session visits into personal charts. W4 persists them. W5 exposes the Atlas. Keep the shared address available for future authored events.
 
 ## v0.4 play check
 
