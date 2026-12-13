@@ -1,4 +1,4 @@
-"""Compare the actual game and the isolated Swamp study on a small phone."""
+"""Compare the actual game and the isolated biome study on a small phone."""
 import os
 from playwright.sync_api import sync_playwright
 
@@ -18,6 +18,15 @@ with sync_playwright() as pw:
     assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert p.locator("section button").count()==9
     murky=frame("#vista")
+    defaults={}
+    for biome,name in [("plains","Golden Rolling Prairie"),("forest","Verdant Canopied Woods"),("swamp","Murky Humid Bayou")]:
+        p.tap(f"[data-biome={biome}]")
+        p.wait_for_function("title=>document.querySelector('h1').textContent===title",arg=name)
+        defaults[biome]=frame("#vista")
+        assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        assert p.evaluate("Array.from(document.querySelectorAll('section button')).every(b=>b.scrollWidth<=b.clientWidth)")
+        assert p.evaluate("new Set(Array.from(document.querySelectorAll('section canvas'),c=>c.toDataURL())).size===9")
+    assert frame("#vista")==murky
     p.get_by_text("Eerie", exact=True).tap()
     eerie=frame("#vista")
     assert murky!=eerie
@@ -38,7 +47,12 @@ with sync_playwright() as pw:
             p.keyboard.press(key)
     keys("Enter","Enter","Enter")
     p.wait_for_function("document.querySelector('#menu-title').textContent==='HAVEN AVENUE'")
-    keys("Enter","w","w","Enter","a","w","Enter")
+    keys("Enter")
+    for biome in ("plains","forest"):
+        keys("Enter","w","Enter")
+        assert frame("#viewport-canvas")==defaults[biome],biome
+        keys("p","s","Enter","Enter","s")
+    keys("Enter","a","w","Enter")
     assert frame("#viewport-canvas")==eerie
     keys("p")
     p.locator(".menu-item").filter(has_text="ATLAS").first.tap()
@@ -53,4 +67,4 @@ with sync_playwright() as pw:
     assert frame("#viewport-canvas")==still
     assert not errors,errors
     browser.close()
-print("Swamp comparison, live crossing, Atlas and reduced motion passed")
+print("Three-biome comparison, live crossing, Atlas and reduced motion passed")

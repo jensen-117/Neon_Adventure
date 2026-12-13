@@ -1,6 +1,6 @@
 # Neon Adventure · Working ledger
 
-[Beat 0 design](BEAT_0.md) · Baseline [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · [The Machine](MACHINE.md) · v0.4 complete · [v0.5 The World](WORLD.md) · W6.1 Swamp playtest
+[Beat 0 design](BEAT_0.md) · Baseline [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · [The Machine](MACHINE.md) · v0.4 complete · [v0.5 The World](WORLD.md) · W6.1 built
 
 Entries start open unless marked decided or verified. Targets indicate a useful time to revisit an item. Keep IDs stable, link fixes to commits and record the check that passed. Add discoveries from play here.
 
@@ -20,7 +20,9 @@ Entries start open unless marked decided or verified. Targets indicate a useful 
 - [x] W5.3–W5.5 · [Journal checks](tests/journal.mjs) and [mobile browser journey](tests/journal.py). Remote chart privacy, independent tree names, favorites, notes, discard protection, save rewind and transfer between simulated phones.
 - [x] W5.3–W5.5 playtest approved.
 - [x] W6.0–W6.1 Swamp · [Renderer checks](tests/atmosphere.mjs) cover all 648 addresses, panning, animation and interior lighting. [Browser checks](tests/atmosphere.py) compare the study with an actual crossing, check Atlas isolation and toggle reduced motion.
-- [ ] [Swamp playtest](docs/swamp.html) · Compare the nine character runes on a phone, especially Murky, Stagnant and Eerie. Check movement and legibility before extending W6.1 to the other biomes.
+- [x] Swamp atmosphere approved in play.
+- [x] W6.1 · Check all 2,025 addresses and 27 character panoramas. Verify turn continuity, visible motion, foreground travel, preview agreement and reduced motion.
+- [ ] Compare [Plains](docs/swamp.html#plains) and [Forest](docs/swamp.html#forest) on a phone. Check how Restless and Hushed feel before layering terrain and geography in W6.2.
 
 ## v0.4 play check
 
@@ -100,7 +102,7 @@ All seven v0.4 bugs verified. BUG-003 stays open for v0.5. [Integration notes](M
 
 ## v0.5 planning
 
-[W series and proposed defaults](WORLD.md) · W0 through W5.5 complete. W6.0 and the first W6.1 biome implemented.
+[W series and proposed defaults](WORLD.md) · W0 through W6.1 implemented.
 
 | Work | Ledger coverage |
 |---|---|

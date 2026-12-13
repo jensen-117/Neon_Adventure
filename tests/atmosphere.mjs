@@ -18,23 +18,23 @@ function renderer() {
 }
 const cross = key => deployToBiome(createInitialState(),parseAddress(key)).state;
 
-test('character light is independent of terrain and geography for every Swamp address',()=>{
-  const effects=new Set();
-  for (const key of catalog.swamp) {
+test('character light is independent of terrain and geography for all 2,025 addresses',()=>{
+  const profiles=new Set();
+  for (const key of Object.values(catalog).flat()) {
     const region=atmosphere(key);
-    assert.equal(region.light,atmosphere('swamp/'+region.character+'/humid/bayou').light);
+    assert.equal(region.light,atmosphere(defaults[region.biome].replace(/\/[^/]+\//,'/'+region.character+'/')).light);
     assert.equal(region.light.palette.length,9);
-    effects.add(region.light.effect);
+    profiles.add(region.light);
   }
-  assert.equal(effects.size,9);
-  for (const key of [defaults.plains,defaults.forest]) assert.equal(atmosphere(key).light,undefined);
+  assert.equal(profiles.size,27);
+
 });
 
-test('nine moving panoramas, repeatable over turns, renderer reuse and fresh visits',()=>{
+test('27 moving panoramas, repeatable over turns, renderer reuse and fresh visits',()=>{
   const draw=renderer();
   const frames=new Set();
-  for (const word of suites.swamp[0]) {
-    const key='swamp/'+word.id+'/humid/bayou';
+  for (const word of Object.values(suites).flatMap(rings=>rings[0])) {
+    const key=defaults[word.biome].replace(/\/[^/]+\//,'/'+word.id+'/');
     const state=cross(key);
     const before=structuredClone(state);
     const scene=getViewportScene(state);
@@ -51,7 +51,7 @@ test('nine moving panoramas, repeatable over turns, renderer reuse and fresh vis
     assert.ok(first.equals(draw(getViewportScene(cross(key)),-144)));
     assert.deepEqual(state,before);
   }
-  assert.equal(frames.size,9);
+  assert.equal(frames.size,27);
 });
 
 test('a still mirror with moving gnats, and light carried into Great Cypress',()=>{

@@ -1,3 +1,6 @@
+import { panorama } from './panorama.js';
+import { plains } from './plains.js';
+import { forest } from './forest.js';
 import { createSwamp } from './swamp.js';
 // The console's 96 × 48 pixel display. Each renderer owns its frame buffer.
 const CANVAS_W = 96;
@@ -267,120 +270,8 @@ export function createVistaRenderer(canvas, drawRidge) {
      Panoramic Master Biome Renderers (Classic Warm Fantasy Palettes)
      ========================================================================== */
 
-  function drawPlains(pan, stepPhase, tick) {
-    const SKY_TOP = [62, 134, 206];
-    const SKY_MID = [112, 178, 228];
-    const SKY_LOW = [188, 224, 238];
-    const CLOUD_SHADE = [194, 210, 220];
-    const CLOUD_BRIGHT = [245, 246, 238];
-    const HILL_FAR = [126, 176, 74];
-    const HILL_GOLD = [214, 194, 82];
-    const GRASS_LIGHT = [156, 208, 76];
-    const GRASS_SPRING = [88, 178, 72];
-    const GRASS_DEEP = [48, 124, 54];
-    const GRASS_DARK = [26, 72, 36];
-    const FLOWER_SUN = [244, 216, 94];
-
-    const cloudShift = pan * 0.45 + tick * 0.32;
-
-    for (let y = 0; y < CANVAS_H; y++) {
-      for (let x = 0; x < CANVAS_W; x++) {
-        const wx = wrapAngle(x, pan);
-        const rad = (wx / 144) * Math.PI * 2;
-        const horizon = 20 + Math.round(Math.sin(rad * 2) * 2.2 + Math.cos(rad * 3 + 0.8) * 1.3);
-
-        let rgb;
-        if (y < horizon) {
-          const skyT = y / Math.max(1, horizon);
-          rgb =
-            skyT < 0.55
-              ? ditherPick(x, y, skyT / 0.55, SKY_TOP, SKY_MID)
-              : ditherPick(x, y, (skyT - 0.55) / 0.45, SKY_MID, SKY_LOW);
-
-          const cRad = (wrapAngle(x, cloudShift) / 144) * Math.PI * 2;
-          if (y >= 4 && y <= 8 && Math.sin(cRad * 2) + Math.cos(cRad * 5) * 0.4 > 0.25) {
-            rgb = y <= 6 ? CLOUD_BRIGHT : ditherPick(x, y, 0.55, CLOUD_BRIGHT, CLOUD_SHADE);
-          } else if (y >= 11 && y <= 14 && Math.cos(cRad * 3 + 1.4) > 0.35) {
-            rgb = y <= 12 ? CLOUD_BRIGHT : ditherPick(x, y, 0.6, CLOUD_SHADE, SKY_LOW);
-          }
-        } else {
-          const dy = y - horizon;
-          const groundT = dy / Math.max(1, CANVAS_H - horizon);
-          const wave = Math.sin(rad * 3 + dy * 0.28 + stepPhase * 0.7);
-
-          if (dy < 3) rgb = wave > 0.1 ? HILL_GOLD : HILL_FAR;
-          else if (groundT < 0.42) rgb = ditherPick(x, y, (groundT - 0.1) / 0.32 + wave * 0.15, HILL_GOLD, GRASS_LIGHT);
-          else if (groundT < 0.74) rgb = ditherPick(x, y, (groundT - 0.42) / 0.32, GRASS_SPRING, GRASS_DEEP);
-          else rgb = ditherPick(x, y, (groundT - 0.74) / 0.26, GRASS_DEEP, GRASS_DARK);
-
-          const tuftNoise = hash2d(Math.floor(wx * 0.5) + stepPhase * 3, Math.floor(y * 0.5));
-          if (dy > 6 && tuftNoise > 0.93) {
-            rgb = (y + tick) % 3 === 0 ? FLOWER_SUN : GRASS_LIGHT;
-          } else if (dy > 14 && tuftNoise < 0.08) {
-            rgb = GRASS_DARK;
-          }
-        }
-
-        setPx(x, y, rgb);
-      }
-    }
-  }
-
-  function drawForest(pan, stepPhase, tick) {
-    const SKY_TOP = [74, 144, 208];
-    const SKY_LOW = [156, 206, 232];
-    const CANOPY_TIP = [110, 188, 88];
-    const LEAF_MID = [50, 132, 66];
-    const LEAF_DEEP = [24, 82, 46];
-    const LEAF_SHADOW = [12, 42, 24];
-    const BARK_LIGHT = [138, 92, 54];
-    const BARK_DARK = [74, 44, 24];
-    const FLOOR_MOSS = [46, 102, 50];
-    const FLOOR_LOAM = [58, 38, 22];
-    const FLOOR_DARK = [16, 26, 16];
-    const SUN_MOTE = [188, 232, 122];
-
-    for (let y = 0; y < CANVAS_H; y++) {
-      for (let x = 0; x < CANVAS_W; x++) {
-        const wx = wrapAngle(x, pan);
-        const rad = (wx / 144) * Math.PI * 2;
-        const canopyTop = 8 + Math.round(Math.sin(rad * 4) * 2.5 + Math.cos(rad * 7) * 1.8);
-        const groundLine = 31 + Math.round(Math.sin(rad * 2 + 0.5) * 1.4);
-
-        let rgb;
-        if (y < canopyTop) {
-          rgb = ditherPick(x, y, y / Math.max(1, canopyTop), SKY_TOP, SKY_LOW);
-        } else if (y < groundLine) {
-          const layerT = (y - canopyTop) / Math.max(1, groundLine - canopyTop);
-          const foliageWave = Math.sin(rad * 6 + y * 0.4) * 0.25;
-          if (layerT < 0.28) rgb = ditherPick(x, y, layerT / 0.28 + foliageWave, CANOPY_TIP, LEAF_MID);
-          else if (layerT < 0.65) rgb = ditherPick(x, y, (layerT - 0.28) / 0.37 + foliageWave, LEAF_MID, LEAF_DEEP);
-          else rgb = ditherPick(x, y, (layerT - 0.65) / 0.35, LEAF_DEEP, LEAF_SHADOW);
-
-          const trunkSlot = (wx + 9) % 24;
-          const midTrunk = (wx + 17) % 18;
-          if (y > canopyTop + 4 && trunkSlot >= 10 && trunkSlot <= 13) {
-            rgb = trunkSlot === 11 ? BARK_LIGHT : BARK_DARK;
-          } else if (y > canopyTop + 7 && midTrunk >= 7 && midTrunk <= 8) {
-            rgb = BARK_DARK;
-          }
-          if (hash2d(Math.floor(wx), y + (tick % 2)) > 0.988 && layerT < 0.55) {
-            rgb = SUN_MOTE;
-          }
-        } else {
-          const dy = y - groundLine;
-          const floorT = dy / Math.max(1, CANVAS_H - groundLine);
-          const dapple = Math.sin(rad * 5 + dy * 0.35 + stepPhase * 0.9);
-          if (dapple > 0.55 && floorT < 0.65) rgb = ditherPick(x, y, floorT, CANOPY_TIP, FLOOR_MOSS);
-          else if (floorT < 0.55) rgb = ditherPick(x, y, floorT / 0.55, FLOOR_MOSS, FLOOR_LOAM);
-          else rgb = ditherPick(x, y, (floorT - 0.55) / 0.45, FLOOR_LOAM, FLOOR_DARK);
-        }
-
-        setPx(x, y, rgb);
-      }
-    }
-  }
-
+  const drawPlains = panorama(setPx,hash2d,plains);
+  const drawForest = panorama(setPx,hash2d,forest);
   const drawSwamp = createSwamp(setPx,hash2d);
 
   /* ==========================================================================
