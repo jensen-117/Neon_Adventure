@@ -1,6 +1,6 @@
 # Neon Adventure · Working ledger
 
-[Beat 0 design](BEAT_0.md) · Baseline [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · [The Machine](MACHINE.md) · M1 approved on device · M2–M4 implemented · M5 next
+[Beat 0 design](BEAT_0.md) · Baseline [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · [The Machine](MACHINE.md) · v0.4 complete · Next up **v0.5 The World**
 
 Entries start open unless marked decided or verified. Targets indicate a useful time to revisit an item. Keep IDs stable, link fixes to commits and record the check that passed. Add discoveries from play here.
 
@@ -11,9 +11,13 @@ Entries start open unless marked decided or verified. Targets indicate a useful 
 - [x] Prototype a left D-pad, four staggered circular buttons on the right and four bars below. Compare visible lines and thumb reach against v0.3 on a phone.
 - [x] Run Haven → Rune Gate → expedition → map → interaction → retreat → Haven with the deck alone. Repeat using only the keyboard. Check direct taps still work.
 - [x] LOOK at the Return Rune, an entrance and an interior threshold without traveling. ACT crosses once. BACK cancels predictably. Try reserved buttons.
-- [ ] Check map, log and menus at 375×700, 375×667 and 390×844 with intended and fallback fonts. Check reduced motion. Verify the selected row stays visible.
+- [x] Check map, log and menus at 375×700, 375×667 and 390×844 with intended and fallback fonts. Check reduced motion. Verify the selected row stays visible.
 - [x] Approach a merchant and scout from the live map. Read each response without hunting through the log. Resume charting with the same position and facing.
 - [x] Stop and play for a few minutes. Are the controls comfortable? Does it still feel like our little handheld?
+
+### M5 verification
+
+All seven v0.4 bugs verified. BUG-003 stays open for v0.5. [Integration notes](MACHINE.md#m5--integration-and-polish) include test coverage and the distinction between normal play and preview data.
 
 ### M3 component checks
 
@@ -29,9 +33,9 @@ Entries start open unless marked decided or verified. Targets indicate a useful 
 | BUG-002 | High | M1 verified in Chromium | At 375×700 open the overworld chart. The grid covers the heading and legend. Keep the full grid between both labels. |
 | BUG-003 | High | v0.5 | Explore an interior, withdraw and reenter. Timestamp seeds and discarded frames lose discovery and may move stairs. Restore each floor by instance across recall and reload. |
 | BUG-004 | Medium | M1 verified with P | Try opening expedition MENU by keyboard. Add a binding and check every deck action is reachable. |
-| BUG-005 | Medium | v0.4 | Read all three arrivals. Fix the Swamp sentence about earth yielding beneath the biome and clarify the Forest gate closing beside a glowing return rune. |
+| BUG-005 | Medium | M5 verified | Read all three arrivals. Fix the Swamp sentence about earth yielding beneath the biome and clarify the Forest gate closing beside a glowing return rune. |
 | BUG-006 | Medium | M2 verified | Activate the Forge, then move the cursor to the Inn. Clear or update the old location note. |
-| BUG-007 | Low | v0.4 | Step off a charted upward passage in Great Cypress. Show ascent instead of the descent glyph and keep it distinct from the player arrow. |
+| BUG-007 | Low | M5 verified | Step off a charted upward passage in Great Cypress. Show ascent instead of the descent glyph and keep it distinct from the player arrow. |
 | BUG-008 | Low | M2 verified | Merchant Train says “press ACT to speak” on the map. The driver silently tips a hat in the hidden log. Match the prompt to the encounter and show the reply. Related to BUG-001. |
 
 **Reproduction shortcut** — In the v0.3 browser check, fixing the clock to seed 117 puts a Merchant Train at (7, 2) in Peat Swamps. From arrival, move north three times, turn right, advance twice and press ACT with MAP open. To reach a Cypress from arrival, turn left, advance twice, turn left again and advance once. These are zero-based coordinates for the baseline generator.
@@ -40,13 +44,13 @@ Entries start open unless marked decided or verified. Targets indicate a useful 
 
 | ID | Revisit | Work and evidence of completion |
 |---|---|---|
-| TECH-001 | v0.4 onward | Isolate vista drawing when touching the renderers. Check all 13 existing scenes and reduced motion. |
+| TECH-001 | M5 verified | Isolate vista drawing when touching the renderers. Check all 13 existing scenes and reduced motion. |
 | TECH-002 | v0.5 | Separate authored content from traversal. Adding a rune should require a content edit only. |
 | TECH-003 | v0.5 | Stable region, landmark and floor identities. Two trees in one region retain their own layouts and histories. |
 | TECH-004 | v0.5 | Version saves and generation. Test browser restart, old saves and safe handling of unreadable data. |
 | TECH-005 | v0.5–0.6 | Add headless checks for address determinism, parent restoration, chart persistence and solvable required routes. |
 | TECH-006 | v0.6 | Distinguish occupied cells and blocked edges. Movement, LOOK and the map agree about passage. |
-| TECH-007 | v0.4 | Let arrivals use complete authored sentences with independent highlighting. Check BUG-005. |
+| TECH-007 | M5 verified | Let arrivals use complete authored sentences with independent highlighting. Check BUG-005. |
 | TECH-008 | v0.6 | Vary routine prose and suppress repeated signals. Walk a short loop and check for A–B–A repetition. |
 | TECH-009 | M2 verified | Route input and visible responses consistently across viewers. Exercise BUG-001, BUG-004 and BUG-008. |
 | TECH-010 | v0.5 | Decouple the six painted wheel slots from the destination list. Check all three biomes and independent ring selections. |
@@ -69,6 +73,6 @@ Entries start open unless marked decided or verified. Targets indicate a useful 
 
 ## Milestone exits
 
-- **v0.4** · Complete the play check above and record phone feedback.
+- **v0.4** · Complete. M1 approved on device. [M5 checks](tests/console.py) passed in Chromium with simulated phone sizes.
 - **v0.5** · Dial Murky Humid Bayou, chart a landmark, leave, close the game and revisit through the Atlas. Verify geography and history.
 - **v0.6** · Try a fresh address for about fifteen minutes. Record what caught our attention, what we puzzled out and why we'd go back. Pause before Beat 1.

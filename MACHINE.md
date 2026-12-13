@@ -1,6 +1,6 @@
 # v0.4 · The Machine
 
-[Beat 0](BEAT_0.md) · [Ledger](LEDGER.md) · **M1 approved on device · M2–M4 implemented**
+[Beat 0](BEAT_0.md) · [Ledger](LEDGER.md) · **M0–M5 complete · Next milestone is v0.5 The World**
 
 Keep the vista and compass in their upper slots. The art can change with the scene. Everything from the exploration log to a merchant's quantity prompt lives inside the contextual viewer. Keep the same physical buttons throughout.
 
@@ -104,3 +104,23 @@ Append `?preview=machine` to the game URL or open [the local cartridge](http://l
 - **Haven, Job Placement, Job Listing and Job Details** — try three sample ranks, read the requirements, then accept or decline. Accepting shows a temporary slip. The Rune Gate shortcut at Haven opens the sample log.
 
 Run `python tests/machine.py` with the M2 test setup. It checks all twelve direct entries, every nest branch, combat revision, both results, transactions, job acceptance, fixed hardware and reset at three portrait sizes. Keep the M3 sampler at `?preview=components` and ordinary play at the bare URL.
+
+## M5 · Integration and polish
+
+The ordinary URL opens Haven. The two preview routes still use isolated data. The nest, party orders, merchant stock and guild contracts remain examples until a story calls for them. SELF, PACK and USE remain reserved in ordinary play.
+
+- The menu list scrolls between a fixed title and reply. The selection stays visible as the phone viewport resizes. MAP and MENU expose their toggled state.
+- Each biome owns complete arrival prose. The log highlights the place name when present. On the map ↑ marks a climb and ↓ a descent. The solid triangle still indicates the traveler.
+- The canvas renderer now lives in `vistas.js`. Three sample frames for each of the thirteen original scenes matched the M4 pixels exactly during extraction. The summit artwork loads only for the preview cartridge.
+- Changing reduced motion while playing stops the horizon pan, ambient ticks and typewriter. Turning motion back on resumes ambient updates. Travel transitions cancel pending pans.
+
+**Verification.** The player approved M1 on a physical phone. M5 was tested in Chromium with simulated portrait devices. With the local server and Playwright setup above, run the following from the repository root.
+
+```sh
+python tests/console.py
+python tests/navigation.py
+python tests/components.py
+python tests/machine.py
+```
+
+The console check defaults to fallback fonts. Set `TEST_FONTS=1` with access to the web fonts to require IBM Plex Mono and Silkscreen. Both modes passed at 320×568, 375×667, 375×700, 390×844 and 412×915. The 390×844 viewer remains 474px tall. The deck remains 190px. Reentering a discarded interior still generates a fresh layout until v0.5.

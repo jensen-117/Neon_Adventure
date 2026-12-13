@@ -1,5 +1,5 @@
 /**
- * Neon Adventure — Headless Game Engine (v0.3)
+ * Neon Adventure — Headless Game Engine (v0.4)
  * Pure state machine: City Hub, Rune Gate dialing, 10x10 Master Biome expeditions,
  * 5x5 nesting-doll POI pages, and per-map fog-of-war discovery. Zero DOM access.
  */
@@ -222,7 +222,7 @@ export const BIOMES = {
     framing: 'panoramic',
     sceneId: 'plains',
     poiPool: ['wild_camp', 'warrens', 'merchant_train'],
-    arriveText: 'The stone wheel aligns with a low hum. Warm wind greets you across the',
+    arriveText: 'The wheel hums. A warm wind combs the Sunlit Plains. At your feet, the return rune glows between the grass stems.',
     stepLines: [
       'Tall spring grass parts around your boots under drifting clouds.',
       'Sunlight glides across rolling bands of golden meadow.',
@@ -239,7 +239,7 @@ export const BIOMES = {
     framing: 'panoramic',
     sceneId: 'forest',
     poiPool: ['old_growth', 'enchanted_copse', 'warrens', 'merchant_train'],
-    arriveText: 'The rune flares green and snaps shut behind you. Cool shade fills the',
+    arriveText: 'You step into the cool shade of the Deep Forest. A pine needle drifts down and lands on the glowing return rune.',
     stepLines: [
       'Layered boughs filter daylight into shifting green bands.',
       'Pine needles and dark loam muffle every footstep.',
@@ -256,7 +256,7 @@ export const BIOMES = {
     framing: 'panoramic',
     sceneId: 'swamp',
     poiPool: ['great_cypress', 'blight_mire', 'wisp_fen', 'merchant_train'],
-    arriveText: 'Damp mist rolls through the threshold as soft earth yields beneath the',
+    arriveText: 'Your boots sink into the soft earth of the Peat Swamps. A frog blinks at you from the rim of the return rune.',
     stepLines: [
       'Shallow dark water ripples around knobby cypress knees.',
       'Low mist drifts between moss-draped boughs and sunken logs.',

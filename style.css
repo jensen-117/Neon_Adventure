@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Neon Adventure — Late-80s Warm-Fantasy Handheld Console Stylesheet (v0.3)
+   Neon Adventure — Late-80s Warm-Fantasy Handheld Console Stylesheet (v0.4)
    Stark 2-Bit Console Chrome + Classic Warm-Fantasy Low-Res Canvas Window
    + Multi-Mode Middle Stage (Explore Log, Active Fog-of-War Map, D-Pad Menus).
    ========================================================================== */
@@ -562,6 +562,26 @@ body {
   gap: 10px;
   background: rgba(0, 0, 0, 0.56);
   overflow-y: auto;
+}
+
+/* Keep the location and its reply visible while the cursor travels. */
+.menu-view > .menu-list {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink-shadow) var(--void);
+}
+.menu-view > .menu-list > li { flex: none; }
+.menu-view > .menu-note, .menu-view > .menu-header { flex: none; }
+@media (max-height: 680px) {
+  .menu-view { padding: 6px; gap: 5px; }
+  .menu-view .menu-header { padding-bottom: 4px; }
+  .menu-view .menu-note { padding-top: 4px; min-height: 0; }
+  .menu-view .menu-item { padding-block: 6px; }
+}
+@media (max-height: 610px) {
+  .menu-view .menu-subtitle { display: none; }
 }
 
 .menu-header {
