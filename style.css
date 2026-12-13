@@ -1308,6 +1308,7 @@ textarea.journal-input { flex: 1 1 auto; min-height: 60px; }
 [data-page='editor'] .menu-note { text-align: center; }
 @media (max-height: 680px) {
   [data-page='editor'] .menu-list { flex-direction: row; }
+  [data-page='editor'] #menu-list > li { flex: 1 1 0; }
   [data-page='editor'] .menu-item { padding: 8px 4px; gap: 2px; }
   [data-page='editor'] .menu-item-name { font-size: 10px; }
 }
