@@ -2,7 +2,7 @@
 
 [Beat 0 and the three word suites](BEAT_0.md#v05--the-world) · [Ledger](LEDGER.md) · [v0.4 baseline](https://github.com/jensen-117/Neon_Adventure/tree/ee94380b8d8a703f1c02057c18b9382251487a2e)
 
-**W5.0–W5.2 built. Pause for the Atlas playtest.** W5.3 adds remote charts and W5.4 adds personal annotations.
+**W5 complete.** The Atlas playtest passed. Next comes W6 · Regional atmosphere.
 
 You remember a particular Great Cypress. Yesterday you climbed to the second tier, found the passage up, then went home. Today you can dial the same swamp, find the same tree and pick up the trail on your own chart.
 
@@ -123,16 +123,22 @@ Run `node --test tests/*.mjs`, then serve the game locally and run [the browser 
 |---|---|---|
 | W5.0 | Built | Save-local chronology, A1–J10 surface coordinates, A1–E5 interiors and inherited discoveries |
 | W5.1 | Built | Global access, recent visits, biome catalogs, statistics and discovery notices |
-| W5.2 | Built | Regional records, landmark and floor records, Gate attunement. **Pause for play.** |
-| W5.3 | Planned | Inspect visited maps remotely with a cursor and LOOK. No movement or new discoveries. |
-| W5.4 | Planned | Favorites, regional field notes up to 500 characters and landmark nicknames up to 24 characters |
-| W5.5 | Planned | Navigation and long-list polish, compatibility, transfers and the two-tree journey |
+| W5.2 | Built | Regional records, landmark and floor records, Gate attunement. Approved in play. |
+| W5.3 | Built | Inspect visited maps remotely with a cursor and LOOK. No movement or new discoveries. |
+| W5.4 | Built | Favorites, field notes, landmark notes and nicknames used in play |
+| W5.5 | Built | Navigation and long-list polish, compatibility, transfers and the two-tree journey |
 
 **Consultation.** Select MENU → Atlas in Haven, on the trail or inside a dungeon. At the Rune Gate use the Atlas row or press MENU from the biome picker, dial or word list. BACK returns one page. MENU closes the journal. At the Gate alone, Attune sets all three rings and selects Cross. The player must still confirm travel.
 
 **Disclosure.** Present world and biome discovery percentages without denominators. Catalogs sort by most recent crossing, twelve records per page. Show a landmark only after stepping on its cell, even if LOOK hinted at it. Never reveal unvisited floors or hidden sites. Chart all surface cells to complete a region regardless of interior progress. Each floor has separate coverage. Announce new regions, landmarks, floors and completed charts in the log, with feedback in MAP as appropriate.
 
-**History.** The sequence counts crossings, arrivals on landmarks and entries into floors. It measures order only. Each snapshot carries its own records. Loading an older state rewinds knowledge, including future personal annotations. Existing format 1 saves and exports derive records from their visited cells and floor charts. Unknown earlier visit order stays unknown. Older records sort alphabetically after dated visits. Reentering an older place establishes a last visit without inventing its first.
+**History.** The sequence counts crossings, arrivals on landmarks and entries into floors. It measures order only. Each snapshot carries its own records. Loading an older state rewinds knowledge, including personal annotations. Existing format 1 saves and exports derive records from their visited cells and floor charts. Unknown earlier visit order stays unknown. Older records sort alphabetically after dated visits. Reentering an older place establishes a last visit without inventing its first.
+
+**Remote charts.** Choose View chart in a region or select a visited floor in a landmark record. The vista and compass stay with the traveler. The gold cursor moves by D-pad or tap. The arrow shows the traveler only on their actual chart. LOOK inspects the selected cell. ACT opens a discovered landmark. BACK returns to the same cursor. Browsing leaves the traveler, chart coverage and visit history alone.
+
+**Writing.** USE stars or unstars a highlighted region. Favorites has no separate limit. A pencil marks a note. Field notes allow 500 characters per region. Every discovered landmark, including a vignette, allows a 250-character note and a 24-character nickname. ACT opens the editor. Save explicitly, or BACK out and confirm discarding changes. Save an empty note to erase it. Remove nickname restores the original name after confirmation.
+
+**In play.** Name the Great Cypress at F3 “Old Crooked” and its second floor becomes “Old Crooked · Tier II.” The trail, map, pause menu and save descriptions adopt the name. The record retains Great Cypress. The tree at C4 and another adventurer’s F3 keep their own names. [Journal checks](tests/journal.mjs) and [mobile transfer journey](tests/journal.py) cover identity, fog, editing, rollback and import.
 
 **Identity.** Keep the address and original coordinates as the permanent key. A Great Cypress at F3 has type Great Cypress and may someday have an authored proper name, an adventurer’s nickname or both. Neither name changes the underlying key. A rumor may mention a place without marking it visited.
 

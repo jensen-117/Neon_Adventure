@@ -1,6 +1,6 @@
 # Neon Adventure · Working ledger
 
-[Beat 0 design](BEAT_0.md) · Baseline [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · [The Machine](MACHINE.md) · v0.4 complete · [v0.5 The World](WORLD.md) · W5.2 playtest
+[Beat 0 design](BEAT_0.md) · Baseline [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · [The Machine](MACHINE.md) · v0.4 complete · [v0.5 The World](WORLD.md) · W5 complete
 
 Entries start open unless marked decided or verified. Targets indicate a useful time to revisit an item. Keep IDs stable, link fixes to commits and record the check that passed. Add discoveries from play here.
 
@@ -16,7 +16,9 @@ Entries start open unless marked decided or verified. Targets indicate a useful 
 - [x] W4.3–W4.4 · [Transfer checks](tests/transfer.py) in Chromium. Six-state export, independent browser import, full shelf, cancellation, interrupted replacement, recovery, reload, large histories and a W4.2 profile upgrade. [File checks](tests/transfer.mjs) cover corruption and compatibility.
 - [ ] Phone playtest · Confirm the browser downloads an adventure and the system file picker can select it. Try importing to an empty slot, then compare checkpoints.
 - [x] W5.0–W5.2 · [Atlas checks](tests/atlas.mjs) and [browser journey](tests/atlas.py). Legacy records, discovery notice timing, independent floors, reloading and redialing, nested navigation and checkpoint rewind.
-- [ ] Check Atlas readability and travel on a phone. Follow with remote chart inspection, bookmarks, notes and nicknames.
+- [x] W5.0–W5.2 Atlas playtest approved on device.
+- [x] W5.3–W5.5 · [Journal checks](tests/journal.mjs) and [mobile browser journey](tests/journal.py). Remote chart privacy, independent tree names, favorites, notes, discard protection, save rewind and transfer between simulated phones.
+- [ ] Check W5.5 with a phone keyboard. Rename F3 from inside Tier II, return to the live map, then redial through Favorites at the Gate.
 
 ## v0.4 play check
 
@@ -95,14 +97,14 @@ All seven v0.4 bugs verified. BUG-003 stays open for v0.5. [Integration notes](M
 
 ## v0.5 planning
 
-[W series and proposed defaults](WORLD.md) · W0 through W5.2 implemented.
+[W series and proposed defaults](WORLD.md) · W0 through W5.5 implemented.
 
 | Work | Ledger coverage |
 |---|---|
 | W0–W1 · Vocabulary and dial | TECH-002, TECH-010, DESIGN-002 |
 | W2–W3 · Repeatable places and personal charts | TECH-003, TECH-005, DESIGN-003. Verify BUG-003 in memory. |
 | W4–W5 · Local saves and Atlas | TECH-004. BUG-003 verified on reload and Atlas redial. |
-| W6 · Integration | Repeat the v0.4 checks and the two-tree journey. Leave route solvability for v0.6. |
+| W6 · Regional atmosphere and integration | Compare single-word effects. Repeat the v0.4 checks and the two-tree journey. Leave route solvability for v0.6. |
 
 ## Milestone exits
 

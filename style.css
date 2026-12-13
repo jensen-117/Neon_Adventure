@@ -1276,3 +1276,43 @@ body {
 }
 .map-header { line-height: 14px; }
 #map-address { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* Atlas chart inspection keeps the current scene and compass. */
+.inspecting #map-address { color: #ffd175; }
+.inspecting .map-cell { cursor: pointer; touch-action: manipulation; }
+.inspection-cursor {
+  position: relative;
+  z-index: 1;
+  outline: 2px solid #ffd175;
+  outline-offset: 0;
+  animation: survey 1.6s ease-in-out infinite alternate;
+}
+@keyframes survey { to { outline-color: #c08f37; } }
+.journal-input {
+  background: #080806;
+  color: var(--ink);
+  border: 1px solid var(--accent);
+  padding: 8px;
+  font: 16px/1.35 var(--font-mono);
+  width: 100%;
+  min-width: 0;
+  user-select: text;
+  resize: none;
+  touch-action: pan-y;
+  overflow-wrap: anywhere;
+}
+.journal-input:focus { outline: 1px solid var(--accent); }
+textarea.journal-input { flex: 1 1 auto; min-height: 60px; }
+[data-page='editor'] .menu-list { flex: none; }
+[data-page='editor'] .menu-subtitle { display: none; }
+[data-page='editor'] .menu-note { text-align: center; }
+@media (max-height: 680px) {
+  [data-page='editor'] .menu-list { flex-direction: row; }
+  [data-page='editor'] .menu-item { padding: 8px 4px; gap: 2px; }
+  [data-page='editor'] .menu-item-name { font-size: 10px; }
+}
+
+/* Preserve the floor number when a long nickname fills the heading. */
+.map-title:has(span) { display: flex; white-space: pre; }
+.map-title span { overflow: hidden; text-overflow: ellipsis; }
+[data-page='atlas'] .menu-item-sub, .map-legend { overflow-wrap: anywhere; }

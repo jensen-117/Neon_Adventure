@@ -1,3 +1,4 @@
+import { siteName } from './journal.js';
 import { VERSION, createRng, populate, seedFor } from './world.js';
 
 /**
@@ -428,17 +429,18 @@ export function getCurrentTile(state) {
   return frame ? getTile(frame, frame.x, frame.y) : null;
 }
 
-export function getFrameTitle(frame) {
+export function getFrameTitle(frame, world) {
   if (!frame) return 'Haven';
   if (frame.kind === 'overworld') {
     return getBiome(frame.biomeId).name;
   }
   const poi = getPoi(frame.poiId);
   if (!poi) return 'Interior';
-  if (frame.totalPages <= 1) return poi.name;
+  const name = siteName(world,frame.siteKey,poi);
+  if (frame.totalPages <= 1) return name;
   const roman = ROMAN[frame.page - 1] ?? String(frame.page);
   const label = poi.depthStyle === 'ascent' ? 'Tier' : 'Depth';
-  return `${poi.name} · ${label} ${roman}`;
+  return `${name} · ${label} ${roman}`;
 }
 
 export function getViewportScene(state) {
@@ -471,7 +473,7 @@ export function getViewportScene(state) {
     return {
       sceneId: poi.sceneId,
       framing: 'cinched',
-      title: getFrameTitle(frame),
+      title: getFrameTitle(frame,state.world),
       theme: biome.theme,
     };
   }
@@ -481,7 +483,7 @@ export function getViewportScene(state) {
     return {
       sceneId: poi.sceneId,
       framing: poi.framing,
-      title: poi.name,
+      title: siteName(state.world,tile.siteKey,poi,true),
       theme: biome.theme,
     };
   }
@@ -647,6 +649,7 @@ export function moveForward(state) {
     state: nextState,
     moved: true,
     blocked: false,
+    previousSite: currentTile.siteKey,
     poiEntered: isOverworld && targetTile.poiId ? getPoi(targetTile.poiId) : null,
     poiLeft:
       isOverworld && currentTile.poiId && !targetTile.poiId
@@ -777,7 +780,8 @@ export function inspectSurroundings(state) {
   const aheadTile = getTile(frame, frame.x + vec.dx, frame.y + vec.dy);
   const biome = getBiome(frame.biomeId);
   const poi = frame.kind === 'poi' ? getPoi(frame.poiId) : getPoi(currentTile.poiId);
-  const hereLabel = getFrameTitle(frame);
+  const hereLabel = frame.kind === 'overworld' && poi
+    ? siteName(state.world,currentTile.siteKey,poi,true) : getFrameTitle(frame,state.world);
   const baseDesc = poi ? poi.lookText : biome.lookText;
 
   if (!aheadTile) {
@@ -793,7 +797,7 @@ export function inspectSurroundings(state) {
     return {
       hereLabel,
       aheadStatus: 'poi',
-      summary: `${baseDesc} Just ${vec.label.toLowerCase()}, you catch sight of ${aheadPoi.name}.`,
+      summary: `${baseDesc} Just ${vec.label.toLowerCase()}, you catch sight of ${siteName(state.world,aheadTile.siteKey,aheadPoi,true)}.`,
     };
   }
 

@@ -1,3 +1,4 @@
+import { validJournal } from './journal.js';
 // One adventure is portable. Its shelf position and write token belong to this browser.
 import { VERSION } from './world.js';
 import { parseAddress, defaults } from './addresses.js';
@@ -9,7 +10,7 @@ export const SLOT_COUNT = 3;
 export function locationOf(save) {
   const frame = getActiveFrame(save.state);
   if (!frame) return 'Haven Avenue';
-  return frame.kind === 'poi' ? getFrameTitle(frame) : save.state.address.name;
+  return frame.kind === 'poi' ? getFrameTitle(frame,save.state.world) : save.state.address.name;
 }
 
 export function snapshot(state, rings) {
@@ -107,6 +108,7 @@ function verify(save) {
       region.visits > 0 && world.charts[key]);
   }
   for (const [key, chart] of Object.entries(world.charts)) verifyChart(key,chart,world);
+  check(validJournal(world));
   if (!stack.length) return;
   const address = parseAddress(state.address.key);
   check(address && state.address.name === address.name && address.biome === state.address.biome);

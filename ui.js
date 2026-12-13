@@ -1,6 +1,7 @@
+import { annotate, limitFor, siteName } from './journal.js';
 import { createGate } from './gate.js';
 import { createDesk } from './desk.js';
-import { atlasPage, coordinate, coverage, discoveries } from './atlas.js';
+import { atlasPage, coordinate, coverage, discoveries, inspectChart, inspectCell } from './atlas.js';
 import { RINGS } from './addresses.js';
 // Neon Adventure v0.5 · The World
 import { createVistaRenderer } from './vistas.js';
@@ -102,7 +103,7 @@ function restore(save, name) {
   renderConsole();
   if (frame) {
     appendRule(state.address.name.toUpperCase());
-    appendLog({ segments:[name+' · '+getFrameTitle(frame)+' · Facing '+DIRECTION_VECTORS[frame.facing].label+'.'], typewriter:false });
+    appendLog({ segments:[name+' · '+getFrameTitle(frame,state.world)+' · Facing '+DIRECTION_VECTORS[frame.facing].label+'.'], typewriter:false });
     observe();
   }
 }
@@ -282,7 +283,7 @@ function getPauseMenuItems() {
     const poi = getPoi(frame.poiId);
     items.push({
       id: 'retreat',
-      name: frame.page > 1 ? 'Step Back' : `Leave ${poi.name}`,
+      name: frame.page > 1 ? 'Step Back' : `Leave ${siteName(state.world,frame.siteKey,poi)}`,
       subtitle: frame.page > 1 ? 'Return to the prior passage' : 'Withdraw to open ground',
     });
   }
@@ -324,7 +325,7 @@ function menuModel() {
     }
     case 'pause':
       return {
-        title: getFrameTitle(getActiveFrame(state)), subtitle: desk.name() + (state.stack.length ? ' · ' + state.address.name : ''),
+        title: getFrameTitle(getActiveFrame(state),state.world), subtitle: desk.name() + (state.stack.length ? ' · ' + state.address.name : ''),
         note: 'USE quick save · BACK resume',
         items: getPauseMenuItems(), cursor: viewer.active.cursor,
       };
@@ -332,11 +333,24 @@ function menuModel() {
 }
 
 function renderMenuView() {
+  const old = viewer.active;
+  if (old.kind === 'atlas' && old.world !== state.world) {
+    const fresh = atlasPage(state.world,state.mode === 'rune_gate',desk.name(),old.route);
+    fresh.cursor = Math.min(old.cursor,fresh.items.length-1);
+    fresh.scroll = old.scroll;
+    viewer.replace(fresh);
+  }
   const { title, subtitle, note, items, cursor } = menuModel();
+  const editor = viewer.active.editor;
+  const attached = dom.menuView.querySelector('.journal-input');
+  if (editor !== attached) {
+    attached?.remove();
+    if (editor) dom.menuList.before(editor);
+  }
   dom.menuView.dataset.page = viewer.active.kind ?? '';
   field.hidden = viewer.active.kind !== 'clerk';
   dom.menuTitle.textContent = title.toUpperCase();
-  dom.menuSubtitle.textContent = subtitle;
+  dom.menuSubtitle.textContent = subtitle ?? '';
   dom.menuNote.textContent = note;
   const list = selectionList({ items, cursor, onPick: index => dispatchAction('confirm', index) });
   list.id = 'menu-list';
@@ -347,13 +361,25 @@ function renderMenuView() {
 }
 
 function renderMapView() {
-  const frame = getActiveFrame(state);
+  const remote = viewer.active.id === 'inspect' ? viewer.active : null;
+  const player = getActiveFrame(state);
+  const frame = remote?.chart ?? player;
   if (!frame) return;
-
+  dom.mapView.classList.toggle('inspecting',Boolean(remote));
   const visitedSet = new Set(frame.visited);
-  dom.mapTitle.textContent = getFrameTitle(frame).toUpperCase();
+  const focus = remote ?? frame;
+  const title = (frame.heading ?? getFrameTitle(frame,state.world)).toUpperCase();
+  const suffix = title.match(/ · (TIER|DEPTH) [IVX0-9]+$/)?.[0];
+  dom.mapTitle.textContent = title;
+  if (suffix) {
+    const name = document.createElement('span');
+    name.textContent = title.slice(0,-suffix.length);
+    dom.mapTitle.replaceChildren(name,suffix);
+  }
   dom.mapStatus.textContent = coverage(visitedSet.size,frame.width)+' CHARTED';
-  dom.mapAddress.textContent = state.address.name+' · '+coordinate(frame.x,frame.y);
+  const coords = coordinate(focus.x,focus.y);
+  const address = frame.address ?? state.address.name;
+  dom.mapAddress.textContent = remote ? 'ATLAS · '+coords+' · '+address : address+' · '+coords;
 
   dom.mapGrid.className = `map-grid ${frame.width > 6 ? 'map-grid--large' : 'map-grid--small'}`;
   dom.mapGrid.style.gridTemplateColumns = `repeat(${frame.width}, minmax(0, 1fr))`;
@@ -369,12 +395,16 @@ function renderMapView() {
       cell.className = 'map-cell';
       cell.setAttribute('role', 'gridcell');
 
-      const isPlayer = x === frame.x && y === frame.y;
+      const isPlayer = player?.key === frame.key && x === player.x && y === player.y;
+      if (remote) {
+        cell.onclick = () => dispatchAction('point',y*frame.width+x);
+        if (x === remote.x && y === remote.y) cell.classList.add('inspection-cursor');
+      }
       const isVisited = visitedSet.has(tileKey(x, y));
 
       if (isPlayer) {
         cell.classList.add('map-cell--player');
-        cell.textContent = FACING_ARROWS[frame.facing];
+        cell.textContent = FACING_ARROWS[player.facing];
       } else if (isVisited) {
         cell.classList.add('map-cell--visited');
         let glyph = '·';
@@ -406,7 +436,13 @@ function renderMapView() {
   }
 
   dom.mapLegend.scrollTop = 0;
-  if (viewer.active.reply) {
+  if (remote) {
+    const info = inspectCell(state.world,frame,remote.x,remote.y,remote.look);
+    const hint = remote.look ? coords+' · '+info : info+' · LOOK inspect · BACK return';
+    dom.mapLegend.textContent = hint;
+    return;
+  }
+  if (viewer.active.reply && viewer.active.replyJournal === state.world.journal) {
     dom.mapLegend.textContent = viewer.active.reply;
     return;
   }
@@ -415,8 +451,8 @@ function renderMapView() {
     const poi = getPoi(curTile.poiId);
     dom.mapLegend.textContent =
       poi.kind === 'dungeon'
-        ? `${poi.name} — press ACT to venture inside.`
-        : `${poi.name} — press ACT to draw closer.`;
+        ? `${siteName(state.world,curTile.siteKey,poi,true)} — press ACT to venture inside.`
+        : `${siteName(state.world,curTile.siteKey,poi,true)} — press ACT to draw closer.`;
   } else if (curTile.feature === 'return_gate') {
     dom.mapLegend.textContent = 'Return Rune — press ACT to step back to Haven.';
   } else if (curTile.feature === 'poi_deeper') {
@@ -450,7 +486,7 @@ function renderConsole({ transition = false } = {}) {
 
   const id = viewer.active.id;
   gate.render(viewer.active);
-  const activeStageMode = ['atlas', 'desk', 'city', 'rune_gate', 'words'].includes(id) ? 'menu' : id;
+  const activeStageMode = id === 'inspect' ? 'map' : ['atlas', 'desk', 'city', 'rune_gate', 'words'].includes(id) ? 'menu' : id;
   dom.stageFrame.dataset.stageMode = activeStageMode;
   dom.stage.hidden = activeStageMode !== 'log';
   dom.mapView.hidden = activeStageMode !== 'map';
@@ -560,10 +596,10 @@ function activatePauseSelection() {
       if (viewer.active.id === 'map') viewer.active.reply = '';
       syncCompassToFacing(res.toFrame.facing);
       renderConsole({ transition: true });
-      appendRule(getFrameTitle(res.toFrame).toUpperCase());
+      appendRule(getFrameTitle(res.toFrame,state.world).toUpperCase());
       appendLog({
         prefix: '»',
-        segments: [`You withdraw back into ${getFrameTitle(res.toFrame)}.`],
+        segments: [`You withdraw back into ${getFrameTitle(res.toFrame,state.world)}.`],
       });
     } else {
       viewer.reset({ id: 'city' });
@@ -623,7 +659,7 @@ function handleExploreForward() {
         : ' Press ACT to draw closer.';
     const segments = [
       `${poi.enterText} `,
-      { text: poi.name.toUpperCase(), className: 'fx-badge' },
+      { text: siteName(state.world,result.tile.siteKey,poi,true).toUpperCase(), className: 'fx-badge' },
       `.${actionCue}`,
     ];
     if (poi.eerieWord) {
@@ -637,7 +673,7 @@ function handleExploreForward() {
     appendLog({
       prefix: '>',
       segments: [
-        `You leave ${result.poiLeft.name} behind and step back into the open ${biome.name.toLowerCase()}.`,
+        `You leave ${siteName(state.world,result.previousSite,result.poiLeft)} behind and step back into the open ${biome.name.toLowerCase()}.`,
       ],
     });
     return;
@@ -722,7 +758,7 @@ function handleExploreConfirm() {
       state = transition.state;
       syncCompassToFacing(transition.frame.facing);
       renderConsole({ transition: true });
-      appendRule(getFrameTitle(transition.frame).toUpperCase());
+      appendRule(getFrameTitle(transition.frame,state.world).toUpperCase());
       appendLog({
         prefix: '»',
         variant: 'poi',
@@ -735,12 +771,12 @@ function handleExploreConfirm() {
       state = transition.state;
       syncCompassToFacing(transition.frame.facing);
       renderConsole({ transition: true });
-      appendRule(getFrameTitle(transition.frame).toUpperCase());
+      appendRule(getFrameTitle(transition.frame,state.world).toUpperCase());
       const verb = transition.poi.depthStyle === 'ascent' ? 'climb higher' : 'press deeper';
       appendLog({
         prefix: '»',
         variant: 'poi',
-        segments: [`You ${verb} into ${getFrameTitle(transition.frame)}.`],
+        segments: [`You ${verb} into ${getFrameTitle(transition.frame,state.world)}.`],
       });
       return;
     }
@@ -749,10 +785,10 @@ function handleExploreConfirm() {
       state = transition.state;
       syncCompassToFacing(transition.toFrame.facing);
       renderConsole({ transition: true });
-      appendRule(getFrameTitle(transition.toFrame).toUpperCase());
+      appendRule(getFrameTitle(transition.toFrame,state.world).toUpperCase());
       appendLog({
         prefix: '»',
-        segments: [`You emerge back into ${getFrameTitle(transition.toFrame)}.`],
+        segments: [`You emerge back into ${getFrameTitle(transition.toFrame,state.world)}.`],
       });
       return;
     }
@@ -763,7 +799,7 @@ function handleExploreConfirm() {
         prefix: '◆',
         variant: 'poi',
         segments: [
-          { text: transition.poi.name.toUpperCase(), className: 'fx-badge' },
+          { text: siteName(state.world,getCurrentTile(state).siteKey,transition.poi,true).toUpperCase(), className: 'fx-badge' },
           ` ${transition.poi.visitText}`,
         ],
       });
@@ -789,6 +825,7 @@ function handleExploreConfirm() {
 function chartReply(text) {
   if (viewer.active.id !== 'map') return;
   viewer.active.reply = text;
+  viewer.active.replyJournal = state.world.journal;
   dom.mapLegend.textContent = text;
   dom.mapLegend.scrollTop = 0;
 }
@@ -837,31 +874,118 @@ function openAtlas() {
   renderConsole();
 }
 
+function closeAtlas() {
+  while (['atlas','inspect'].includes(viewer.active.id)) viewer.pop();
+}
+
+function journalEditor({key,field}) {
+  const original = state.world.journal?.[key]?.[field] ?? '';
+  const rename = field === 'nickname';
+  const title = rename ? 'Rename landmark' : key.includes('@') ? 'Landmark notes' : 'Field notes';
+  const editor = document.createElement(rename ? 'input' : 'textarea');
+  editor.maxLength = limitFor(key,field);
+  editor.setAttribute('aria-label',title);
+  editor.className = 'journal-input';
+  editor.value = original;
+  const screen = { id:'atlas',kind:'editor',key,field,original,editor,title,cursor:0,
+    items:[{name:rename ? 'Save name' : 'Save note'},{name:'Cancel'}] };
+  editor.oninput = () => {
+    screen.note = editor.value.length+' / '+editor.maxLength+' · BACK cancel';
+    dom.menuNote.textContent = screen.note;
+  };
+  editor.oninput();
+  viewer.push(screen);
+  renderConsole();
+  editor.focus();
+}
+
+function askJournal(title,note,label,yes) {
+  viewer.push({id:'atlas',kind:'journal-confirm',title,note,cursor:0,yes,
+    items:[{name:'Cancel'},{name:label}]});
+}
+
+function editInput(action,index) {
+  const f = viewer.active;
+  if (action in steps) f.cursor = nextIndex(f.items,f.cursor,steps[action]);
+  else if (['back','menu','confirm'].includes(action)) {
+    const pick = index ?? f.cursor;
+    if (f.kind === 'journal-confirm') {
+      viewer.pop();
+      if (action === 'confirm' && pick === 1) f.yes();
+    } else if (action === 'confirm' && pick === 0) {
+      const text = f.editor.value.trim();
+      if (!text && f.field === 'nickname') return showDeckNote('Enter a name or use Remove nickname.');
+      state = annotate(state,f.key,f.field,text);
+      viewer.pop();
+    } else {
+      const leave = () => action === 'menu' ? closeAtlas() : viewer.pop();
+      if (f.editor.value === f.original) leave();
+      else askJournal('Discard changes?','Your last saved entry will stay intact.','Discard',leave);
+    }
+  }
+  renderConsole();
+}
+
+function inspectInput(action,index) {
+  const f = viewer.active;
+  if (action === 'back' || action === 'map') viewer.pop();
+  else if (action === 'menu') closeAtlas();
+  else {
+    const {width,height} = f.chart;
+    if (action === 'point') {
+      f.x = index % width;
+      f.y = Math.floor(index/width);
+    }
+    if (action === 'forward') f.y = Math.max(0,f.y-1);
+    if (action === 'turn-180') f.y = Math.min(height-1,f.y+1);
+    if (action === 'turn-left') f.x = Math.max(0,f.x-1);
+    if (action === 'turn-right') f.x = Math.min(width-1,f.x+1);
+    const site = f.chart.grid[f.y][f.x]?.siteKey;
+    if (action === 'confirm' && site) {
+      viewer.push(atlasPage(state.world,state.mode === 'rune_gate',desk.name(),{site}));
+    }
+    f.look = action === 'look' || action === 'confirm';
+  }
+  renderConsole();
+}
+
 function atlasInput(action,index) {
   const page = viewer.active;
+  if (page.kind !== 'atlas') return editInput(action,index);
+  const item = page.items[index ?? page.cursor];
   if (action === 'back') viewer.pop();
-  else if (action === 'menu') {
-    while (viewer.active.id === 'atlas') viewer.pop();
-  } else if (action in steps) {
-    page.cursor = nextIndex(page.items,page.cursor,steps[action]);
-  } else if (action === 'confirm' || action === 'look') {
+  else if (action === 'menu') closeAtlas();
+  else if (action in steps) page.cursor = nextIndex(page.items,page.cursor,steps[action]);
+  else if (action === 'use' || action === 'confirm' || action === 'look') {
     page.cursor = index ?? page.cursor;
-    const item = page.items[page.cursor];
-    if (action === 'look' || (!item.open && !item.replace && !item.attune)) {
-      return showDeckNote([item.name,item.value,item.subtitle].filter(v => v != null).join(' · '));
-    }
-    if (item.attune && state.mode === 'rune_gate') {
+    const bookmark = item.bookmark ?? item.favorite ?? page.route.region;
+    if (action === 'look') return showDeckNote([item.name,item.value,item.subtitle].filter(v => v != null).join(' · '));
+    if (action === 'use' || item.favorite) {
+      if (!bookmark) return showDeckNote('Highlight a region to toggle its star.');
+      state = annotate(state,bookmark,'favorite',!state.world.journal?.[bookmark]?.favorite);
+    } else if (item.chart) {
+      const chart = inspectChart(state.world,item.chart);
+      const here = getActiveFrame(state);
+      const origin = here?.key === chart.key ? here : null;
+      const [x,y] = chart.visited[0].split(',').map(Number);
+      viewer.push({id:'inspect',chart,x:origin?.x ?? x,y:origin?.y ?? y});
+    } else if (item.edit) return journalEditor(item.edit);
+    else if (item.remove) {
+      askJournal('Remove nickname?','The original landmark name will return.','Remove',() => {
+        state = annotate(state,item.remove,'nickname','');
+      });
+    } else if (item.attune && state.mode === 'rune_gate') {
       const biome = RUNE_DESTINATIONS.find(b => item.attune.startsWith(b.id+'/'));
       while (viewer.active.id !== 'rune_gate' && viewer.parent) viewer.pop();
       viewer.active.onAtlas = false;
       state = moveRuneCursor(state,RUNE_DESTINATIONS.indexOf(biome)-state.runeCursor);
       viewer.push(gate.attune(biome,item.attune));
     } else if (item.replace) viewer.replace(item.replace());
-    else {
+    else if (item.open) {
       const next = item.open();
       if (next) viewer.push(next);
       else viewer.pop();
-    }
+    } else return showDeckNote([item.name,item.value,item.subtitle].filter(v => v != null).join(' · '));
   } else return;
   renderConsole();
 }
@@ -966,7 +1090,7 @@ function travelInput(action) {
 
 const screens = {
   city: menuInput, rune_gate: menuInput, pause: menuInput, words: menuInput, dial: dialInput,
-  log: travelInput, map: travelInput, atlas: atlasInput,
+  log: travelInput, map: travelInput, atlas: atlasInput, inspect: inspectInput,
 };
 
 function dispatchAction(action, index) {
@@ -980,7 +1104,7 @@ function dispatchAction(action, index) {
   }
   if (action === 'self') return showDeckNote(desk.name());
   if (action === 'use' && current.id === 'pause') return desk.pause('quick');
-  const spin = action === 'use' && ['rune_gate', 'words', 'dial'].includes(current.id);
+  const spin = action === 'use' && ['rune_gate', 'words', 'dial','atlas'].includes(current.id);
   if (reserved[action] && !spin) return showDeckNote(reserved[action]);
   if (!dom.menuView.hidden) current.scroll = dom.menuList.scrollTop;
   if (current.id === 'log') {
@@ -991,7 +1115,7 @@ function dispatchAction(action, index) {
   }
   const before = state;
   const rings = gate.choices();
-  if (action === 'menu' && state.mode === 'rune_gate' && current.id !== 'atlas') return openAtlas();
+  if (action === 'menu' && state.mode === 'rune_gate' && !['atlas','inspect'].includes(current.id)) return openAtlas();
   screens[current.id](action, index);
   const notices = discoveries(before,state);
   if (notices.length) {

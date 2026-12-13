@@ -1,3 +1,4 @@
+import { siteName } from './journal.js';
 // The journal is a projection of one snapshot. Never hand unexplored layout
 // entries, raw grids or the generated number of floors to the menus.
 import { parseAddress, catalog, worldSize } from './addresses.js';
@@ -36,7 +37,7 @@ export function landmarks(world, key) {
       floors.push({ key:siteKey+'/'+page, name:label+' '+(['I','II','III'][page-1] ?? page),
         explored:coverage(floor.visited.length,POI_SIZE), ...floor.history });
     }
-    sites.push({ key:siteKey, type:id, name:poi.name, position:coordinate(x,y),
+    sites.push({ key:siteKey, type:id, name:siteName(world,siteKey,poi), position:coordinate(x,y),
       progress:floors.at(-1)?.name ?? (poi.kind === 'vignette' ? 'Visited' : 'Unentered'),
       floors, ...chart.sites?.[at] });
   }
@@ -73,42 +74,113 @@ export function discoveries(before, after) {
   return notices;
 }
 
-// Each page owns its cursor and scroll. A visit to the Atlas never changes game state.
-export function atlasPage(world, attune, owner) {
+// Build only the charted part of a remote map. The inspection cursor lives in
+// the viewer and never becomes a travel frame.
+export function inspectChart(world,key) {
+  const chart = world.charts[key];
+  if (!chart) return null;
+  const [region, interior] = key.split('@');
+  const size = interior ? POI_SIZE : OVERWORLD_SIZE;
+  const grid = Array.from({length:size},() => Array(size).fill(null));
+  for (const cell of chart.visited) {
+    const [x,y] = cell.split(',').map(Number);
+    grid[y][x] = {x,y};
+  }
+  for (const [x,y,poiId,feature] of chart.layout) {
+    if (!grid[y][x]) continue;
+    grid[y][x] = {x,y,poiId,feature};
+    if (!interior && poiId) grid[y][x].siteKey = region+'@'+x+','+y;
+  }
+  const address = parseAddress(region);
+  const frame = {key,grid,kind:interior ? 'poi' : 'overworld',width:size,height:size,
+    biomeId:address.biome,visited:chart.visited,address:address.name};
+  if (interior) {
+    const [at,tier] = interior.split('/');
+    const siteKey = region+'@'+at;
+    const site = landmarks(world,region).find(s => s.key === siteKey);
+    const floor = site?.floors.find(f => f.key === key);
+    if (!floor) return null;
+    Object.assign(frame,{siteKey,poiId:site.type,heading:site.name+' · '+floor.name,page:Number(tier)});
+  }
+  return frame;
+}
+
+export function inspectCell(world,frame,x,y,look = false) {
+  const tile = frame.grid[y]?.[x];
+  if (!tile) return 'Uncharted territory.';
+  if (tile.siteKey) {
+    const poi = getPoi(tile.poiId);
+    const detail = look && poi.lookText ? ' · '+poi.lookText : '';
+    return siteName(world,tile.siteKey,poi,true)+' · ACT record'+detail;
+  }
+  if (tile.feature === 'return_gate') return 'Return Rune · Passage to Haven';
+  if (tile.feature === 'poi_exit') return 'Threshold · Way back';
+  if (tile.feature === 'poi_deeper')
+    return getPoi(frame.poiId).depthStyle === 'ascent' ? 'Passage up' : 'Passage down';
+  return 'Charted ground.';
+}
+
+// Rebuild only a stale page on return from an edit, keeping its selection.
+export function atlasPage(world, attune, owner, route = {}) {
   const regions = records(world);
-  const stats = statistics(world,regions);
   const row = (name, subtitle, open, value) => ({name,subtitle,open,value});
-  const page = (title,subtitle,items,note='ACT inspect · BACK return') =>
-    ({id:'atlas',kind:'atlas',title,subtitle,items,note,cursor:0});
+  const page = (title,subtitle,items,note='ACT inspect · BACK return',path={}) =>
+    ({id:'atlas',kind:'atlas',title,subtitle,items,note,cursor:0,route:path,world});
   const back = row('Back',null,() => null);
-  const empty = (title,message) => page(title,'Field journal',[back],message);
+  const entry = key => world.journal?.[key] ?? {};
+  const mark = key => (entry(key).favorite ? '★ ' : '')+(entry(key).note ? '✎ ' : '');
+  const edit = (key,field,name) => ({name,edit:{key,field},subtitle:
+    field === 'note' ? entry(key).note?.replace(/\s+/g,' ').slice(0,42) : null});
 
   function sitePage(site) {
-    const items = site.floors.map(f => row(f.name,visits(f),undefined,f.explored));
-    const record = site.position+' · '+site.name;
-    return page(record,visits(site),[...items,back],
-      items.length ? 'Chart coverage by floor' : site.progress+' · '+visits(site));
+    const items = site.floors.map(f => ({name:f.name,subtitle:visits(f)+' · View chart',
+      chart:f.key,value:f.explored}));
+    const key = site.key;
+    const type = getPoi(site.type).name;
+    items.push(edit(key,'note',mark(key)+'Landmark notes'),edit(key,'nickname','Rename landmark'));
+    if (entry(key).nickname) items.push({name:'Remove nickname',remove:key});
+    return page(site.position+' · '+site.name,visits(site),[...items,back],
+      type+' · '+site.progress,{site:key});
   }
   function regionPage(region) {
-    const sites = landmarks(world,region.key);
-    const items = sites.map(site => row(site.name,site.progress,() => sitePage(site),site.position));
-    if (attune) items.push({name:'Attune',subtitle:'Set the rings at the Gate',attune:region.key});
+    const key = region.key;
+    const sites = landmarks(world,key);
+    const items = [{name:'View chart',chart:key,value:region.explored}];
+    if (attune) items.push({name:'Attune',subtitle:'Set the rings at the Gate',attune:key});
+    items.push({name:entry(key).favorite ? '★ Remove favorite' : '☆ Add favorite',favorite:key},
+      edit(key,'note',(entry(key).note ? '✎ ' : '')+'Field notes'));
+    for (const site of sites) {
+      const type = entry(site.key).nickname ? getPoi(site.type).name+' · ' : '';
+      items.push(row(mark(site.key)+site.name,type+site.progress,() => sitePage(site),site.position));
+    }
     items.push(back);
     return page(region.name,RUNE_DESTINATIONS.find(b => b.id === region.biome).name+' · '+count(region.visits,'expedition'),items,
-      region.explored+' charted · '+(sites.length ? count(sites.length,'landmark') : 'No landmarks yet'));
+      count(region.visits,'expedition')+' · '+count(sites.length,'landmark'),{region:key});
   }
-  function catalogPage(title,list,number=0) {
-    if (!list.length) return empty(title,'Cross the Gate to begin a record.');
+  function catalogPage(category,number=0) {
+    const favorites = category === 'favorites';
+    const title = favorites ? 'Favorites' : category === 'recent' ? 'Recent visits' :
+      RUNE_DESTINATIONS.find(b => b.id === category).name;
+    const list = regions.filter(r => favorites ? entry(r.key).favorite : category === 'recent' || r.biome === category);
+    const lastPage = Math.max(0,Math.ceil(list.length/12)-1);
+    number = Math.min(number,lastPage);
+    const path = {category,number};
+    if (!list.length) return page(title,'Field journal',[back],favorites ?
+      'Press USE on a region to add it here.' : 'Cross the Gate to begin a record.',path);
     const start = number*12;
-    const items = list.slice(start,start+12).map(r => row(r.name,
-      count(r.visits,'expedition')+(r.last === null ? ' · Earlier record' : ''),() => regionPage(r),r.explored));
+    const items = list.slice(start,start+12).map(r => ({
+      ...row(mark(r.key)+r.name,count(r.visits,'expedition')+(r.last === null ? ' · Earlier record' : ''),
+        () => regionPage(r),r.explored),bookmark:r.key}));
     const move = offset => ({name:offset > 0 ? 'Next page' : 'Previous page',
-      replace:() => catalogPage(title,list,number+offset)});
-    if (start+12 < list.length) items.push(move(1));
-    if (start) items.push(move(-1));
-    return page(title,'Most recent first',items,
-      (list.length > 12 ? 'Page '+(number+1)+' · ' : '')+'ACT record · BACK return');
+      replace:() => catalogPage(category,number+offset)});
+    if (number < lastPage) items.push(move(1));
+    if (number) items.push(move(-1));
+    return page(title,'Most recent first',items,(lastPage ? 'Page '+(number+1)+' · ' : '')+'USE ★ · ACT record',path);
   }
+  if (route.site) return sitePage(landmarks(world,route.site.split('@')[0]).find(s => s.key === route.site));
+  if (route.region) return regionPage(regions.find(r => r.key === route.region));
+  if (route.category) return catalogPage(route.category,route.number);
+  const stats = statistics(world,regions);
   function totals() {
     return page('Exploration record','Your adventure',[
       row('World discovery',null,null,stats.discovery),
@@ -120,8 +192,9 @@ export function atlasPage(world, attune, owner) {
     ],'↑ ↓ scroll · BACK return');
   }
   return page('Adventurer’s Atlas',owner ? owner+' · Field journal' : 'Field journal',[
-    row('Recent visits',null,() => catalogPage('Recent visits',regions)),
-    ...stats.biomes.map(b => row(b.name,null,() => catalogPage(b.name,regions.filter(r => r.biome === b.id)),b.discovery)),
+    row('Recent visits',null,() => catalogPage('recent')),
+    row('★ Favorites',null,() => catalogPage('favorites')),
+    ...stats.biomes.map(b => row(b.name,null,() => catalogPage(b.id),b.discovery)),
     row('Statistics',null,totals),
   ],'World discovery · '+stats.discovery);
 }

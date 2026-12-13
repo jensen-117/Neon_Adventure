@@ -22,6 +22,10 @@ export function bindInputs(buttons, dispatch) {
   }
 
   window.addEventListener('keydown', event => {
+    if (event.target instanceof HTMLTextAreaElement) {
+      if (event.isComposing || event.key !== 'Escape') return;
+      event.target.blur();
+    }
     if (event.target instanceof HTMLInputElement) {
       if (event.isComposing || !['Enter','Escape'].includes(event.key)) return;
       event.target.blur();
