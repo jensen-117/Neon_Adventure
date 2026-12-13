@@ -1,34 +1,63 @@
 /* ==========================================================================
-   Neon Adventure — Late-80s 2-Bit Pocket Console Stylesheet (v0.1)
-   Strict 2-Bit Palette: Pure Void (#000) + Bone Phosphor + 1 Biome Accent.
-   Zero blurry glows or smooth gradients — crisp pixel dithers & hard edges.
+   Neon Adventure — Late-80s Handheld Console Stylesheet (v0.2)
+   Stark 2-Bit Console Chrome + Multi-Color Bayer-Dithered Viewport Window
+   + Subtle Drifting Geometric Biome Backdrops on the Text Stage.
    ========================================================================== */
 
 :root {
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --font-display: 'Silkscreen', 'IBM Plex Mono', ui-monospace, monospace;
 
-  /* 2-Bit Core Tokens */
+  /* 2-Bit Console Chrome Tokens */
   --void: #000000;
   --ink: #efe9d8;
-  --ink-dim: #928c7d;
+  --ink-dim: #979182;
   --ink-shadow: #575349;
-  --accent: #33f2ff;
-  --danger: #ff385c;
+  --accent: #ffd84a;
+  --danger: #ff4560;
 
-  /* 1-Bit Pixel Dither Patterns (exact integer pixel grids, no soft alpha) */
+  /* Stage Biome Backdrop Defaults (overridden per master biome) */
+  --stage-bg: #081509;
+  --stage-pattern-opacity: 0.2;
+  --stage-pattern-size: 32px;
+  --stage-pattern: none;
+
+  /* 1-Bit Pixel Dither Patterns */
   --dither-25: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='1' height='1' fill='%23efe9d8' fill-opacity='0.22'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%23efe9d8' fill-opacity='0.22'/%3E%3C/svg%3E");
   --dither-50: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='2' height='2' fill='%23efe9d8'/%3E%3Crect x='2' y='2' width='2' height='2' fill='%23efe9d8'/%3E%3C/svg%3E");
-  --dither-deck: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='1' height='1' fill='%23efe9d8' fill-opacity='0.14'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%23efe9d8' fill-opacity='0.14'/%3E%3C/svg%3E");
 }
 
-/* Biome Accent Tokens (2nd Bit Swap) */
-[data-theme='sector_cyan'] {
-  --accent: #33f2ff;
+/* Master Biome Theme: Sunlit Plains (warm gold signal + drifting 3-tuft spring grass) */
+[data-theme='plains'] {
+  --accent: #ffd84a;
+  --stage-bg: #09170a;
+  --stage-pattern-opacity: 0.26;
+  --stage-pattern-size: 32px;
+  --stage-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Crect x='3' y='10' width='1' height='3' fill='%2359df64'/%3E%3Crect x='2' y='9' width='1' height='1' fill='%2359df64'/%3E%3Crect x='5' y='8' width='1' height='5' fill='%2378f06e'/%3E%3Crect x='7' y='10' width='1' height='3' fill='%2359df64'/%3E%3Crect x='8' y='9' width='1' height='1' fill='%2359df64'/%3E%3Crect x='11' y='3' width='1' height='2' fill='%2359df64'/%3E%3Crect x='13' y='2' width='1' height='3' fill='%2378f06e'/%3E%3Crect x='15' y='3' width='1' height='2' fill='%2359df64'/%3E%3C/svg%3E");
 }
 
-[data-theme='sector_amber'] {
-  --accent: #ff9e1b;
+/* Master Biome Theme: Deep Forest (emerald signal + drifting geometric pine chevrons) */
+[data-theme='forest'] {
+  --accent: #4be884;
+  --stage-bg: #05110a;
+  --stage-pattern-opacity: 0.24;
+  --stage-pattern-size: 36px;
+  --stage-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' shape-rendering='crispEdges'%3E%3Crect x='4' y='3' width='1' height='1' fill='%233fd174'/%3E%3Crect x='3' y='4' width='3' height='1' fill='%233fd174'/%3E%3Crect x='2' y='5' width='5' height='1' fill='%232fa85b'/%3E%3Crect x='4' y='6' width='1' height='2' fill='%23704d2c'/%3E%3Crect x='13' y='11' width='1' height='1' fill='%233fd174'/%3E%3Crect x='12' y='12' width='3' height='1' fill='%233fd174'/%3E%3Crect x='11' y='13' width='5' height='1' fill='%232fa85b'/%3E%3Crect x='13' y='14' width='1' height='2' fill='%23704d2c'/%3E%3C/svg%3E");
+}
+
+/* Master Biome Theme: Peat Swamps (wisp-teal signal + drifting marsh ripples & pale specks) */
+[data-theme='swamp'] {
+  --accent: #5cf2cc;
+  --stage-bg: #07100c;
+  --stage-pattern-opacity: 0.24;
+  --stage-pattern-size: 40px;
+  --stage-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' shape-rendering='crispEdges'%3E%3Crect x='2' y='6' width='4' height='1' fill='%234ab596'/%3E%3Crect x='7' y='5' width='2' height='1' fill='%234ab596'/%3E%3Crect x='12' y='14' width='5' height='1' fill='%234ab596'/%3E%3Crect x='14' y='4' width='1' height='1' fill='%2399ffe0'/%3E%3Crect x='5' y='15' width='1' height='1' fill='%2385c452'/%3E%3C/svg%3E");
+}
+
+/* Cinched-In POI Framing: deepens & quiets the middle stage for enclosed interiors/vignettes */
+[data-framing='cinched'] {
+  --stage-bg: #030404;
+  --stage-pattern-opacity: 0.08;
 }
 
 *,
@@ -43,6 +72,18 @@
   height: 0;
   overflow: hidden;
   pointer-events: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 html,
@@ -90,7 +131,7 @@ body {
 }
 
 /* ==========================================================================
-   Display Frame (1-Bit Ornate Pixel Border + CRT Scanlines)
+   Display Frame (1-Bit Ornate Pixel Border + Subtle Monitor Scanlines)
    ========================================================================== */
 
 .screen {
@@ -108,7 +149,6 @@ body {
   overflow: hidden;
 }
 
-/* Crisp late-80s monitor scanlines across the display */
 .screen::after {
   content: '';
   position: absolute;
@@ -122,7 +162,6 @@ body {
   z-index: 6;
 }
 
-/* 1-Bit Ornate Pixel Corner Brackets (Wizardry / Hexany style) */
 .corner {
   position: absolute;
   width: 24px;
@@ -133,28 +172,10 @@ body {
   image-rendering: pixelated;
 }
 
-.corner--tl {
-  top: -2px;
-  left: -2px;
-}
-
-.corner--tr {
-  top: -2px;
-  right: -2px;
-  transform: scaleX(-1);
-}
-
-.corner--bl {
-  bottom: -2px;
-  left: -2px;
-  transform: scaleY(-1);
-}
-
-.corner--br {
-  bottom: -2px;
-  right: -2px;
-  transform: scale(-1, -1);
-}
+.corner--tl { top: -2px; left: -2px; }
+.corner--tr { top: -2px; right: -2px; transform: scaleX(-1); }
+.corner--bl { bottom: -2px; left: -2px; transform: scaleY(-1); }
+.corner--br { bottom: -2px; right: -2px; transform: scale(-1, -1); }
 
 .pip {
   position: absolute;
@@ -170,7 +191,7 @@ body {
 .pip--bl { bottom: -1px; left: -1px; transform: scaleY(-1); }
 .pip--br { bottom: -1px; right: -1px; transform: scale(-1, -1); }
 
-/* Ordered Bayer Dither-Dissolve Veil (quantized biome transition) */
+/* Ordered Bayer Dither-Dissolve Veil (biome & POI switches) */
 .dither-veil {
   position: absolute;
   inset: 0;
@@ -183,54 +204,39 @@ body {
 }
 
 .dither-veil.is-dissolving {
-  animation: bayer-dissolve 300ms steps(1) forwards;
+  animation: bayer-dissolve 260ms steps(1) forwards;
 }
 
 @keyframes bayer-dissolve {
-  0% {
-    opacity: 0.92;
-    background-size: 2px 2px;
-  }
-  25% {
-    opacity: 0.65;
-    background-size: 4px 4px;
-  }
-  55% {
-    opacity: 0.35;
-    background-size: 6px 6px;
-  }
-  80% {
-    opacity: 0.15;
-    background-size: 8px 8px;
-  }
-  100% {
-    opacity: 0;
-  }
+  0% { opacity: 0.85; background-size: 2px 2px; }
+  30% { opacity: 0.55; background-size: 4px 4px; }
+  62% { opacity: 0.25; background-size: 6px 6px; }
+  100% { opacity: 0; }
 }
 
-/* 1-Bit Full-Frame Invert Flash (wall bump / biome shock) */
-.fx-invert-flash {
-  animation: hardware-invert 170ms steps(1) both;
+/* Crisp 1-bit Bone Flash Veil (wall bumps — preserves multi-color canvas palette) */
+.flash-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 7;
+  opacity: 0;
+  background: var(--ink);
 }
 
-.fx-invert-pulse {
-  animation: hardware-invert-single 110ms steps(1) both;
+.flash-veil.is-flashing {
+  animation: bone-flash 150ms steps(1) forwards;
 }
 
-@keyframes hardware-invert {
-  0%, 34% { filter: invert(1); }
-  35%, 64% { filter: invert(0); }
-  65%, 88% { filter: invert(1); }
-  89%, 100% { filter: invert(0); }
-}
-
-@keyframes hardware-invert-single {
-  0%, 55% { filter: invert(1); }
-  56%, 100% { filter: invert(0); }
+@keyframes bone-flash {
+  0%, 30% { opacity: 0.32; }
+  31%, 62% { opacity: 0; }
+  63%, 84% { opacity: 0.2; }
+  85%, 100% { opacity: 0; }
 }
 
 /* ==========================================================================
-   Header: CP437 Block-Art Viewport (Left) + Rotating Compass Dial (Right)
+   Header: Full-Bleed Low-Res Vista Canvas (Left) + Compass Dial (Right)
    ========================================================================== */
 
 .screen-header {
@@ -241,109 +247,37 @@ body {
   align-items: stretch;
 }
 
-.ascii-panel {
+.vista-panel {
   position: relative;
   display: flex;
-  flex-direction: column;
   min-width: 0;
+  height: 114px;
   border: 2px solid var(--ink);
   background: var(--void);
   overflow: hidden;
 }
 
-/* Stark Reverse-Video 1-Bit Title Bar (Wizardry-style header strip) */
-.biome-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 4px 10px;
-  background: var(--ink);
-  color: var(--void);
-  border-bottom: 2px solid var(--ink);
+.viewport-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
 }
 
-.biome-name {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 0.64rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  color: var(--void);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.coords-readout {
-  flex: 0 0 auto;
-  padding: 0 4px;
-  font-family: var(--font-display);
-  font-size: 0.62rem;
-  font-weight: 700;
-  background: var(--void);
-  color: var(--accent);
-  letter-spacing: 0.05em;
-}
-
-.ascii-viewport {
-  position: relative;
-  flex: 1 1 auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 6px 4px;
-  background-color: var(--void);
-  background-image: var(--dither-deck);
-  background-size: 4px 4px;
-  overflow: hidden;
-}
-
-.ascii-art {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: clamp(0.64rem, 2.8vw, 0.78rem);
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: 0;
-  color: var(--ink);
-  white-space: pre;
-  user-select: none;
-}
-
-.ascii-accent {
-  color: var(--accent);
-}
-
-/* Crisp Horizontal Scanline Tear on biome transition */
 .fx-tear {
-  animation: scan-tear 240ms steps(1) both;
+  animation: scan-tear 200ms steps(1) both;
 }
 
 @keyframes scan-tear {
-  0% {
-    transform: translateX(-5px);
-    clip-path: inset(0 0 45% 0);
-  }
-  28% {
-    transform: translateX(4px);
-    clip-path: inset(25% 0 10% 0);
-  }
-  56% {
-    transform: translateX(-3px);
-    clip-path: inset(0 0 0 0);
-  }
-  80% {
-    transform: translateX(2px);
-  }
-  100% {
-    transform: translateX(0);
-    clip-path: none;
-  }
+  0% { transform: translateX(-4px); clip-path: inset(0 0 42% 0); }
+  35% { transform: translateX(3px); clip-path: inset(24% 0 12% 0); }
+  70% { transform: translateX(-2px); clip-path: inset(0 0 0 0); }
+  100% { transform: translateX(0); clip-path: none; }
 }
 
 /* ==========================================================================
-   Rotating-Dial Compass (Upright-Orbiting Cardinals + Inverted Active Badge)
+   Rotating-Dial Compass (Locked In: Upright-Orbiting Cardinals)
    ========================================================================== */
 
 .compass-panel {
@@ -351,6 +285,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+  height: 114px;
   padding: 4px;
   border: 2px solid var(--ink);
   background: var(--void);
@@ -359,7 +294,7 @@ body {
 
 .compass-svg {
   width: 100%;
-  max-width: 106px;
+  max-width: 104px;
   height: auto;
   display: block;
   overflow: visible;
@@ -410,7 +345,6 @@ body {
   fill: var(--accent);
 }
 
-/* Counter-rotate each cardinal around its own origin so W never flips into M */
 .compass-cardinal-group {
   transform-box: fill-box;
   transform-origin: center;
@@ -441,16 +375,51 @@ body {
 }
 
 /* ==========================================================================
-   Main Stage (Wizardry-Style Monospace Ledger + Haunted Text Juice)
+   Main Stage (Tinted Biome Backdrop + Slowly Scrolling Pixel Pattern + Log)
    ========================================================================== */
 
+.stage-frame {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  border: 2px solid var(--ink);
+  background-color: var(--stage-bg);
+  overflow: hidden;
+  transition: background-color 260ms ease;
+}
+
+/* Slowly drifting geometric biome tile pattern anchored behind the scrollable log */
+.stage-pattern {
+  position: absolute;
+  inset: -64px;
+  background-image: var(--stage-pattern);
+  background-size: var(--stage-pattern-size) var(--stage-pattern-size);
+  background-repeat: repeat;
+  opacity: var(--stage-pattern-opacity);
+  image-rendering: pixelated;
+  pointer-events: none;
+  z-index: 0;
+  animation: stage-drift 26s linear infinite;
+  transition: opacity 280ms ease;
+}
+
+@keyframes stage-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(32px, 32px, 0);
+  }
+}
+
 .stage {
+  position: relative;
+  z-index: 1;
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  border: 2px solid var(--ink);
-  background: var(--void);
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior: contain;
@@ -478,16 +447,16 @@ body {
   gap: 8px;
   padding: 12px 11px;
   font-size: 0.875rem;
-  line-height: 1.52;
+  line-height: 1.54;
 }
 
 .log-rule {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin: 2px 0;
+  margin: 4px 0 2px;
   font-family: var(--font-display);
-  font-size: 0.6rem;
+  font-size: 0.62rem;
   letter-spacing: 0.08em;
   color: var(--accent);
   user-select: none;
@@ -509,6 +478,7 @@ body {
   margin: 0;
   color: var(--ink);
   word-break: break-word;
+  text-shadow: 0 1px 0 #000;
 }
 
 .log-entry--system {
@@ -519,6 +489,12 @@ body {
 .log-entry--biome {
   padding: 4px 0 4px 8px;
   border-left: 3px solid var(--accent);
+}
+
+.log-entry--poi {
+  padding: 5px 7px;
+  border-left: 3px solid var(--accent);
+  background: rgba(0, 0, 0, 0.55);
 }
 
 .log-entry--blocked {
@@ -535,7 +511,7 @@ body {
   color: var(--danger);
 }
 
-/* Haunted 1-Bit / 2-Bit Text Juice Hooks */
+/* Text Juice Hooks (used with restraint on meaningful beats) */
 .fx-highlight {
   color: var(--accent);
   font-weight: 700;
@@ -547,10 +523,11 @@ body {
   background: var(--accent);
   color: var(--void);
   font-family: var(--font-display);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.04em;
-  line-height: 1.35;
+  line-height: 1.38;
+  text-shadow: none;
 }
 
 .fx-ink-badge {
@@ -559,10 +536,11 @@ body {
   background: var(--ink);
   color: var(--void);
   font-family: var(--font-display);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.04em;
-  line-height: 1.35;
+  line-height: 1.38;
+  text-shadow: none;
 }
 
 .fx-danger-badge {
@@ -571,17 +549,17 @@ body {
   background: var(--danger);
   color: var(--void);
   font-family: var(--font-display);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.04em;
-  line-height: 1.35;
+  line-height: 1.38;
+  text-shadow: none;
 }
 
 .fx-dim {
   color: var(--ink-dim);
 }
 
-/* Eerie 1px quantized micro-tremor on haunted keywords */
 .fx-tremor {
   display: inline-block;
   color: var(--accent);
@@ -597,7 +575,6 @@ body {
   95% { transform: translate(1px, 0); }
 }
 
-/* Solid 1-bit block typewriter cursor */
 .fx-typewriter::after {
   content: '█';
   display: inline-block;
@@ -625,7 +602,7 @@ body {
 }
 
 /* ==========================================================================
-   Bottom Section: 1-Bit Mechanical Thumb Deck (Dithered Recessed Housing)
+   Bottom Section: 1-Bit Mechanical Thumb Deck (Unchanged Proven Ergonomics)
    ========================================================================== */
 
 .controls {
@@ -674,7 +651,6 @@ body {
   outline-offset: 2px;
 }
 
-/* Crisp mechanical keysnap: drops 3px flat & inverts into stark accent ink */
 .btn:active,
 .btn.is-pressed {
   transform: translateY(3px);
@@ -704,28 +680,11 @@ body {
   pointer-events: none;
 }
 
-/* D-Pad Placement (identical thumb ergonomics to Beat 0) */
-.btn-forward {
-  grid-column: 3 / 5;
-  grid-row: 1;
-}
+.btn-forward { grid-column: 3 / 5; grid-row: 1; }
+.btn-turn-left { grid-column: 1 / 3; grid-row: 2; }
+.btn-turn-right { grid-column: 5 / 7; grid-row: 2; }
+.btn-turn-180 { grid-column: 3 / 5; grid-row: 3; }
 
-.btn-turn-left {
-  grid-column: 1 / 3;
-  grid-row: 2;
-}
-
-.btn-turn-right {
-  grid-column: 5 / 7;
-  grid-row: 2;
-}
-
-.btn-turn-180 {
-  grid-column: 3 / 5;
-  grid-row: 3;
-}
-
-/* Recessed Circular Well + Single Large ACT Button */
 .confirm-well {
   grid-column: 3 / 5;
   grid-row: 2;
@@ -782,7 +741,6 @@ body {
   border-color: var(--void);
 }
 
-/* Flanking Utility Buttons */
 .btn-util {
   align-self: end;
   height: 44px;
@@ -816,7 +774,8 @@ body {
   grid-row: 3;
   border-style: dashed;
   border-color: var(--ink-shadow);
-  color: var(--ink-shadow);
+  color: var(--ink-dim);
+  opacity: 0.6;
   box-shadow: none;
 }
 
@@ -828,14 +787,19 @@ body {
   color: var(--void);
 }
 
-/* Compact Height Safeguard (shorter phones) */
+/* Compact Height Safeguard */
 @media (max-height: 680px) {
   .screen-header {
     grid-template-columns: minmax(0, 1fr) 98px;
   }
 
+  .vista-panel,
+  .compass-panel {
+    height: 98px;
+  }
+
   .compass-svg {
-    max-width: 90px;
+    max-width: 88px;
   }
 
   .controls {
@@ -863,8 +827,8 @@ body {
   .compass-dial,
   .compass-cardinal-group,
   .dither-veil,
-  .fx-invert-flash,
-  .fx-invert-pulse,
+  .flash-veil,
+  .stage-pattern,
   .fx-tear,
   .fx-tremor,
   .fx-shake {

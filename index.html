@@ -3,21 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="Neon Adventure — a late-80s 2-bit handheld text-forward dungeon adventure.">
+  <meta name="description" content="Neon Adventure — a late-80s handheld text-forward dungeon adventure with low-res Bayer-dithered vistas.">
   <meta name="theme-color" content="#000000">
   <title>Neon Adventure</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23000'/%3E%3Cpath d='M1 1h14v14H1zM3 3v10h10V3z' fill='%23efe9d8' fill-rule='evenodd'/%3E%3Crect x='6' y='6' width='4' height='4' fill='%2333f2ff'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23000'/%3E%3Cpath d='M1 1h14v14H1zM3 3v10h10V3z' fill='%23efe9d8' fill-rule='evenodd'/%3E%3Crect x='5' y='5' width='6' height='3' fill='%237cc8ff'/%3E%3Crect x='5' y='8' width='6' height='3' fill='%2378d948'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-  <!-- Reusable 1-bit crisp pixel corner filigree (0 external assets, live CSS tinted) -->
+  <!-- Reusable 1-bit crisp pixel corner filigree -->
   <svg class="svg-defs" aria-hidden="true" focusable="false">
     <defs>
       <symbol id="px-corner" viewBox="0 0 12 12" shape-rendering="crispEdges">
-        <!-- Outer 1-bit pixel frame & Wizardry corner jewel -->
         <rect x="0" y="0" width="12" height="1" />
         <rect x="0" y="1" width="1" height="11" />
         <rect x="2" y="2" width="3" height="3" />
@@ -36,33 +35,35 @@
     </defs>
   </svg>
 
-  <main id="console" class="console" data-theme="sector_cyan">
-    <!-- TOP + MIDDLE: 2-BIT PHOSPHOR DISPLAY -->
+  <main id="console" class="console" data-theme="plains" data-framing="panoramic">
+    <h1 id="scene-title" class="sr-only">Neon Adventure — Sunlit Plains</h1>
+
+    <!-- TOP + MIDDLE: DISPLAY FRAME -->
     <section id="screen" class="screen" aria-label="Console display">
-      <!-- Ornate 1-bit pixel corners on main display bezel -->
       <svg class="corner corner--tl" aria-hidden="true"><use href="#px-corner" /></svg>
       <svg class="corner corner--tr" aria-hidden="true"><use href="#px-corner" /></svg>
       <svg class="corner corner--bl" aria-hidden="true"><use href="#px-corner" /></svg>
       <svg class="corner corner--br" aria-hidden="true"><use href="#px-corner" /></svg>
 
-      <!-- Ordered Bayer dither dissolve veil for biome transitions -->
+      <!-- Hardware transition & impact veils -->
       <div id="dither-veil" class="dither-veil" aria-hidden="true"></div>
+      <div id="flash-veil" class="flash-veil" aria-hidden="true"></div>
 
-      <!-- HEADER: CP437 BLOCK-ART VIEWPORT (LEFT) + ROTATING COMPASS DIAL (RIGHT) -->
+      <!-- HEADER: FULL-BLEED LOW-RES VISTA CANVAS (LEFT) + COMPASS DIAL (RIGHT) -->
       <header class="screen-header">
-        <div id="ascii-panel" class="ascii-panel" aria-label="Current biome banner">
+        <div id="vista-panel" class="vista-panel" aria-label="Area horizon view">
           <svg class="pip pip--tl" aria-hidden="true"><use href="#px-pip" /></svg>
           <svg class="pip pip--tr" aria-hidden="true"><use href="#px-pip" /></svg>
           <svg class="pip pip--bl" aria-hidden="true"><use href="#px-pip" /></svg>
           <svg class="pip pip--br" aria-hidden="true"><use href="#px-pip" /></svg>
-
-          <div class="biome-bar">
-            <h1 id="biome-name" class="biome-name">SIGNAL CONCOURSE</h1>
-            <span id="coords-readout" class="coords-readout" aria-label="Grid coordinates">2,2</span>
-          </div>
-          <div class="ascii-viewport">
-            <pre id="ascii-art" class="ascii-art" aria-hidden="true"></pre>
-          </div>
+          <canvas
+            id="viewport-canvas"
+            class="viewport-canvas"
+            width="96"
+            height="48"
+            role="img"
+            aria-label="Sunlit Plains panoramic horizon"
+          ></canvas>
         </div>
 
         <div class="compass-panel" aria-label="Directional compass">
@@ -78,29 +79,21 @@
             aria-labelledby="compass-aria-label"
           >
             <title id="compass-aria-label">Facing North</title>
-
-            <!-- Fixed outer bezel & 12 o'clock heading pointer -->
             <circle class="compass-outer" cx="60" cy="60" r="55" />
             <polygon class="compass-index" points="60,1 54,10 66,10" shape-rendering="crispEdges" />
             <rect class="compass-notch" x="113" y="59" width="5" height="2" shape-rendering="crispEdges" />
             <rect class="compass-notch" x="59" y="113" width="2" height="5" shape-rendering="crispEdges" />
             <rect class="compass-notch" x="2" y="59" width="5" height="2" shape-rendering="crispEdges" />
 
-            <!-- Rotating dial: active cardinal always swings to 12 o'clock while glyphs stay upright -->
             <g id="compass-dial" class="compass-dial">
               <circle class="compass-ring" cx="60" cy="60" r="46" />
               <circle class="compass-inner" cx="60" cy="60" r="14" />
-
-              <!-- Crosshair & intercardinal reticle ticks -->
               <line class="compass-subtick" x1="92.5" y1="27.5" x2="86" y2="34" />
               <line class="compass-subtick" x1="92.5" y1="92.5" x2="86" y2="86" />
               <line class="compass-subtick" x1="27.5" y1="92.5" x2="34" y2="86" />
               <line class="compass-subtick" x1="27.5" y1="27.5" x2="34" y2="34" />
-
-              <!-- Center pixel hub -->
               <rect class="compass-hub" x="57" y="57" width="6" height="6" shape-rendering="crispEdges" />
 
-              <!-- Upright orbiting cardinals (W never reads as M!) -->
               <g transform="translate(60, 27)">
                 <g class="compass-cardinal-group is-active" data-cardinal="N">
                   <rect class="compass-pill" x="-10" y="-10" width="20" height="20" shape-rendering="crispEdges" />
@@ -130,16 +123,19 @@
         </div>
       </header>
 
-      <!-- MIDDLE: MAIN STAGE (SCROLLING MONOSPACE LOG, SWAPPABLE FOR FUTURE BEATS) -->
-      <section
-        id="stage"
-        class="stage"
-        data-mode="explore"
-        aria-label="Story output"
-        aria-live="polite"
-      >
-        <div id="log" class="log" role="log"></div>
-      </section>
+      <!-- MIDDLE: STAGE FRAME WITH SUBTLE DRIFTING BIOME PATTERN + SCROLLING LOG -->
+      <div class="stage-frame">
+        <div class="stage-pattern" aria-hidden="true"></div>
+        <section
+          id="stage"
+          class="stage"
+          data-mode="explore"
+          aria-label="Story output"
+          aria-live="polite"
+        >
+          <div id="log" class="log" role="log"></div>
+        </section>
+      </div>
     </section>
 
     <!-- BOTTOM: 1-BIT MECHANICAL THUMB DECK -->
@@ -201,7 +197,6 @@
         <span class="btn-label">180°</span>
       </button>
 
-      <!-- Flanking utility buttons -->
       <button
         id="btn-menu"
         class="btn btn-util btn-menu"
