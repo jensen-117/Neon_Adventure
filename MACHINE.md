@@ -1,6 +1,6 @@
 # v0.4 · The Machine
 
-[Beat 0](BEAT_0.md) · [Ledger](LEDGER.md) · **Review point after M1**
+[Beat 0](BEAT_0.md) · [Ledger](LEDGER.md) · **M1 approved on device · M2 implemented**
 
 Keep the vista and compass in their upper slots. The art can change with the scene. Everything from the exploration log to a merchant's quantity prompt lives inside the contextual viewer. Keep the same physical buttons throughout.
 
@@ -9,13 +9,13 @@ Keep the vista and compass in their upper slots. The art can change with the sce
 | Pass | Scope | Exit check |
 |---|---|---|
 | M0 · Baseline | Capture the current handheld, measurements, controls and navigation at the [starting revision](https://github.com/jensen-117/Neon_Adventure/tree/4a670157b1964d3ea64100e00613be0cb679e5d1). | Reproduce the Haven round trip and quantify the space available for the viewer. |
-| M1 · Housing | Prototype one tapered D-pad, two rising pairs of round buttons and four utility bars. Retain existing navigation. | Recover about 50 CSS pixels at 390×844. Pause for hands-on review before M2. |
+| M1 · Housing | Prototype one tapered D-pad, two rising pairs of round buttons and four utility bars. Retain existing navigation. | Recover about 50 CSS pixels at 390×844. Approved during a Peat Swamps expedition. |
 | M2 · Input and navigation | Route the twelve actions to the active screen. Add push, pop, replace and reset independently of the geographical stack. | BACK restores selection and scroll position. LOOK never crosses a threshold. Check touch and keyboard parity. |
 | M3 · Interface components | Build windows, text blocks, selection lists, choice strips, command boxes, value fields, counters and result lists as needed. | Long text scrolls while actions remain visible. Focus and disabled choices read clearly. |
 | M4 · Preview cartridge | Isolate disposable examples behind a development entry such as `?preview=machine`. | Operate the twelve examples below with the deck. No writes to real character or world state. |
 | M5 · Integration | Migrate existing views, test short screens and reduced motion, address the v0.4 ledger and play on a phone. | Complete the [play check](LEDGER.md#v04-play-check). Interior persistence belongs to v0.5. |
 
-Keep vanilla HTML, CSS and JavaScript. Separate rendering, input and screens incrementally. Preserve the headless engine. The M1 buttons use the existing dispatcher while we test the housing.
+Keep vanilla HTML, CSS and JavaScript. Separate rendering, input and screens incrementally. Preserve the headless engine. The M1 layout is locked. Keep changes inside the viewer and its routing.
 
 ## M0 → M1
 
@@ -37,7 +37,7 @@ The old short-screen rule already reduced the deck at heights up to 680px. The n
 
 From the repository root run `python -m http.server 8000` and open [the console](http://localhost:8000/). Use portrait orientation. Start with the following controls.
 
-| Physical input | Keyboard | M1 behavior |
+| Physical input | Keyboard | M2 behavior |
 |---|---|---|
 | D-pad | Arrows or WASD | Advance, rotate, turn around or move cursor |
 | A · ACT | Enter or Space | Confirm or interact |
@@ -50,7 +50,26 @@ From the repository root run `python -m http.server 8000` and open [the console]
 
 **Checks run.** Tap ACT in Haven, turn right to Forest, confirm, walk, turn, open the chart, BACK, MENU and recall. Repeat at each size. With a test clock fixed to 117 in Peat Swamps, LOOK at arrival, head west twice then south once, enter the Cypress, LOOK at the threshold and check Tier I on MAP. Exit and recall. A keyboard pass also covered the standalone preview with default motion and fallback fonts.
 
-**Hands-on review still open.** Can your thumbs find ACT and BACK without looking? Does turning accidentally advance? Can you reach the lower bars one-handed? Compare the recovered reading space against the comfort of the old deck. Record feedback before M2.
+**Hands-on review passed.** The player approved the feel and appearance of the M1 deck on a phone with the Peat Swamps chart open. Preserve the control dimensions, stagger, labels, fixed vista and compass.
+
+## M2 · Input and navigation
+
+`input.js` maps deck taps and keyboard presses to actions. The game ignores modified shortcuts and repeated keydowns to avoid crossing two thresholds on one press. Direct row taps send confirm with a row index through the same dispatcher.
+
+`viewport.js` owns the interface history. Its frames carry temporary data such as selection, scroll position or chart feedback. The expedition stack in `engine.js` still owns geography. In `ui.js`, the active screen handles each action. Haven and the Gate keep their existing engine cursors for the vista.
+
+| Gesture | Result |
+|---|---|
+| Haven → Gate → BACK | Return to the avenue. Deploying instead resets history to the trail. |
+| Log → MAP → MENU → BACK or Resume | Return to the same chart and any visible reply. BACK again restores the log and its reading position. |
+| MENU → MAP | Jump directly to the live chart. Reuse an existing chart or replace the menu. No duplicate layers. |
+| LOOK on an entrance or rune | Inspect in place. ACT still crosses the threshold. |
+| Scout or approach the merchant on MAP | Read the response below the grid until the next trail action. The log also records it. |
+| Retreat or Recall | Retreat changes one physical layer and resumes the prior view. Recall clears expedition screens and returns to Haven. |
+
+SELF, PACK and USE remain placeholders. BACK at the trail root stays put. Only an explicit travel action changes location.
+
+**Regression check** — With the game served locally and Python Playwright plus Chromium installed, run `python tests/navigation.py`. The optional test uses seed 117, keyboard and simulated taps, including direct row selection, repeated Enter, log scrolling, merchant replies, nested menus and retreat. Override `GAME_URL` or `CHROMIUM` for a different server or executable. The game itself needs no test dependencies.
 
 ## M4 examples for later
 

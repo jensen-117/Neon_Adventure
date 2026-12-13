@@ -1,5 +1,7 @@
+import { bindInputs } from './input.js';
+import { createViewport } from './viewport.js';
 /**
- * Neon Adventure — Console UI Controller & Low-Res Vista Renderer (v0.3)
+ * Neon Adventure — Console UI Controller & Low-Res Vista Renderer (v0.4 M2)
  * Connects tactile 1-bit buttons & keyboard controls to engine.js,
  * renders Bayer-dithered City skyline, spinning stone Rune Gate wheel,
  * panoramic biomes & cinched POIs, active fog-of-war Map, and D-pad Menus.
@@ -92,9 +94,7 @@ let ambientTick = 0;
 let activeTypewriter = null;
 let lastStepIndex = -1;
 
-// Middle-stage sub-modes while exploring: 'log' | 'map' | 'pause'
-let exploreOverlay = 'log';
-let pauseCursor = 0;
+const viewer = createViewport({ id: 'city' });
 let cityNote = 'Select a destination along the avenue.';
 
 /* ==========================================================================
@@ -868,7 +868,7 @@ function appendLog({
     scrollStageToBottom();
   };
 
-  if (!typewriter || prefersReducedMotion.matches || exploreOverlay !== 'log') {
+  if (!typewriter || prefersReducedMotion.matches || viewer.active.id !== 'log') {
     renderImmediate();
   } else {
     entry.classList.add('fx-typewriter');
@@ -936,126 +936,74 @@ function getPauseMenuItems() {
   return items;
 }
 
+function menuModel() {
+  switch (viewer.active.id) {
+    case 'city':
+      return {
+        title: 'Haven Avenue', subtitle: 'Warm gables rise above the cobbles.',
+        note: cityNote, items: CITY_LOCATIONS, cursor: state.cityCursor,
+      };
+    case 'rune_gate':
+      return {
+        title: 'Rune Gate', subtitle: 'Turn the stone wheel to attune a realm.',
+        note: `Press ACT to cross into ${RUNE_DESTINATIONS[state.runeCursor].name}. Press BACK for Haven Avenue.`,
+        items: RUNE_DESTINATIONS, cursor: state.runeCursor,
+      };
+    case 'pause':
+      return {
+        title: getFrameTitle(getActiveFrame(state)), subtitle: 'Expedition options.',
+        note: 'Press ACT to choose or BACK to return.',
+        items: getPauseMenuItems(), cursor: viewer.active.cursor,
+      };
+  }
+}
+
 function renderMenuView() {
-  dom.menuList.textContent = '';
-
-  if (state.mode === 'city') {
-    dom.menuTitle.textContent = 'HAVEN AVENUE';
-    dom.menuSubtitle.textContent = 'Warm gables rise above the cobbles.';
-    dom.menuNote.textContent = cityNote;
-
-    CITY_LOCATIONS.forEach((loc, idx) => {
-      const li = document.createElement('li');
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'menu-item';
-      if (idx === state.cityCursor) btn.classList.add('is-selected');
-      if (!loc.available) btn.classList.add('is-muted');
-
-      const cur = document.createElement('span');
-      cur.className = 'menu-cursor';
-      cur.textContent = idx === state.cityCursor ? '▶' : '';
-
-      const body = document.createElement('span');
-      body.className = 'menu-item-body';
-      const name = document.createElement('span');
-      name.className = 'menu-item-name';
-      name.textContent = loc.name.toUpperCase();
-      const sub = document.createElement('span');
-      sub.className = 'menu-item-sub';
-      sub.textContent = loc.subtitle;
-      body.append(name, sub);
-
-      btn.append(cur, body);
-      btn.addEventListener('click', () => {
-        state = { ...state, cityCursor: idx };
-        targetPan = idx * 22;
-        animateHorizonPan();
-        activateCitySelection();
-      });
-      li.appendChild(btn);
-      dom.menuList.appendChild(li);
-    });
-    return;
-  }
-
-  if (state.mode === 'rune_gate') {
-    dom.menuTitle.textContent = 'RUNE GATE';
-    dom.menuSubtitle.textContent = 'Turn the stone wheel to attune a realm.';
-    const selected = RUNE_DESTINATIONS[state.runeCursor] ?? RUNE_DESTINATIONS[0];
-    dom.menuNote.textContent = `Press ACT to cross into ${selected.name}. Press BACK for Haven Avenue.`;
-
-    RUNE_DESTINATIONS.forEach((biome, idx) => {
-      const li = document.createElement('li');
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'menu-item';
-      if (idx === state.runeCursor) btn.classList.add('is-selected');
-
-      const cur = document.createElement('span');
-      cur.className = 'menu-cursor';
-      cur.textContent = idx === state.runeCursor ? '▶' : '';
-
-      const swatch = document.createElement('span');
-      swatch.className = 'menu-swatch';
-      swatch.style.backgroundColor = biome.runeColor;
-
-      const body = document.createElement('span');
-      body.className = 'menu-item-body';
-      const name = document.createElement('span');
-      name.className = 'menu-item-name';
-      name.textContent = biome.name.toUpperCase();
-      body.appendChild(name);
-
-      btn.append(cur, swatch, body);
-      btn.addEventListener('click', () => {
-        state = { ...state, runeCursor: idx };
-        activateRuneDeployment();
-      });
-      li.appendChild(btn);
-      dom.menuList.appendChild(li);
-    });
-    return;
-  }
-
-  // Expedition Pause Menu
-  const frame = getActiveFrame(state);
-  const items = getPauseMenuItems();
-  if (pauseCursor >= items.length) pauseCursor = 0;
-
-  dom.menuTitle.textContent = getFrameTitle(frame).toUpperCase();
-  dom.menuSubtitle.textContent = 'Expedition options.';
-  dom.menuNote.textContent = 'Press ACT to choose or BACK to return.';
-
-  items.forEach((item, idx) => {
+  const { title, subtitle, note, items, cursor } = menuModel();
+  dom.menuTitle.textContent = title.toUpperCase();
+  dom.menuSubtitle.textContent = subtitle;
+  dom.menuNote.textContent = note;
+  dom.menuList.replaceChildren();
+  items.forEach((item, index) => {
     const li = document.createElement('li');
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'menu-item';
-    if (idx === pauseCursor) btn.classList.add('is-selected');
-
-    const cur = document.createElement('span');
-    cur.className = 'menu-cursor';
-    cur.textContent = idx === pauseCursor ? '▶' : '';
-
+    btn.classList.toggle('is-selected', index === cursor);
+    btn.classList.toggle('is-muted', item.available === false);
+    btn.setAttribute('aria-current', String(index === cursor));
+    const marker = document.createElement('span');
+    marker.className = 'menu-cursor';
+    marker.textContent = index === cursor ? '▶' : '';
+    btn.append(marker);
+    if (item.runeColor) {
+      const swatch = document.createElement('span');
+      swatch.className = 'menu-swatch';
+      swatch.style.backgroundColor = item.runeColor;
+      btn.append(swatch);
+    }
     const body = document.createElement('span');
     body.className = 'menu-item-body';
     const name = document.createElement('span');
     name.className = 'menu-item-name';
     name.textContent = item.name.toUpperCase();
-    const sub = document.createElement('span');
-    sub.className = 'menu-item-sub';
-    sub.textContent = item.subtitle;
-    body.append(name, sub);
-
-    btn.append(cur, body);
-    btn.addEventListener('click', () => {
-      pauseCursor = idx;
-      activatePauseSelection();
-    });
-    li.appendChild(btn);
-    dom.menuList.appendChild(li);
+    body.append(name);
+    if (item.subtitle) {
+      const sub = document.createElement('span');
+      sub.className = 'menu-item-sub';
+      sub.textContent = item.subtitle;
+      body.append(sub);
+    }
+    btn.append(body);
+    btn.addEventListener('click', () => dispatchAction('confirm', index));
+    li.append(btn);
+    dom.menuList.append(li);
   });
+  dom.menuView.scrollTop = viewer.active.scroll ?? 0;
+  const row = dom.menuList.querySelector('.is-selected').getBoundingClientRect();
+  const box = dom.menuView.getBoundingClientRect();
+  if (row.bottom > box.bottom) dom.menuView.scrollTop += row.bottom - box.bottom + 4;
+  else if (row.top < box.top) dom.menuView.scrollTop += row.top - box.top - 4;
 }
 
 function renderMapView() {
@@ -1114,13 +1062,17 @@ function renderMapView() {
     }
   }
 
+  if (viewer.active.reply) {
+    dom.mapLegend.textContent = viewer.active.reply;
+    return;
+  }
   // Contextual legend line for whatever sits beneath the player's boots
   if (frame.kind === 'overworld' && curTile.poiId) {
     const poi = getPoi(curTile.poiId);
     dom.mapLegend.textContent =
       poi.kind === 'dungeon'
         ? `${poi.name} — press ACT to venture inside.`
-        : `${poi.name} — press ACT to speak.`;
+        : `${poi.name} — press ACT to draw closer.`;
   } else if (curTile.feature === 'return_gate') {
     dom.mapLegend.textContent = 'Return Rune — press ACT to step back to Haven.';
   } else if (curTile.feature === 'poi_deeper') {
@@ -1152,24 +1104,22 @@ function renderConsole({ transition = false } = {}) {
     group.classList.toggle('is-active', group.dataset.cardinal === facing);
   }
 
-  // Determine which middle-stage view is active
-  const activeStageMode =
-    state.mode === 'explore' ? exploreOverlay : 'menu';
-
+  const id = viewer.active.id;
+  const activeStageMode = id === 'city' || id === 'rune_gate' ? 'menu' : id;
   dom.stageFrame.dataset.stageMode = activeStageMode;
   dom.stage.hidden = activeStageMode !== 'log';
   dom.mapView.hidden = activeStageMode !== 'map';
   dom.menuView.hidden = activeStageMode !== 'menu' && activeStageMode !== 'pause';
 
-  dom.btnMap.classList.toggle('is-toggled', state.mode === 'explore' && exploreOverlay === 'map');
-  dom.btnMenu.classList.toggle('is-toggled', state.mode === 'explore' && exploreOverlay === 'pause');
+  dom.btnMap.classList.toggle('is-toggled', id === 'map');
+  dom.btnMenu.classList.toggle('is-toggled', id === 'pause');
 
   if (activeStageMode === 'map') {
     renderMapView();
   } else if (activeStageMode === 'menu' || activeStageMode === 'pause') {
     renderMenuView();
   } else {
-    scrollStageToBottom();
+    dom.stage.scrollTop = viewer.active.scroll ?? dom.stage.scrollHeight;
   }
 
   renderCanvas();
@@ -1196,6 +1146,7 @@ function activateCitySelection() {
   if (!loc) return;
   if (loc.id === 'rune_gate') {
     state = openRuneGate(state);
+    viewer.push({ id: 'rune_gate' });
     renderConsole({ transition: true });
     return;
   }
@@ -1207,7 +1158,7 @@ function activateRuneDeployment() {
   const chosen = RUNE_DESTINATIONS[state.runeCursor] ?? RUNE_DESTINATIONS[0];
   const deployed = deployToBiome(state, chosen.id);
   state = deployed.state;
-  exploreOverlay = 'log';
+  viewer.reset({ id: 'log' });
   lastStepIndex = -1;
   syncCompassToFacing(deployed.frame.facing);
   clearLog();
@@ -1227,11 +1178,11 @@ function activateRuneDeployment() {
 
 function activatePauseSelection() {
   const items = getPauseMenuItems();
-  const chosen = items[pauseCursor];
+  const chosen = items[viewer.active.cursor];
   if (!chosen) return;
 
   if (chosen.id === 'resume') {
-    exploreOverlay = 'log';
+    viewer.pop();
     renderConsole();
     return;
   }
@@ -1239,8 +1190,9 @@ function activatePauseSelection() {
   if (chosen.id === 'retreat') {
     const res = retreatLayer(state);
     state = res.state;
-    exploreOverlay = 'log';
+    viewer.pop();
     if (res.kind === 'retreat_poi') {
+      if (viewer.active.id === 'map') viewer.active.reply = '';
       syncCompassToFacing(res.toFrame.facing);
       renderConsole({ transition: true });
       appendRule(getFrameTitle(res.toFrame).toUpperCase());
@@ -1249,6 +1201,7 @@ function activatePauseSelection() {
         segments: [`You withdraw back into ${getFrameTitle(res.toFrame)}.`],
       });
     } else {
+      viewer.reset({ id: 'city' });
       cityNote = 'You return safely to Haven Avenue.';
       renderConsole({ transition: true });
     }
@@ -1257,7 +1210,7 @@ function activatePauseSelection() {
 
   if (chosen.id === 'recall') {
     state = returnToCity(state);
-    exploreOverlay = 'log';
+    viewer.reset({ id: 'city' });
     cityNote = 'The stone wheel stills behind you as you step back onto Haven Avenue.';
     targetPan = state.cityCursor * 22;
     currentPan = targetPan;
@@ -1440,6 +1393,7 @@ function handleExploreConfirm() {
     }
 
     if (transition.kind === 'visit_vignette') {
+      chartReply(transition.poi.visitText);
       appendLog({
         prefix: '◆',
         variant: 'poi',
@@ -1453,7 +1407,7 @@ function handleExploreConfirm() {
 
     if (transition.kind === 'return_city') {
       state = transition.state;
-      exploreOverlay = 'log';
+      viewer.reset({ id: 'city' });
       cityNote = 'The Rune Gate cools behind you. Welcome back to Haven Avenue.';
       syncCompassToFacing('N');
       targetPan = state.cityCursor * 22;
@@ -1466,9 +1420,17 @@ function handleExploreConfirm() {
   observe();
 }
 
+// Keep answers readable until the next trail action, including across MENU.
+function chartReply(text) {
+  if (viewer.active.id !== 'map') return;
+  viewer.active.reply = text;
+  dom.mapLegend.textContent = text;
+}
+
 function observe() {
   const info = inspectSurroundings(state);
   if (!info) return;
+  chartReply(info.summary);
   const tagClass =
     info.aheadStatus === 'wall'
       ? 'fx-danger-badge'
@@ -1489,7 +1451,7 @@ function observe() {
    Unified Action Router (D-Pad Doubles Cleanly for Menus & Walking)
    ========================================================================== */
 
-// M1 feedback stays inside the viewer and never changes the player's location.
+// Temporary feedback stays inside the viewer and never changes the player's location.
 let noteTimer;
 function showDeckNote(message) {
   dom.deckNote.textContent = message;
@@ -1503,152 +1465,99 @@ const reserved = {
   use: 'Nothing ready to use.',
 };
 
-function dispatchAction(action, { fromKeyboard = false } = {}) {
-  if (fromKeyboard) {
-    const btn = dom.buttons.find((el) => el.dataset.action === action);
-    if (btn) {
-      btn.classList.add('is-pressed');
-      window.setTimeout(() => btn.classList.remove('is-pressed'), 120);
-    }
-  }
+const steps = { forward: -1, 'turn-left': -1, 'turn-right': 1, 'turn-180': 1 };
 
-  window.clearTimeout(noteTimer);
-  dom.deckNote.hidden = true;
-  if (reserved[action]) return showDeckNote(reserved[action]);
+function menuInput(action, index) {
+  const { items, cursor } = menuModel();
+  const id = viewer.active.id;
   if (action === 'look') {
-    if (state.mode === 'explore' && exploreOverlay === 'log') return observe();
-    if (state.mode === 'explore' && exploreOverlay === 'map') {
-      return showDeckNote(inspectSurroundings(state).summary);
-    }
-    return showDeckNote(dom.menuSubtitle.textContent);
+    const item = items[cursor];
+    return showDeckNote(item.stubText ?? item.subtitle ?? item.name);
   }
-
-  // 1. Hub City Avenue
-  if (state.mode === 'city') {
-    if (action === 'forward' || action === 'turn-left') {
-      state = moveCityCursor(state, -1);
+  const delta = index === undefined ? steps[action] : index - cursor;
+  if (delta) {
+    if (id === 'city') {
+      state = moveCityCursor(state, delta);
       targetPan = state.cityCursor * 22;
-      renderConsole();
-      animateHorizonPan();
-    } else if (action === 'turn-180' || action === 'turn-right') {
-      state = moveCityCursor(state, 1);
-      targetPan = state.cityCursor * 22;
-      renderConsole();
-      animateHorizonPan();
-    } else if (action === 'confirm') {
-      activateCitySelection();
-    } else if (action === 'map') {
-      cityNote = 'No wild chart is open while standing on Haven Avenue.';
-      renderConsole();
-    } else if (action === 'menu' || action === 'back') {
-      cityNote = 'Choose the Rune Gate to dial a realm beyond the walls.';
-      renderConsole();
+      cityNote = 'Select a destination along the avenue.';
+    } else if (id === 'rune_gate') {
+      state = moveRuneCursor(state, delta);
+    } else {
+      viewer.active.cursor = (cursor + delta + items.length) % items.length;
     }
-    return;
+    if (action !== 'confirm') {
+      renderConsole();
+      if (id === 'city') animateHorizonPan();
+      return;
+    }
   }
 
-  // 2. Rune Gate Dialer
-  if (state.mode === 'rune_gate') {
-    if (action === 'forward' || action === 'turn-left') {
-      state = moveRuneCursor(state, -1);
-      renderConsole();
-    } else if (action === 'turn-180' || action === 'turn-right') {
-      state = moveRuneCursor(state, 1);
-      renderConsole();
-    } else if (action === 'confirm') {
-      activateRuneDeployment();
-    } else if (action === 'back' || action === 'menu') {
-      state = returnToCity(state);
-      cityNote = 'You step away from the humming stone wheel.';
-      targetPan = state.cityCursor * 22;
-      currentPan = targetPan;
-      renderConsole({ transition: true });
+  if (action === 'confirm') {
+    if (id === 'city') {
+      if (delta) animateHorizonPan();
+      return activateCitySelection();
     }
-    return;
+    if (id === 'rune_gate') return activateRuneDeployment();
+    return activatePauseSelection();
   }
-
-  // 3. Expedition Pause Menu Overlay
-  if (exploreOverlay === 'pause') {
-    const items = getPauseMenuItems();
-    if (action === 'forward' || action === 'turn-left') {
-      pauseCursor = (pauseCursor - 1 + items.length) % items.length;
-      renderConsole();
-    } else if (action === 'turn-180' || action === 'turn-right') {
-      pauseCursor = (pauseCursor + 1) % items.length;
-      renderConsole();
-    } else if (action === 'confirm') {
-      activatePauseSelection();
-    } else if (action === 'back' || action === 'menu') {
-      exploreOverlay = 'log';
-      renderConsole();
-    } else if (action === 'map') {
-      exploreOverlay = 'map';
-      renderConsole();
-    }
-    return;
+  if (action === 'map') {
+    if (id !== 'pause') return showDeckNote('No wild chart is open in Haven.');
+    // MAP is a shortcut to the live chart. Never stack duplicates.
+    if (viewer.parent.id === 'map') viewer.pop();
+    else viewer.replace({ id: 'map' });
+    return renderConsole();
   }
+  if (action !== 'back' && action !== 'menu') return;
+  if (id === 'city') return showDeckNote('Choose the Rune Gate to dial a realm.');
+  viewer.pop();
+  if (id === 'rune_gate') {
+    state = returnToCity(state);
+    cityNote = 'You step away from the humming stone wheel.';
+  }
+  renderConsole({ transition: id === 'rune_gate' });
+}
 
-  // 4. Explore Mode (Active Log OR Active Fog-of-War Map!)
-  if (action === 'forward') {
-    handleExploreForward();
-  } else if (action === 'turn-left') {
-    handleExploreTurn(turnLeft, 90, -PAN_PER_QUARTER);
-  } else if (action === 'turn-right') {
-    handleExploreTurn(turnRight, -90, PAN_PER_QUARTER);
-  } else if (action === 'turn-180') {
-    handleExploreTurn(turn180, -180, PAN_PER_QUARTER * 2);
-  } else if (action === 'confirm') {
-    handleExploreConfirm();
-  } else if (action === 'map') {
-    exploreOverlay = exploreOverlay === 'map' ? 'log' : 'map';
-    renderConsole();
-  } else if (action === 'menu') {
-    pauseCursor = 0;
-    exploreOverlay = 'pause';
-    renderConsole();
-  } else if (action === 'back') {
-    if (exploreOverlay === 'map') {
-      exploreOverlay = 'log';
-      renderConsole();
-    }
+function travelInput(action) {
+  const chart = viewer.active.id === 'map';
+  if (action === 'menu') {
+    viewer.push({ id: 'pause', cursor: 0 });
+    return renderConsole();
+  }
+  if (action === 'map' || action === 'back') {
+    if (chart) viewer.pop();
+    else if (action === 'map') viewer.push({ id: 'map' });
+    else return;
+    return renderConsole();
+  }
+  if (chart) viewer.active.reply = '';
+  switch (action) {
+    case 'look': return observe();
+    case 'confirm': return handleExploreConfirm();
+    case 'forward': return handleExploreForward();
+    case 'turn-left': return handleExploreTurn(turnLeft, 90, -PAN_PER_QUARTER);
+    case 'turn-right': return handleExploreTurn(turnRight, -90, PAN_PER_QUARTER);
+    case 'turn-180': return handleExploreTurn(turn180, -180, PAN_PER_QUARTER * 2);
   }
 }
 
-function bindInputs() {
-  for (const btn of dom.buttons) {
-    btn.addEventListener('click', () => {
-      dispatchAction(btn.dataset.action);
-    });
+const screens = {
+  city: menuInput, rune_gate: menuInput, pause: menuInput,
+  log: travelInput, map: travelInput,
+};
+
+function dispatchAction(action, index) {
+  window.clearTimeout(noteTimer);
+  dom.deckNote.hidden = true;
+  if (reserved[action]) return showDeckNote(reserved[action]);
+  const current = viewer.active;
+  if (!dom.menuView.hidden) current.scroll = dom.menuView.scrollTop;
+  if (current.id === 'log') {
+    flushActiveTypewriter();
+    // Follow new entries only if the reader was already at the bottom.
+    current.scroll = dom.stage.scrollHeight - dom.stage.clientHeight - dom.stage.scrollTop < 2
+      ? null : dom.stage.scrollTop;
   }
-
-  const keyMap = {
-    ArrowUp: 'forward',
-    w: 'forward',
-    ArrowLeft: 'turn-left',
-    a: 'turn-left',
-    ArrowRight: 'turn-right',
-    d: 'turn-right',
-    ArrowDown: 'turn-180',
-    s: 'turn-180',
-    Enter: 'confirm',
-    ' ': 'confirm',
-    Escape: 'back',
-    Backspace: 'back',
-    x: 'look',
-    y: 'use',
-    i: 'pack',
-    c: 'self',
-    p: 'menu',
-    m: 'map',
-  };
-
-  window.addEventListener('keydown', (event) => {
-    if (event.altKey || event.ctrlKey || event.metaKey) return;
-    const action = keyMap[event.key] ?? keyMap[event.key.toLowerCase()];
-    if (!action) return;
-    event.preventDefault();
-    dispatchAction(action, { fromKeyboard: true });
-  });
+  screens[current.id](action, index);
 }
 
 function startAmbientLoop() {
@@ -1663,7 +1572,7 @@ function startAmbientLoop() {
 
 function boot() {
   renderConsole();
-  bindInputs();
+  bindInputs(dom.buttons, dispatchAction);
   startAmbientLoop();
 }
 

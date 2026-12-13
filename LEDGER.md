@@ -1,30 +1,32 @@
 # Neon Adventure · Working ledger
 
-[Beat 0 design](BEAT_0.md) · Baseline [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · [M0 and M1 review](MACHINE.md) · Hold M2 for phone feedback
+[Beat 0 design](BEAT_0.md) · Baseline [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · [The Machine](MACHINE.md) · M1 approved on device · M2 implemented
 
 Entries start open unless marked decided or verified. Targets indicate a useful time to revisit an item. Keep IDs stable, link fixes to commits and record the check that passed. Add discoveries from play here.
 
 ## v0.4 play check
 
-- [ ] Prototype a left D-pad, four staggered circular buttons on the right and four bars below. Compare visible lines and thumb reach against v0.3 on a phone.
-- [ ] Run Haven → Rune Gate → expedition → map → interaction → retreat → Haven with the deck alone. Repeat using only the keyboard. Check direct taps still work.
-- [ ] LOOK at the Return Rune, an entrance and an interior threshold without traveling. ACT crosses once. BACK cancels predictably. Try reserved buttons.
+[M1 housing](https://github.com/jensen-117/Neon_Adventure/commit/f8df895a5983b980f1b4f547a52be103a3261b65) approved on a phone after exploring the Peat Swamps. Physical design locked. M2 navigation checks below use Chromium with keyboard and simulated touch. [Repeat the test](tests/navigation.py).
+
+- [x] Prototype a left D-pad, four staggered circular buttons on the right and four bars below. Compare visible lines and thumb reach against v0.3 on a phone.
+- [x] Run Haven → Rune Gate → expedition → map → interaction → retreat → Haven with the deck alone. Repeat using only the keyboard. Check direct taps still work.
+- [x] LOOK at the Return Rune, an entrance and an interior threshold without traveling. ACT crosses once. BACK cancels predictably. Try reserved buttons.
 - [ ] Check map, log and menus at 375×700, 375×667 and 390×844 with intended and fallback fonts. Check reduced motion. Verify the selected row stays visible.
-- [ ] Speak to a merchant and scout from the live map. Read each response without hunting through the log. Resume charting with the same position and facing.
-- [ ] Stop and play for a few minutes. Are the controls comfortable? Does it still feel like our little handheld?
+- [x] Approach a merchant and scout from the live map. Read each response without hunting through the log. Resume charting with the same position and facing.
+- [x] Stop and play for a few minutes. Are the controls comfortable? Does it still feel like our little handheld?
 
 ## Defects and rough edges
 
 | ID | Priority | Target | Reproduction and expected result |
 |---|---|---|---|
-| BUG-001 | High | v0.4 | Open MAP on ordinary ground and scout. The answer goes to the hidden log. Show feedback in the active viewer. |
+| BUG-001 | High | M2 verified | Open MAP on ordinary ground and scout. The answer goes to the hidden log. Show feedback in the active viewer. |
 | BUG-002 | High | M1 verified in Chromium | At 375×700 open the overworld chart. The grid covers the heading and legend. Keep the full grid between both labels. |
 | BUG-003 | High | v0.5 | Explore an interior, withdraw and reenter. Timestamp seeds and discarded frames lose discovery and may move stairs. Restore each floor by instance across recall and reload. |
 | BUG-004 | Medium | M1 verified with P | Try opening expedition MENU by keyboard. Add a binding and check every deck action is reachable. |
 | BUG-005 | Medium | v0.4 | Read all three arrivals. Fix the Swamp sentence about earth yielding beneath the biome and clarify the Forest gate closing beside a glowing return rune. |
-| BUG-006 | Medium | v0.4 | Activate the Forge, then move the cursor to the Inn. Clear or update the old location note. |
+| BUG-006 | Medium | M2 verified | Activate the Forge, then move the cursor to the Inn. Clear or update the old location note. |
 | BUG-007 | Low | v0.4 | Step off a charted upward passage in Great Cypress. Show ascent instead of the descent glyph and keep it distinct from the player arrow. |
-| BUG-008 | Low | v0.4 | Merchant Train says “press ACT to speak” on the map. The driver silently tips a hat in the hidden log. Match the prompt to the encounter and show the reply. Related to BUG-001. |
+| BUG-008 | Low | M2 verified | Merchant Train says “press ACT to speak” on the map. The driver silently tips a hat in the hidden log. Match the prompt to the encounter and show the reply. Related to BUG-001. |
 
 **Reproduction shortcut** — In the v0.3 browser check, fixing the clock to seed 117 puts a Merchant Train at (7, 2) in Peat Swamps. From arrival, move north three times, turn right, advance twice and press ACT with MAP open. To reach a Cypress from arrival, turn left, advance twice, turn left again and advance once. These are zero-based coordinates for the baseline generator.
 
@@ -40,14 +42,14 @@ Entries start open unless marked decided or verified. Targets indicate a useful 
 | TECH-006 | v0.6 | Distinguish occupied cells and blocked edges. Movement, LOOK and the map agree about passage. |
 | TECH-007 | v0.4 | Let arrivals use complete authored sentences with independent highlighting. Check BUG-005. |
 | TECH-008 | v0.6 | Vary routine prose and suppress repeated signals. Walk a short loop and check for A–B–A repetition. |
-| TECH-009 | v0.4 | Route input and visible responses consistently across viewers. Exercise BUG-001, BUG-004 and BUG-008. |
+| TECH-009 | M2 verified | Route input and visible responses consistently across viewers. Exercise BUG-001, BUG-004 and BUG-008. |
 | TECH-010 | v0.5 | Decouple the six painted wheel slots from the destination list. Check all three biomes and independent ring selections. |
 
 ## Design decisions
 
 | ID | Status | Current direction and what remains |
 |---|---|---|
-| DESIGN-001 | Prototype · v0.4 | Fixed twelve-input deck. Try the staggered layout and tune labels, size and reach on a phone. |
+| DESIGN-001 | Decided · M1 | Keep the approved 190px deck, tapered D-pad, staggered 54px face buttons and paired bars. |
 | DESIGN-002 | Decided · v0.5 | Three biome-specific rings, 79 entries and 2,025 addresses. Test all words now. Starting vocabulary and borrowed addresses wait for Beat 1. |
 | DESIGN-003 | Decided · v0.5 | Persist regions and interiors. Start with shared base geography and personal history. Physical travel between regions can wait. |
 | DESIGN-004 | Open · Beat 1 | Fit quests to existing discoveries or seed unexplored content. Explain changes to known places in the fiction. |
