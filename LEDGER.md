@@ -1,6 +1,6 @@
 # Neon Adventure · Working ledger
 
-[Beat 0 design](BEAT_0.md) · Baseline [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · [The Machine](MACHINE.md) · v0.4 complete · Next up **v0.5 The World**
+[Beat 0 design](BEAT_0.md) · Baseline [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · [The Machine](MACHINE.md) · v0.4 complete · Next up [v0.5 The World](WORLD.md) · Planning only
 
 Entries start open unless marked decided or verified. Targets indicate a useful time to revisit an item. Keep IDs stable, link fixes to commits and record the check that passed. Add discoveries from play here.
 
@@ -70,6 +70,17 @@ All seven v0.4 bugs verified. BUG-003 stays open for v0.5. [Integration notes](M
 | DESIGN-009 | Open · Beat 1 | Test consequences of voluntary Recall versus empty-handed rescue, Infirmary charges and payment timing. |
 | DESIGN-010 | Open · whenever | The handheld is central to presentation. Its existence inside the fiction can remain a mystery. |
 | DESIGN-011 | Prototype · v0.6 | Seed occasional persistent regional peculiarities. Compare ordinary and surprising regions without spoiling the Atlas. |
+
+## v0.5 planning
+
+[W series and proposed defaults](WORLD.md) · No W passes implemented yet.
+
+| Work | Ledger coverage |
+|---|---|
+| W0–W1 · Vocabulary and dial | TECH-002, TECH-010, DESIGN-002 |
+| W2–W3 · Repeatable places and personal charts | TECH-003, TECH-005, DESIGN-003. Verify BUG-003 in memory. |
+| W4–W5 · Local saves and Atlas | TECH-004. Close BUG-003 only after reload and redial pass. |
+| W6 · Integration | Repeat the v0.4 checks and the two-tree journey. Leave route solvability for v0.6. |
 
 ## Milestone exits
 

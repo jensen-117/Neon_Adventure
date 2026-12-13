@@ -1,0 +1,71 @@
+# v0.5 · The World
+
+[Beat 0 and the three word suites](BEAT_0.md#v05--the-world) · [Ledger](LEDGER.md) · [v0.4 baseline](https://github.com/jensen-117/Neon_Adventure/tree/ee94380b8d8a703f1c02057c18b9382251487a2e)
+
+**Planning draft.** No W pass has shipped. The rows below describe proposed work and playtests.
+
+You remember a particular Great Cypress. Yesterday you climbed to the second tier, found the passage up, then went home. Today you can dial the same swamp, find the same tree and pick up the trail on your own chart.
+
+## What we already agreed
+
+- Keep the approved handheld, fixed vista and compass. Put every new interaction inside the contextual viewer. Preserve touch, keyboard, BACK, reduced motion and isolated previews.
+- Choose a biome and one word from each independent ring. The rings describe atmosphere, physical texture and geography. Keep words biome-specific. Give Beat 0 testers the whole vocabulary.
+- Share base geography across fresh saves on the same generator version. Each save owns its discoveries. Generate places on demand.
+- Keep physical connections between regions, universal runes, starting vocabulary and quest rewards for later. Winding corridors, obstacles, sensory signals, puzzles and regional peculiarities belong to v0.6. The first adventurer arrives in Beat 1.
+
+| Biome | Character × Terrain × Geography | Entries | Addresses |
+|---|---|---:|---:|
+| Sunlit Plains | 9 × 9 × 8 | 26 | 648 |
+| Deep Forest | 9 × 9 × 9 | 27 | 729 |
+| Peat Swamps | 9 × 9 × 8 | 26 | 648 |
+| **Total** | | **79** | **2,025** |
+
+Use the existing [word tables](BEAT_0.md#sunlit-plains) as the starting vocabulary. A blank final cell contributes no option. Keep the funny combinations.
+
+## W series
+
+| Pass | Build | Completion test |
+|---|---|---|
+| W0 · Address book | Give every word a stable ID, display name, biome and ring. Add address parsing, validation and a headless test harness. Record the v0.4 travel checks before changing them. | Enumerate exactly 2,025 distinct addresses. Reject missing, misplaced and foreign words. Reordering rows or editing a label leaves identity intact. |
+| W1 · The Rune Gate | Prototype the three-ring dial in the existing viewer. Preserve the six painted stones as artwork. Show the assembled name and a deliberate crossing action. Give testers a way to try the dial without writing saves. | Dial Murky Humid Bayou, change one word, change it back and cancel. Try the longest names on a small phone. No accidental departure. **Pause for feel.** |
+| W2 · The same place twice | Feed the dial into deterministic generation. Derive independent seeds for region, landmark instance and floor. Set geography rune effects on landmark mix here, before saves. Retain parent position and facing. | Return on a different day and in a fresh session. Base landmarks and stairs match. Visiting in a different order has no effect. Two trees have independent identities. |
+| W3 · A personal chart | Keep an in-memory record of visited regions, interiors, explored cells and local changes outside the traversal stack. Restore it on entry. | Explore two trees differently. Withdraw, recall, visit another biome and return. Each floor remembers only its own marks. Fresh player history starts blank. **Pause for a return trip.** |
+| W4 · Close the cartridge | Add versioned local saves, restoration and visible failure handling. Keep storage outside the headless engine. | Close and reopen during an expedition and after recall. Verify the chosen resume rule, recovery from interrupted writes and a safe response to unreadable data. |
+| W5 · The Atlas | Browse visited addresses at the Gate, inspect discoveries, then redial. Preserve selection and scroll. Handle empty and long lists. | Find the right tree from the Atlas after reopening. No undiscovered sites, unseen floors or unvisited destinations leak. BACK preserves the previous dial. |
+| W6 · A place of its own | Give each ring a visible contribution and integrate the full journey. Repeat the v0.4 checks and update the ledger. | Compare three pairs of addresses differing by one word each. Explain a difference from the prose, vista or landmark mix. Pass the journey below with the deck alone. |
+
+### Proposed dial to try in W1
+
+Choose Peat Swamps as today. ACT opens three rows with the assembled address above them. Up/down selects a row, left/right cycles that word with wraparound. ACT on a word opens its full list for quick selection. BACK cancels the list. A separate **Cross** row is the only way to depart. A tap on a word opens the same list. Remember the last combination per biome. Start with Murky Humid Bayou as the first Swamp example.
+
+The Atlas sits alongside the biome choices in W5. Choosing an entry fills the dial and focuses Cross. That makes changing just one word easy. Keep the address readable from the local map and the expedition menu without sacrificing the current floor label.
+
+## Decisions to settle
+
+These defaults are proposals. Only the first affects the W1 controls.
+
+| Decision | Proposed default | Consequence |
+|---|---|---|
+| How much should the dial reveal? | Show the name and a little weather or scenery as words change. Keep the map and landmark list secret. | Players can learn the language by experimenting. Turning a ring never counts as a visit. |
+| Where do we stand on return? | A deliberate crossing starts at the return rune. Deliberate interior reentry starts at its threshold. A browser restart resumes the exact cell, facing and parent path. | Closing a phone mid-climb costs no progress. Recall still means going home. Resume in the trail log, with no half-open prompts. |
+| What does the Atlas record? | One entry per visited address. Show chart progress and discovered landmarks with map coordinates, plus deepest visited tier or depth. Most recent first. | Two Great Cypresses can be told apart. Known but unvisited leads can be added later. An example address learned from a rumor need not teach its individual words. |
+| What survives a world update? | Keep the first generated layout of each visited map and store personal changes separately. Pin the region's generation version for future floors. | Previously charted stairs stay put. Before retiring an old generator, migrate its regions or preserve the old rules for unopened interiors. |
+
+## Engineering notes
+
+- **Identity.** Use stable text keys such as `swamp/murky/humid/bayou`. Derive a landmark key from that address and a stable site ID or its original coordinates. Append the floor number for interiors. An address is the lookup key. A numeric seed is only a generator input. Test for seed collisions across the small catalog. Keep separate random streams for geography and cosmetic variation.
+- **Current seams.** In v0.4, `activateRuneDeployment` goes straight from biome to expedition. The generators and entry functions in `engine.js` default to the clock. `retreatLayer` discards the child and `returnToCity` clears the stack. Preserve those stack semantics and move ownership of lasting knowledge into the world record. Keep `viewport.js` for screen history.
+- **Regression fixtures.** Both `tests/navigation.py` and `tests/console.py` rely on a clock frozen at 117. Before switching generation, preserve the intent of those tests with named fixture addresses and verified routes. Keep normal play and both preview URLs working during the transition.
+- **Saving.** Start with one browser-local profile on the same origin. Consider IndexedDB for per-region records and atomic updates. Save meaningful changes as they occur. Keep separate save-format and generation versions. Never silently overwrite an unreadable or newer save. Surface unavailable storage, quota exhaustion and failed writes. Test interrupted writes, a previous version, missing data and preview isolation. Local browser data can be cleared and does not automatically follow someone to another device.
+- **History.** W3 can verify a changed object using a test fixture. No need to invent an inventory or quest system. Count a region visit on actual entry. Resuming, browsing and moving between floors do not increment it.
+- **Word effects.** Start with inexpensive shared parameters. Murky can darken distant water, Humid can add condensation, Bayou can favor Cypresses. Keep one-word comparisons reproducible. A different random arrangement alone does not demonstrate meaning. Establish any placement rules that affect saved layouts before W4 freezes the first generator version.
+
+## The journey that closes v0.5
+
+1. Start fresh. Confirm the Atlas is empty. Dial **Murky Humid Bayou**. Use a verified two-Cypress fixture for the test if the ordinary address lacks two trees.
+2. Chart one tree through Tier II. In a second tree explore only the entrance. Check that the two entries are distinguishable without revealing their remaining floors.
+3. Close the browser inside the second tree. Reopen, check the agreed resume behavior, withdraw and verify the parent location and facing.
+4. Recall to Haven. Visit a Forest address. Return home and close the browser again.
+5. Redial the Bayou by Atlas. Compare positions, stairs, revealed cells and a fixture change against the original trip. Repeat with a fresh profile to confirm shared geography and independent history.
+6. Run both preview cartridges. Verify the real save is unchanged. Try reordering the rune menu and loading a pre-update save.
+7. Stop and play. Can we recognize a favorite place and find our way back without reading a seed or a debug menu?
