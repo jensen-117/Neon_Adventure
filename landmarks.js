@@ -1,3 +1,4 @@
+import { createFieldArt } from './field-art.js';
 import { createMarshArt } from './marsh-art.js';
 // Landmark portraits share the regional palette, but keep local materials
 // and silhouettes. All coordinates are in the 96 × 48 art window.
@@ -339,13 +340,15 @@ export function createPortraitRenderer(setPx,dither,noise,border) {
   }
 
   const marsh=createMarshArt({dot,bar,disc,strand,noise,dither});
+  const field=createFieldArt({dot,bar,disc,noise,dither,wood,cloth});
   return (scene,t)=>{
     const {portrait:site,atmosphere:region}=scene;
     const paint=marsh[scene.sceneId];
     if(paint) paint(site,region,t);
     else {
-      if(!site.level) outside(region,t*region.light.flow);
-      if(scene.sceneId==='merchant_train') merchant(site,region,t);
+      if(!site.level || scene.sceneId==='wild_camp') outside(region,t*region.light.flow);
+      if(field[scene.sceneId]) field[scene.sceneId](site,region,t);
+      else if(scene.sceneId==='merchant_train') merchant(site,region,t);
       else cypress(site,region,t);
     }
     dress(region,site,t,scene.sceneId);

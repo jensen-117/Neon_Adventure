@@ -18,6 +18,24 @@ with sync_playwright() as pw:
                 p.keyboard.press(key)
         p.goto(url+'/docs/swamp.html#plains')
         p.wait_for_selector('section button')
+        for site,labels in [('wild_camp',['Entrance','Clearing']),('warrens',['Entrance','Depth I','Depth II'])]:
+            p.select_option('#scene',site)
+            assert p.locator('#level option').all_text_contents()==labels
+            entrance=image()
+            p.select_option('#level',index=len(labels)-1)
+            assert image()!=entrance
+            if site=='warrens':
+                plains=image()
+                p.tap('[data-biome=forest]')
+                p.wait_for_function("()=>location.hash.startsWith('#forest/') && document.querySelector('#scene').options.length===3")
+                assert p.input_value('#scene')==site and p.input_value('#level')=='Depth II'
+                assert image()!=plains
+                p.reload()
+                p.wait_for_selector('section button')
+                assert p.input_value('#level')=='Depth II'
+                p.tap('[data-biome=swamp]')
+                p.wait_for_function("()=>document.querySelector('#scene').value===''")
+                assert p.locator('#level').is_hidden()
         p.select_option('#scene','merchant_train')
         assert p.locator('#level').is_hidden()
         wagons=set()
@@ -25,7 +43,7 @@ with sync_playwright() as pw:
             p.tap('[data-biome='+biome+']')
             p.wait_for_function("id=>document.querySelector('[data-biome='+id+']').getAttribute('aria-pressed')==='true'",arg=biome)
             assert p.input_value('#scene')=='merchant_train'
-            assert p.locator('#scene option').count()==(5 if biome=='swamp' else 2)
+            assert p.locator('#scene option').count()=={'swamp':5,'forest':3,'plains':4}[biome]
             wagons.add(image())
         assert len(wagons)==3
         for site,depth in [('blight_mire',2),('wisp_fen',3)]:

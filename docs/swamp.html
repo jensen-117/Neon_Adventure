@@ -149,7 +149,7 @@ function available(biome) {
 function setLevels(requested=0) {
   const poi=getPoi(scene.value);
   const label=poi?.depthStyle==='ascent' ? 'Tier' : 'Depth';
-  const floors=Array.from({length:poi?.pages ?? 0},(_,i)=>new Option(label+' '+['I','II','III'][i]));
+  const floors=Array.from({length:poi?.pages ?? 0},(_,i)=>new Option(poi.depthStyle==='sector' ? 'Clearing' : label+' '+['I','II','III'][i]));
   level.replaceChildren(new Option('Entrance'),...floors);
   level.selectedIndex=Number.isInteger(requested) && requested>=0 && requested<=floors.length ? requested : 0;
 }

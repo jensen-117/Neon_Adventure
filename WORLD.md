@@ -2,7 +2,7 @@
 
 [Beat 0 and the three word suites](BEAT_0.md#v05--the-world) · [Ledger](LEDGER.md) · [v0.4 baseline](https://github.com/jensen-117/Neon_Adventure/tree/ee94380b8d8a703f1c02057c18b9382251487a2e)
 
-**W6.2e.2 · Swamp landmark playtest.** [Open the Landscape Workshop](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp). All three rings now shape the landscape in all 2,025 regions.
+**W6.2e.3 · Warrens and Wild Camp playtest.** [Open the Landscape Workshop](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp). All three rings now shape the landscape in all 2,025 regions.
 
 You remember a particular Great Cypress. Yesterday you climbed to the second tier, found the passage up, then went home. Today you can dial the same swamp, find the same tree and pick up the trail on your own chart.
 
@@ -158,7 +158,7 @@ Run `node --test tests/*.mjs`, then serve the game locally and run [the browser 
 | W6.2e.0 | Built · Shared landmark art, stable identities, Workshop scene, design and tier controls |
 | W6.2e.1 | Built · Merchant Train across Plains, Forest and Swamp |
 | W6.2e.2 | Built · Great Cypress, Blight Mire and Wisp Fen from entrance to final level |
-| W6.2e.3 | Warrens and Wild Camp |
+| W6.2e.3 | Built · Warrens in Plains and Forest, Wild Camp in Plains |
 | W6.2e.4 | Old Growth and Enchanted Copse |
 | W6.2e.5 | Review all eight landmarks in the Workshop and in play |
 | W6.2f | Verify one-ring comparisons, revisit scenery, panoramic turns, saves and all 2,025 combinations |
@@ -210,7 +210,11 @@ At [Restless Dusty Reach](https://neon-adventure.joseph-jensen17.workers.dev/doc
 
 **Wisp Fen.** Three lights greet you beneath a willow. Six stepping stones lead into Depth I. Only three remain at Depth II, where a pair of wisps drift together and apart. At [Depth III](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp/eerie/tangled/fen/wisp_fen/2/3) the stones are gone. Nine little lights form a crown over a single flame. Watch the reflections move with them.
 
-**Workshop controls.** Select a supported scene in the biome. Compare Character, Terrain or Variations at the same level. The selector follows the site’s climb or descent and hides for single scenes. Geography remains part of the address. Switch back to Landscape to change it. The link includes the scene, sample number and level. The Workshop never queries a save or tests whether a selected landmark exists at an address. Surface and Atlas views continue to respect discovery.
+**The Warrens.** Compare the same mouth in [Sunlit Grassy Prairie](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#plains/sunlit/grassy/prairie/warrens/3/0) and [Verdant Canopied Woods](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#forest/verdant/canopied/woods/warrens/3/0). A comb of roots and three claw marks carry through the low clay arch at Depth I to the divided hollow at Depth II. A drop breaks the surface of a shallow pool. The two openings suggest branching burrows without promising a particular map layout.
+
+**Wild Camp.** Follow the smoke past the stakes of [Golden Rolling Prairie](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#plains/golden/rolling/prairie/wild_camp/3/0). Look for the same pennant and patched canvas in the clearing. The fire comes closer, the crates come into view and the sky stays open. The scene leaves the occupants to the imagination.
+
+**Workshop controls.** Select a supported scene in the biome. Compare Character, Terrain or Variations at the same level. The selector follows the site’s climb, descent or passage into a clearing and hides for single scenes. Geography remains part of the address. Switch back to Landscape to change it. The link includes the scene, sample number and level. The Workshop never queries a save or tests whether a selected landmark exists at an address. Surface and Atlas views continue to respect discovery.
 
 **Keep for later.** Visibility, movement costs, encounters, hazards and other mechanical consequences are open ideas with no scheduled milestone. Atmosphere uses no world generation rolls and writes nothing into an adventure. Keep time of day separate from these palettes.
 
