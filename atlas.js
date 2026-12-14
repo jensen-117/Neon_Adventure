@@ -1,4 +1,6 @@
-import {isTree,objectAt,submerged} from './cypress.js';
+import {objectAt} from './interactions.js';
+import {isCamp} from './dressing.js';
+import {isTree,submerged} from './cypress.js';
 import { capacity,progress,survey,DIRECTION_VECTORS } from './passages.js';
 import { readFinding } from './field-records.js';
 import { siteName } from './journal.js';
@@ -112,7 +114,7 @@ export function inspectChart(world,key) {
 export function inspectCell(world,frame,x,y,look = false) {
   const tile = frame.grid[y]?.[x];
   const {clay,braces}=survey(frame);
-  if(clay.has(x+','+y)) return isTree(frame)?'Solid heartwood.':'Packed clay. No footing here.';
+  if(clay.has(x+','+y)) return isCamp(frame)?'A pegged tent.':isTree(frame)?'Solid heartwood.':'Packed clay. No footing here.';
   if (!tile) return 'Uncharted territory.';
   if(submerged(frame,x,y)) return 'Under water. Lower the pool at the sluice.';
   const obj=objectAt(world,frame,x,y);

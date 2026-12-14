@@ -1,4 +1,7 @@
-import {isTree,objectAt,submerged,treeState} from '../cypress.js';
+import {objectAt} from '../interactions.js';
+import {residents} from '../camp.js';
+import {activity,isCamp,isBurrow} from '../dressing.js';
+import {isTree,submerged,treeState} from '../cypress.js';
 import {parseAddress,defaults} from '../addresses.js';
 import {coordinate,discoveries} from '../atlas.js';
 import {interaction,interact,CARDINALS,DIRECTION_VECTORS,createInitialState,deployToBiome,enterPoiOrDeeper,
@@ -11,10 +14,22 @@ import {createVistaRenderer} from '../vistas.js';
 const $=id=>document.getElementById(id);
 const trips={
   prairie:'plains/sunlit/grassy/prairie@5,1/1',
-  woods:defaults.forest+'@2,0/1',
+  camp:defaults.plains+'@4,3/1',
   bayou:defaults.swamp,
   tree:defaults.swamp+'@5,2/1',
 };
+// Real addresses, including a quiet visit and a regional crossover for each.
+const samples=[
+  ['Warrens','plains/sunlit/grassy/prairie@6,3/1'],
+  ['Warrens','plains/sunlit/grassy/prairie@5,1/1'],
+  ['Warrens','plains/sunlit/grassy/prairie@7,5/1'],
+  ['Camp','plains/sunlit/grassy/pasture@0,1/1'],
+  ['Camp','plains/sunlit/grassy/prairie@8,1/1'],
+  ['Camp','plains/golden/rolling/prairie@4,3/1'],
+  ['Forest Warrens',defaults.forest+'@2,0/1'],
+  ['The Double Echo','forest/verdant/canopied/grove@3,1/1'],
+  ['The White Hares','plains/sunlit/tufted/flats@4,9/1'],
+];
 const arrows={N:'▲',E:'▶',S:'▼',W:'◀'};
 const paint=createVistaRenderer(document.querySelector('canvas'));
 const frame=()=>getActiveFrame(state);
@@ -51,6 +66,12 @@ function start(value) {
       select.add(new Option(coordinate(t.x,t.y)+' · '+poi.name+' '+['I','II','III'][i-1],t.siteKey+'/'+i));
     }
   }
+  const group=document.createElement('optgroup');
+  group.label='A Hole and a Home · sample walks';
+  for(const [label,key] of samples) {
+    group.append(new Option(label+' · '+activity(key.slice(0,-2)),key));
+  }
+  select.append(group);
   select.value=value;
   origin=select.value||address.key;
   select.value=origin;
@@ -72,7 +93,7 @@ function start(value) {
   }
   $('reveal').checked=false;
   const intro=site?'You stand on the threshold. LOOK ahead, or step into the dark.':text(arrival);
-  message(isTree(frame())?text(narrator.transition({state,kind:'enter_poi'})):intro);
+  message((isTree(frame())||isCamp(frame())||isBurrow(frame()))?text(narrator.transition({state,kind:'enter_poi'})):intro);
   render();
 }
 function message(line) {
@@ -99,7 +120,10 @@ function render() {
     const cell=document.createElement('div'),key=t.x+','+t.y;
     const known=visited.has(key),brace=(full?.braces??braces).get(key);
     cell.className='cell';
-    if(clay.has(key)||(all&&solid(f,t.x,t.y))) cell.classList.add('clay');
+    if(clay.has(key)||(all&&solid(f,t.x,t.y))) {
+      cell.classList.add('clay');
+      if(isCamp(f)) cell.textContent='▲';
+    }
     else if(!known&&!all) cell.classList.add('fog');
     else {
       if(known) cell.classList.add('seen');
@@ -118,14 +142,21 @@ function render() {
   }
   const item=objectAt(state.world,f);
   const flags=treeState(state.world,f.siteKey);
-  $('objects').textContent=isTree(f)?[
-    'Here · '+(item?.name??'No object'),
+  const who=isCamp(f)?residents(f.siteKey):null;
+  const info=isTree(f)?[
     'Pool · '+(flags.drained?'Low':'High'),
     'Minnow · '+(flags.rescued?'Rescued':flags.drained?'Stranded':'Swimming'),
     'Ladder · '+(flags.ladder?'Lowered':'Folded'),
-    'Restart clears this entire walk.'
-  ].join('\n'):'Choose Cypress to inspect the tree.';
-  $('legend').innerHTML=isTree(f)?'<i class="clay"></i> Wood　≈ Water　◁ Back　↑ Climb':f.poiId==='warrens'
+  ]:who?[
+    who.host+' & '+who.friend+' · '+who.trade,
+    'Kettle · '+(f.changes.tea??(activity(f.siteKey)==='simple'?'steeping':'whistling')),
+  ]:isBurrow(f)?[
+    'Stone · '+(state.world.charts[f.siteKey+'/1'].changes.stone?'shifted':'in place'),
+    'Nursery · '+(state.world.charts[f.siteKey+'/2']?.changes.meal??'undisturbed')
+  ]:[];
+  if(who||isBurrow(f)) info.unshift('Visit · '+activity(f.siteKey));
+  $('objects').textContent=['Here · '+(item?.name??'No object'),...info,'Restart clears this entire walk.'].join('\n');
+  $('legend').innerHTML=who?'▲ Tent　⚑ Sign　= Laundry　◁ Back':isTree(f)?'<i class="clay"></i> Wood　≈ Water　◁ Back　↑ Climb':f.poiId==='warrens'
     ? '<i class="clay"></i> Clay <i class="bar"></i> Brace　◁ Back　↓ Deeper'
     : inside?'◁ Threshold　↑ ↓ Passage':'❂ Return rune　·　◇ Landmark';
 }

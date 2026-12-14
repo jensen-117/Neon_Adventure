@@ -4,7 +4,7 @@ const earth=[[8,6,12],[30,17,22],[54,30,29],[87,47,34],[132,72,43],[174,108,57],
 const ember=[255,98,35], gold=[255,182,51], white=[255,246,168];
 
 export function createFieldArt({dot,bar,disc,noise,dither,wood,cloth}) {
-  function warrens({level,side,design,detail},region,t) {
+  function warrens({level,side,design,detail},region,t,object) {
     const p=region.light.palette;
     const bend=side*(3+design%3*2), center=48+bend;
     const rise=[13,16,10,12,15,11][design];
@@ -75,9 +75,30 @@ export function createFieldArt({dot,bar,disc,noise,dither,wood,cloth}) {
       if(abs(x-pool)<14) continue;
       bar(x,y,3,earth[1]); bar(x,y-1,2,earth[4]);
     }
+    // A buttonmole keeps its nose buried in the brim of the cap.
+    if(['meal','nest','family'].includes(object)) {
+      const x=48-side*16,y=37,bob=object==='meal'?round(sin(t*.55)):0;
+      if(object==='meal') {
+        const m=x+side*12+bob;
+        bar(m-2,y-6,5,earth[6]);bar(m-2,y-5,5,earth[6]);bar(m-2,y-4,5,earth[5]);
+        for(let j=0;j<=6;j++){
+          const w=round(Math.sqrt(49-j*j)*1.3);
+          bar(m-w,y-7-j,w*2+1,j===0?earth[6]:j<3?[147,45,31]:ember);
+        }
+        bar(m-4,y-11,3,white);bar(m+3,y-10,2,white);dot(m,y-13,white);
+      }
+      disc(x,y-3,6,earth[0]);disc(x,y-4,5,[116,78,80]);
+      disc(x+side*3,y-3,4,[162,110,94]);
+      dot(x+side*3,y-4,earth[0]);dot(x+side*4,y-5,white);
+      bar(x+side*7-1,y-3+bob,3,[245,154,126]);
+      for(const dx of [-3,2]) bar(x+dx,y+2,3,earth[6]);
+      if(object!=='meal') for(const dx of [-9,-5,0]) {
+        disc(x+dx,y+1,3,earth[2]);bar(x+dx,y+1,2,[245,154,126]);
+      }
+    }
   }
 
-  function camp({level,design,side,detail},region,t) {
+  function camp({level,design,side,detail},region,t,object) {
     const p=region.light.palette, clothColor=cloth[design], wind=t*region.light.flow;
     const fireX=48+side*3, ground=level ? 39 : 34;
     function stake(x,y,h) {
@@ -159,6 +180,20 @@ export function createFieldArt({dot,bar,disc,noise,dither,wood,cloth}) {
       }
     }
     disc(fireX,ground-2,2,white);
+    if(object==='kettle'||object==='cup'||object==='tracks') {
+      const x=fireX+(object==='kettle'?0:14),y=object==='kettle'?ground-12:ground-4;
+      const copper=[205,105,52];
+      for(let i=-4;i<=4;i++) dot(x+i,y-9+round(i*i/4),wood[0]);
+      for(let j=0;j<6;j++) bar(x-6-j,y-j,4,j===5?gold:copper);
+      disc(x,y,6,wood[0]);disc(x,y,5,copper);
+      bar(x-3,y-2,2,white);bar(x-3,y-1,1,gold);
+      const lid=y-5-(object==='kettle'&&t%4===0?1:0);
+      bar(x-4,lid,9,gold);bar(x-1,lid-1,3,wood[0]);
+      if(object==='kettle') for(let j=0;j<10;j++) {
+        dot(x-10+round(sin((j+t)*.7)),y-6-j,j<5?white:p[6]);
+      }
+      if(object==='tracks') for(const dx of [-4,2]) bar(x+dx,y+6,4,gold);
+    }
   }
   return {warrens,wild_camp:camp};
 }

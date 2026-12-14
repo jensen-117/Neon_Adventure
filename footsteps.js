@@ -243,6 +243,8 @@ const incidents={
 const surface='.s.R.Ms.SR.s.SM.sR.R';
 const interior='.SrM.SRsR.sS.RsM.SrR';
 
+// In staffed camps the kettle speaks through its own saved state.
+const campIncidents=incidents.wild_camp.filter(line=>!line.startsWith('A kettle'));
 export function stepKind(frame,visit,familiar) {
   const rhythm=frame.kind==='poi' ? interior : surface;
   const seed=seedFor(frame.key,'pace/'+visit);
@@ -282,7 +284,9 @@ export function footsteps() {
     const terrain=regions[address.biome];
     const seed=seedFor(frame.key,'walk/'+visit+'/'+frame.stepCount);
     if(kind==='moment') {
-      const bank=poi ? incidents[poi.id] : terrain.moments;
+      const bank=frame.layoutVersion===4 && poi?.id==='wild_camp'
+        ? campIncidents
+        : poi ? incidents[poi.id] : terrain.moments;
       // Rotate the opening incident on return visits.
       const start=poi ? seedFor(address.key,'moments/'+poi.id)+visit-1 : seed;
       const incident=unused(bank,start);

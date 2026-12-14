@@ -1332,3 +1332,10 @@ textarea.journal-input { flex: 1 1 auto; min-height: 60px; }
 }
 .map-cell[data-brace="E"]::after {right:-4px}
 .map-cell[data-brace="W"]::after {left:-4px}
+
+/* Keep the fourth response visible above the deck on short phones. */
+@media (max-height:610px) {
+  [data-page="interaction"] .menu-list { gap:3px; }
+  [data-page="interaction"] .menu-item { padding-block:4px; min-height:26px; }
+  [data-page="interaction"] .menu-note { line-height:1.25; }
+}

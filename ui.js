@@ -1,4 +1,6 @@
-import {objectAt,submerged,isTree} from './cypress.js';
+import {objectAt} from './interactions.js';
+import {isCamp,isBurrow} from './dressing.js';
+import {submerged,isTree} from './cypress.js';
 import {progress,survey} from './passages.js';
 import { travelLog } from './travel-log.js';
 import { createIris, DORMANT, TUNING, ALIGNED, CROSSING } from './aperture.js';
@@ -466,7 +468,8 @@ function renderMapView() {
       const at=tileKey(x,y);
       if(clay.has(at)) {
         cell.classList.add('map-cell--clay');
-        cell.setAttribute('aria-label',isTree(frame)?'Heartwood':'Packed clay');
+        cell.setAttribute('aria-label',isCamp(frame)?'Tent':isTree(frame)?'Heartwood':'Packed clay');
+        if(isCamp(frame)) cell.textContent='▲';
       }
       if(braces.has(at)) {
         const side=braces.get(at);
@@ -507,7 +510,7 @@ function renderMapView() {
   } else if (curTile.feature === 'poi_exit') {
     dom.mapLegend.textContent = 'Threshold — press ACT to withdraw.';
   } else {
-    dom.mapLegend.textContent = frame.poiId==='warrens' && frame.layoutVersion===2
+    dom.mapLegend.textContent = isCamp(frame)?'▲ Tent · LOOK around the camp.':frame.poiId==='warrens' && (frame.layoutVersion===2||isBurrow(frame))
       ? 'Hatching · clay   /   Gold bar · timber brace. LOOK ahead.'
       : 'LOOK to scout · MAP or BACK for the log.';
   }

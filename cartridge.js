@@ -1,3 +1,5 @@
+import {validCamp} from './camp.js';
+import {validBurrow} from './warrens.js';
 import {isTree,stairRow,submerged} from './cypress.js';
 import { solid } from './passages.js';
 import { readFinding } from './field-records.js';
@@ -9,8 +11,8 @@ import { interact, deployToBiome, enterPoiOrDeeper, getBiome, getFrameTitle, get
 
 // v1 charts without an interior version are the original open squares.
 // Reading an old cartridge is lossless. New progress uses the new format.
-export const FORMAT = 3;
-export const supported = format => format===1 || format===2 || format===FORMAT;
+export const FORMAT = 4;
+export const supported = format => format===1 || format===2 || format===3 || format===FORMAT;
 export const SLOT_COUNT = 3;
 
 export function locationOf(save) {
@@ -55,7 +57,7 @@ function verifyChart(key, chart, world, format) {
   const [region, site, extra] = key.split('@');
   check(extra === undefined && Object.hasOwn(world.regions,region));
   const inside = site !== undefined;
-  check(chart.layoutVersion===undefined || (inside && format>=2 && (chart.layoutVersion===2 || (format===3 && chart.layoutVersion===3))));
+  check(chart.layoutVersion===undefined || (inside && [2,3,4].includes(chart.layoutVersion) && chart.layoutVersion<=format));
   const size = inside ? 5 : 10;
   const entry = inside ? '2,4' : '5,5';
   const pool = getBiome(region.split('/')[0]).poiPool;
@@ -76,6 +78,10 @@ function verifyChart(key, chart, world, format) {
   check(visited.length <= size*size && new Set(visited).size === visited.length);
   check(visited.every(c => typeof c === 'string' && /^\d,\d$/.test(c) && c[0] < size && c[2] < size));
   const identity={key,poiId:type,layoutVersion:chart.layoutVersion,changes};
+  if(chart.layoutVersion===4) {
+    check(type==='wild_camp'||type==='warrens');
+    check(type==='wild_camp'?validCamp(identity,visited):validBurrow(identity,visited,layout));
+  }
   if(chart.layoutVersion===3) {
     check(isTree(identity));
     const page=Number(key.at(-1));

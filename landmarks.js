@@ -377,7 +377,7 @@ export function createPortraitRenderer(setPx,dither,noise,border,glow) {
     if(paint) paint(site,region,t);
     else {
       if(!site.level || scene.sceneId==='wild_camp') outside(region,t*region.light.flow);
-      if(field[scene.sceneId]) field[scene.sceneId](site,region,t);
+      if(field[scene.sceneId]) field[scene.sceneId](site,region,t,scene.object);
       else if(scene.sceneId==='merchant_train') merchant(site,region,t);
       else cypress(site,region,t,scene.tree);
     }

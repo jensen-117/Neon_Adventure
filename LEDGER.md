@@ -12,7 +12,10 @@ Entries start open unless marked decided or verified. Targets indicate a useful 
 - **Batch A approved** at [009e892](https://github.com/jensen-117/Neon_Adventure/commit/009e892df3e06079d7b22ad30ff4806a25d02e4c).
 - **D3 · Verified.** ACT, cancel, repeat, refill, rewind and export pass [state tests](tests/cypress.mjs). Format 3 accepts both previous formats. A Batch A save stays on its original layout. Retain old exports for rollback.
 - **D4 · Verified.** Route checks cover 1,117 trees and 3,351 tiers. The [phone-sized journey](tests/cypress.py) asks a driver, rescues a minnow, opens the shortcut, refills the pool, reloads at the landing and reaches the crown.
-- **Open · Batch B phone review.** [Climb a tree](docs/floor.html#swamp/murky/humid/bayou@5,2/1). Can you find the ladder without revealing the layout? Does a return visit feel good? Hold D5–D6 until review.
+- **Batch B approved** at [26e5b92](https://github.com/jensen-117/Neon_Adventure/commit/26e5b9208e95e8e9674dd9e6671ec937fcde3a0d). Keep the contrast with ordinary maps.
+- **D5a · Verified.** [Survey and save checks](tests/home.mjs) cover 2,480 Warrens and 1,641 Camps. A [Batch B save](tests/fixtures/batch-b-camp.json) stays safe at a future tent. Format 4 reads the three previous formats. Keep earlier exports for rollback.
+- **D5a · Phone-sized checks.** [Touch tests](tests/home.py) exercise cancel, both shortcuts, a traveling kettle, repeat visits to the sample list and Workshop isolation. [First natural-history entries](NATURAL_HISTORY.md) are in the repo.
+- **Open · D5a phone review.** Can you follow the draft without MAP? Is a quiet campsite still worth a visit? Pause before D5b, Old Growth and Enchanted Copse.
 
 ## v0.5 play check
 

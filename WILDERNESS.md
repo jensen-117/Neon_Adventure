@@ -1,6 +1,6 @@
 # v0.6 · Wilderness & Dressing
 
-**Batch A approved · Batch B built · phone review pending** · [Beat 0](BEAT_0.md#v06--wilderness--dressing) · [The World](RELEASE_0_5.md) · [Working ledger](LEDGER.md)
+**Batches A and B approved · D5a built · phone review pending** · [Beat 0](BEAT_0.md#v06--wilderness--dressing) · [The World](RELEASE_0_5.md) · [Working ledger](LEDGER.md)
 
 A little bell sounds in the reeds. LOOK catches a wheel creaking to the west. The driver has patched a hole in the canvas with a piece of bark.
 
@@ -32,7 +32,7 @@ Keep the fixed console, 10 × 10 surfaces, 5 × 5 interiors, shared addresses, p
 
 **A · D0–D2.** Approved at [009e892](https://github.com/jensen-117/Neon_Adventure/commit/009e892df3e06079d7b22ad30ff4806a25d02e4c). Keep five squares across for the climb.
 
-**B · D3–D4.** Pause at the top of the first working Cypress. If the puzzle is a chore on a second visit, change it before spreading the pattern.
+**B · D3–D4.** Approved at [26e5b92](https://github.com/jensen-117/Neon_Adventure/commit/26e5b9208e95e8e9674dd9e6671ec937fcde3a0d). Keep some visits quiet.
 
 **C · D5–D6.** Review each group on the phone. Stop when different places invite different decisions. Keep generic keys, boss doors and elaborate economies on the corkboard.
 
@@ -59,6 +59,35 @@ Newly entered Cypresses use layout 3. Each tier has its own authored footprint, 
 
 Run `node --test tests/cypress.mjs` for route coverage, both endings, re-entry, mixed versions, rewind and transfer. Serve locally and run `python tests/cypress.py` with Playwright to check the Workshop and climb through a reload. Pause for phone review before D5.
 
+## D5a · A Hole and a Home
+
+[The Breathing Walls](docs/floor.html#plains/sunlit/grassy/prairie@5,1/1) · [The Traveling Kettle](docs/floor.html#plains/golden/rolling/prairie@4,3/1) · [A little natural history](NATURAL_HISTORY.md)
+
+### Seven decisions
+
+1. **Density.** Aim for 50% simple, 35% involved and 15% memorable per site. The wildlife roll is independent of surface density, visit count and prose. Use the same roll for both depths. Keep this distinction out of the player's menus.
+2. **People.** One shared site key chooses a pair of names and an occupation. Mushroom merchants, cloud surveyors and adventurers on holiday bring different signs, washing and drinks. The adventurer's response stays personal.
+3. **Peculiarities.** Check the region's actual tale. Bellwind, White Hares, The Procession and Sleeping Thunder affect tea. The Procession, Sleeping Thunder and The Double Echo affect the Warrens. Hearing a response never writes a discovery on its own.
+4. **Natural history.** Begin with buttonmoles. Keep room for the creatures of the Cypress, hares and future field observations. Wildlife can be interesting before anyone gives it a task or a price.
+5. **Consequences.** Shifting a stone opens the space under a timber. Widening the nursery gap changes another edge. Watching and sharing food leave different memories. Reading a sign, counting noses and sipping tea can be repeated freely.
+6. **Shared interactions.** [Landmark definitions](interactions.js) locate objects and offer verbs. Recheck the verb at commit. The engine alone writes a change or moves the party. BACK and Leave it be are harmless. The Cypress uses the same path as the Warrens and Camp.
+7. **Workshop.** Use the floor list to compare all three kinds of visit, including quiet ones and real regional crossovers. The inspector shows the cast and state. Restart clears the rehearsal. Follow the draft with LOOK before revealing the layout.
+
+| Newly entered sites | Simple | Involved | Memorable | Total |
+| --- | ---: | ---: | ---: | ---: |
+| Warrens | 1,276 | 859 | 345 | 2,480 |
+| Wild Camp | 791 | 591 | 259 | 1,641 |
+
+### A short trip
+
+In Sunlit Grassy Prairie, head four steps north from the rune and enter F2. LOOK follows a legal route through the clay. The corridor around a brace stays usable. The first stone and the second nursery each preserve their own state. G4 is quiet. H6 has a little more going on.
+
+In Golden Rolling Prairie, take two steps north and one west to E4. The central square includes the hearth apron. Walk around the tents. Read the sign, check the line and see whose turn it is to mind the kettle. Listen for where to look for a second cup.
+
+New progress writes format 4. Readers retain formats 1–3. A newly entered Camp or Warrens uses layout 4. Already entered sites keep the original version across all floors, even if the player has yet to descend. The shape of the existing Warrens is preserved. Camp tents are solids. Neither opening a gap nor moving a kettle changes a percentage.
+
+Run `node --test tests/home.mjs` and, against a local server, `python tests/home.py`. Review on a phone before D5b.
+
 ## Give each place its own verb
 
 | Place | What catches the ear | What a player might do |
@@ -72,7 +101,7 @@ Run `node --test tests/cypress.mjs` for route coverage, both endings, re-entry, 
 | Blight Mire | A low hiss dies down | Turn a vent away from a peat ridge. No timed input or damage needed. |
 | Wisp Fen | Water ticks against stone | Test which light hangs above footing. A mistake earns a wet foot and an intelligible hint. |
 
-D5 order proposed for review — finish the Warrens and Camp first, then the two Forest sites, then the Mire and Fen. Reuse a few operations such as inspect, open, redirect and reveal. Write the consequences for the particular place.
+D5a covers Warrens and Camp. D5b covers the two Forest sites. D5c covers Mire and Fen. Reuse a few operations such as inspect, open, redirect and reveal. Write the consequences for the particular place.
 
 ## Engineering decisions · D0–D2
 
