@@ -70,9 +70,9 @@ Keep that fragment. On steps 1 and 10 the same robin accompanies you at eye leve
 
 A · F1 approved. The excerpts above preserve the original wording. The links open the latest build.
 
-B · F2–4 ready for reading.
+B · F2–4 approved in play.
 
-C · F5 checks the narrowest phone layouts and F6 verifies compatibility, regression coverage and the ledger. Then take the closing journey.
+C · F5–6 and the closing journey passed. See [the final proof](RELEASE_0_5.md).
 
 ## Batch B · The Red Pen
 

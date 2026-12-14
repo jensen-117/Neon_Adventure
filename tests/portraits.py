@@ -126,6 +126,7 @@ with sync_playwright() as pw:
         p.reload()
         p.wait_for_selector('[data-page=title]')
         keys('Enter','Enter','Enter')
+        expect(p.locator('#log')).to_contain_text('Tier III')
         assert image('#viewport-canvas')==levels[3]
         assert not errors,errors
         p.context.close()

@@ -1,10 +1,12 @@
 # Neon Adventure · Working ledger
 
-[Beat 0 design](BEAT_0.md) · Baseline [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · [The Machine](MACHINE.md) · v0.4 complete · [v0.5 The World](WORLD.md) · W6.4e Batch B playtest
+[Beat 0 design](BEAT_0.md) · Baseline [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · [The Machine](MACHINE.md) · v0.4 complete · [v0.5 The World](WORLD.md) · [v0.5 complete](RELEASE_0_5.md)
 
 Entries start open unless marked decided or verified. Targets indicate a useful time to revisit an item. Keep IDs stable, link fixes to commits and record the check that passed. Add discoveries from play here.
 
 ## v0.5 play check
+
+The player approved the feel after several trips. Unchecked device items below are optional field checks. Browser simulation used fallback fonts. A physical run with downloaded fonts is still useful.
 
 - [x] W0 · Check 79 entries, all 2,025 addresses, invalid keys, label and order changes, and Random Attunement with small or exhausted pools. [Address tests](tests/addresses.mjs)
 - [x] W1 · Check three biomes, long names, touch and keyboard input, list cancellation, spin, return trips, unique visit totals and reload at 320×568 and 390×844. [Gate checks](tests/gate.py). Console, navigation and both preview suites passed.
@@ -54,7 +56,8 @@ Entries start open unless marked decided or verified. Targets indicate a useful 
 - [x] W6.4f F1 · [Route checks](tests/reading.mjs), [console comparison and storage isolation](tests/reading.py), [inventory and baseline](EDITORIAL.md) and [voice guide](VOICE.md).
 - [x] F1 approved after sample readings.
 - [x] F2–4 · [Voice, continuity and cadence](EDITORIAL.md#batch-b--the-red-pen) implemented. [Editorial checks](tests/editorial.mjs) cover full arrivals, floor details, one-off incidents and repeated ACT cues.
-- [ ] Read the new [Bayou](https://neon-adventure.joseph-jensen17.workers.dev/docs/reading#swamp/murky/humid/bayou) and [Fen](https://neon-adventure.joseph-jensen17.workers.dev/docs/reading#swamp/murky/boggy/fen) samples before F5–6.
+- [x] Batch B accepted in play. F5 and F6 passed the [final proof](RELEASE_0_5.md).
+- [x] [Closing journey](tests/closing.py) passed across two browser restarts.
 - [ ] Compare the six [Workshop samples](WORLD.md#w64e--peculiarities) on a phone. In Golden Parched Prairie, LOOK after arrival, then find The Procession in MENU → Atlas → Peculiarities. Try naming the region and revisiting it.
 
 ## v0.4 play check
@@ -70,7 +73,7 @@ Entries start open unless marked decided or verified. Targets indicate a useful 
 
 ### M5 verification
 
-All seven v0.4 bugs verified. BUG-003 stays open for v0.5. [Integration notes](MACHINE.md#m5--integration-and-polish) include test coverage and the distinction between normal play and preview data.
+All seven v0.4 bugs verified. BUG-003 closed in W5.2. [Integration notes](MACHINE.md#m5--integration-and-polish) include test coverage and the distinction between normal play and preview data.
 
 ### M3 component checks
 
@@ -92,6 +95,7 @@ All seven v0.4 bugs verified. BUG-003 stays open for v0.5. [Integration notes](M
 | BUG-008 | Low | M2 verified | Merchant Train says “press ACT to speak” on the map. The driver silently tips a hat in the hidden log. Match the prompt to the encounter and show the reply. Related to BUG-001. |
 | BUG-009 | Medium | W3 verified in Chromium | MAP changed size as replies wrapped. Reserve four lines, allow longer replies to scroll and compare board bounds at five phone sizes. |
 | BUG-010 | Medium | W6.2d.1 verified | The Reach appeared twice while facing east or west. Remove the half-turn repeat from the coastline, ruts, Slough and sunbeams. Pause [Restless Dusty Reach](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#plains/restless/dusty/reach) and turn through all four headings. |
+| BUG-011 | Low | F5 verified | Uppercasing a 24-character nickname could overflow the travel log at 320 px. Wrap long headings. [Phone proof](tests/proof.py) covers case expansion. |
 
 **Current fixture.** In Murky Humid Bayou the merchant is one step west and the Cypress is three north of arrival.
 
@@ -102,15 +106,15 @@ All seven v0.4 bugs verified. BUG-003 stays open for v0.5. [Integration notes](M
 | ID | Revisit | Work and evidence of completion |
 |---|---|---|
 | TECH-001 | M5 verified | Isolate vista drawing when touching the renderers. Check all 13 existing scenes and reduced motion. |
-| TECH-002 | v0.5 | Separate authored content from traversal. Adding a rune should require a content edit only. |
+| TECH-002 | Partial · carry into v0.6 | Ring and address traversal use data. Art and prose tables still need coordinated entries and landmark prose remains in engine.js. Add content coverage checks before expanding the vocabulary. |
 | TECH-003 | W2–W3 verified | Stable region, landmark and floor identities. Two trees in one region retain their own layouts and histories. |
 | TECH-004 | W4 verified in Chromium | Version saves and generation. Test browser restart, old saves and safe handling of unreadable data. |
-| TECH-005 | v0.5–0.6 | Add headless checks for address determinism, parent restoration, chart persistence and solvable required routes. |
+| TECH-005 | F6 verified · v0.6 remaining | Identity, parent restoration and chart persistence passed. Add route and puzzle solvability checks with shaped interiors. |
 | TECH-006 | v0.6 | Distinguish occupied cells and blocked edges. Movement, LOOK and the map agree about passage. |
 | TECH-007 | M5 verified | Let arrivals use complete authored sentences with independent highlighting. Check BUG-005. |
 | TECH-008 | v0.6 | Ordinary footsteps addressed in F4. Review repeated signals on short loops when adding interactive landmarks. Keep necessary prompts. |
 | TECH-009 | M2 verified | Route input and visible responses consistently across viewers. Exercise BUG-001, BUG-004 and BUG-008. |
-| TECH-010 | v0.5 | Decouple the six painted wheel slots from the destination list. Check all three biomes and independent ring selections. |
+| TECH-010 | F6 verified | The six stones use biome identity. All three selections rendered identically after menu reversal. Ring order and independent rotation checks passed. |
 
 ## Design decisions
 
@@ -135,9 +139,9 @@ All seven v0.4 bugs verified. BUG-003 stays open for v0.5. [Integration notes](M
 - Calendar · Consider time of day, actions that cost time, weeks and months, and how the monthly Infirmary Tab works. Keep the Atlas sequence independent of simulated time.
 - Authored discoveries · A quest could reveal a proper name for a landmark the player already nicknamed. Preserve both names and the original identity.
 
-## v0.5 planning
+## v0.5 coverage
 
-[W series and proposed defaults](WORLD.md) · W0 through W6.4f F4 implemented.
+[W series and proposed defaults](WORLD.md) · W0 through W6.4f F6 complete.
 
 | Work | Ledger coverage |
 |---|---|
@@ -146,13 +150,8 @@ All seven v0.4 bugs verified. BUG-003 stays open for v0.5. [Integration notes](M
 | W4–W5 · Local saves and Atlas | TECH-004. BUG-003 verified on reload and Atlas redial. |
 | W6 · Regional atmosphere and integration | Compare single-word effects. Repeat the v0.4 checks and the two-tree journey. Leave route solvability for v0.6. |
 
-## Remaining before v0.5 closes
-
-1. W6.4f · Review Batch B together. Batch C covers F5 phone layout and F6 compatibility, regressions and outstanding device checks.
-2. Run the [closing journey](WORLD.md#the-journey-that-closes-v05), revisit TECH-002, TECH-005 and TECH-010, then decide whether the world feels worth returning to.
-
 ## Milestone exits
 
 - **v0.4** · Complete. M1 approved on device. [M5 checks](tests/console.py) passed in Chromium with simulated phone sizes.
-- **v0.5** · Dial Murky Humid Bayou, chart a landmark, leave, close the game and revisit through the Atlas. Verify geography and history.
+- **v0.5** · Complete. [The World](RELEASE_0_5.md) passed the two-tree journey, historical saves and final regressions.
 - **v0.6** · Try a fresh address for about fifteen minutes. Record what caught our attention, what we puzzled out and why we'd go back. Pause before Beat 1.

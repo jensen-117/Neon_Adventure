@@ -2,7 +2,7 @@
 
 [Beat 0 and the three word suites](BEAT_0.md#v05--the-world) · [Ledger](LEDGER.md) · [v0.4 baseline](https://github.com/jensen-117/Neon_Adventure/tree/ee94380b8d8a703f1c02057c18b9382251487a2e)
 
-**W6.4f · [The Red Pen](EDITORIAL.md#batch-b--the-red-pen) ready to read.** [Open the Landscape Workshop](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp). All three rings now shape the landscape in all 2,025 regions.
+**Complete · [Release notes and final proof](RELEASE_0_5.md).** [Open the Landscape Workshop](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp). All three rings now shape the landscape in all 2,025 regions.
 
 You remember a particular Great Cypress. Yesterday you climbed to the second tier, found the passage up, then went home. Today you can dial the same swamp, find the same tree and pick up the trail on your own chart.
 
@@ -11,7 +11,7 @@ You remember a particular Great Cypress. Yesterday you climbed to the second tie
 - Keep the approved handheld, fixed vista and compass. Put every new interaction inside the contextual viewer. Preserve touch, keyboard, BACK, reduced motion and isolated previews.
 - Choose a biome and one word from each independent ring. The rings describe atmosphere, physical texture and geography. Keep words biome-specific. Give Beat 0 testers the whole vocabulary.
 - Share base geography across fresh saves on the same generator version. Each save owns its discoveries. Generate places on demand.
-- Keep physical connections between regions, universal runes, starting vocabulary and quest rewards for later. Winding corridors, obstacles, sensory signals, puzzles and regional peculiarities belong to v0.6. The first adventurer arrives in Beat 1.
+- Keep physical connections between regions, universal runes, starting vocabulary and quest rewards for later. Winding corridors, obstacles, sensory signals, and puzzles belong to v0.6. Regional peculiarities shipped in W6.4e. The first adventurer arrives in Beat 1.
 
 | Biome | Character × Terrain × Geography | Entries | Addresses |
 |---|---|---:|---:|
@@ -170,8 +170,8 @@ Run `node --test tests/*.mjs`, then serve the game locally and run [the browser 
 | W6.4e.1–3 | Built · Regional assignments, 27 stories, recognition and Workshop prose previews. Approved. |
 | W6.4e.4–6 | Built · Six visual treatments, the Atlas collection, save compatibility and final checks |
 | W6.4f A · F1 | Built · [Reading Room](https://neon-adventure.joseph-jensen17.workers.dev/docs/reading), [manuscript baseline](EDITORIAL.md) and [voice guide](VOICE.md). Approved. |
-| W6.4f B · F2–4 | Built · The Red Pen · Voice, continuity, reading rhythm. Ready for review. |
-| W6.4f C · F5–6 | The Final Proof · Phone layout, compatibility, regression checks and ledger |
+| W6.4f B · F2–4 | Built · The Red Pen · Voice, continuity, reading rhythm. Approved. |
+| W6.4f C · F5–6 | [The Final Proof](RELEASE_0_5.md) · Phone layout, compatibility, regressions and closing journey passed. |
 | W6.5 | Compare one change per ring, repeat console and save checks and play the closing journey. |
 
 **Art direction.** The vista should feel appreciably alive, with stillness where a word calls for it. Keep the approved 96 × 48 display and five ambient frames per second. Reduced motion holds the scene still. Pan through a continuous 144-pixel horizon. Reflections follow the trees above them. Landmark scenes borrow regional light while retaining their own colors. The physical scene stays with the adventurer during Atlas inspection.

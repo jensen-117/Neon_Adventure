@@ -404,6 +404,7 @@ body {
 }
 
 .log-rule {
+  overflow-wrap: anywhere;
   display: flex;
   align-items: center;
   gap: 6px;
