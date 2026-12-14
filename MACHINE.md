@@ -124,3 +124,11 @@ python tests/machine.py
 ```
 
 The console check defaults to fallback fonts. Set `TEST_FONTS=1` with access to the web fonts to require IBM Plex Mono and Silkscreen. Both modes passed at 320×568, 375×667, 375×700, 390×844 and 412×915. The 390×844 viewer remains 474px tall. The deck remains 190px. Reentering a discarded interior still generates a fresh layout until v0.5.
+
+## Compass trial · optional
+
+[Outside](https://neon-adventure.joseph-jensen17.workers.dev/?preview=compass) · [Inside](https://neon-adventure.joseph-jensen17.workers.dev/?preview=compass&inside=1)
+
+The trial takes a short walk around the Bayou before handing you the controls at F3. Turn once, press ACT to enter the tree, then step north twice. Compare the little chart before and after lifting the board. MAP still opens the full north-up chart. MENU offers a fixed north bearing, the usual rotating dial and two restart points. This preview keeps its own disposable adventure in memory.
+
+The same space shows five cells across on the surface and three indoors. Mint marks you, ivory marks the trail, gold marks known features and stripes mark surveyed obstacles. Blue and red bars show water and other closed passages. Dark cells are unknown. Beyond the boundary the grid ends. Run `node --test tests/compass.mjs` to check fog, borders, the crossing and return.

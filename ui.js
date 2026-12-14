@@ -89,7 +89,7 @@ function saveSettings() {
 }
 const prefersReducedMotion = { get matches() { return settings.reduced || media.matches; } };
 const field = document.getElementById('signature');
-let desk;
+let desk, compassPreview;
 function sceneForDisplay() {
   return desk?.home() ? { sceneId:'twilight', theme:'city', framing:'panoramic', title:'Haven at twilight' }
     : getViewportScene(state);
@@ -320,6 +320,7 @@ function getPauseMenuItems() {
     name: 'Recall to Haven',
     subtitle: 'Step back through the Rune Gate',
   });
+  if(compassPreview) return items.concat(compassPreview.items());
   return items.concat([
     { id:'atlas', name:'Atlas' },
     { id:'quick', name:'Quick Save' }, { id:'manual', name:'Save Adventure' },
@@ -355,7 +356,7 @@ function menuModel() {
     case 'pause':
       return {
         title: getFrameTitle(getActiveFrame(state),state.world), subtitle: desk.name() + (state.stack.length ? ' · ' + state.address.name : ''),
-        note: 'USE quick save · BACK resume',
+        note: compassPreview?'Practice only · BACK resume':'USE quick save · BACK resume',
         items: getPauseMenuItems(), cursor: viewer.active.cursor,
       };
   }
@@ -536,6 +537,7 @@ function renderConsole({ transition = false } = {}) {
     group.classList.toggle('is-active', group.dataset.cardinal === facing);
   }
 
+  compassPreview?.paint(state,dialAngle,dom.compassLabel);
   const id = viewer.active.id;
   gate.render(viewer.active);
   const activeStageMode = id === 'inspect' ? 'map' : ['interaction','atlas', 'desk', 'city', 'rune_gate', 'words'].includes(id) ? 'menu' : id;
@@ -622,6 +624,12 @@ function activatePauseSelection() {
   const chosen = items[viewer.active.cursor];
   if (!chosen) return;
 
+  if(compassPreview && chosen.id==='orient') {
+    compassPreview.toggle();
+    viewer.pop();
+    return renderConsole();
+  }
+  if(compassPreview && ['outside','inside'].includes(chosen.id)) return compassPreview.restart(chosen.id==='inside');
   if (chosen.id === 'atlas') return openAtlas();
   if (['quick','manual','load','options','title','export','import'].includes(chosen.id)) return desk.pause(chosen.id);
   if (chosen.id === 'resume') {
@@ -1082,6 +1090,26 @@ async function boot() {
       renderCanvas();
     };
     bindInputs(dom.buttons, mountMachine(dom.stageFrame, setVista));
+  } else if (preview === 'compass') {
+    const {mountChart,practiceWalk}=await import('./compass-preview.js');
+    document.title='Cartographer’s Compass · Neon Adventure';
+    // Use the real trail and MAP, without opening the player's IndexedDB shelf.
+    desk={name:()=> 'Compass trial', home:()=>false, blocked:()=>false, changed:()=>{},
+      pause:()=>showDeckNote('Practice walk · No saves')};
+    compassPreview=mountChart(dom.compassDial);
+    compassPreview.restart=inside=>{
+      state=practiceWalk(inside);
+      clearLog();
+      viewer.reset({id:'log'});
+      syncCompassToFacing(getActiveFrame(state).facing);
+      narrator=travelLog(state);
+      renderConsole();
+      appendRule(inside?'CYPRESS ROOTS · 3×3':'MURKY HUMID BAYOU · 5×5');
+      appendLog({typewriter:false,segments:[inside?'One step north to the sluice.':'ACT to enter the Great Cypress.']});
+      appendLog({typewriter:false,segments:['Ivory trails · Gold landmarks · Striped walls. MAP for the full chart. MENU to compare bearings.']});
+    };
+    compassPreview.restart(new URLSearchParams(location.search).get('inside')==='1');
+    bindInputs(dom.buttons,dispatchAction);
   } else if (preview === 'components') {
     const { mountSampler } = await import('./sampler.js');
     dom.menuView.hidden = true;
