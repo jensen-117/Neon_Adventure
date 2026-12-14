@@ -1,6 +1,6 @@
 # v0.6 · Wilderness & Dressing
 
-**Batches A and B approved · D5a built · phone review pending** · [Beat 0](BEAT_0.md#v06--wilderness--dressing) · [The World](RELEASE_0_5.md) · [Working ledger](LEDGER.md)
+**Batches A, B and D5a approved · D5b built · phone review pending** · [Beat 0](BEAT_0.md#v06--wilderness--dressing) · [The World](RELEASE_0_5.md) · [Working ledger](LEDGER.md)
 
 A little bell sounds in the reeds. LOOK catches a wheel creaking to the west. The driver has patched a hole in the canvas with a piece of bark.
 
@@ -86,7 +86,37 @@ In Golden Rolling Prairie, take two steps north and one west to E4. The central 
 
 New progress writes format 4. Readers retain formats 1–3. A newly entered Camp or Warrens uses layout 4. Already entered sites keep the original version across all floors, even if the player has yet to descend. The shape of the existing Warrens is preserved. Camp tents are solids. Neither opening a gap nor moving a kettle changes a percentage.
 
-Run `node --test tests/home.mjs` and, against a local server, `python tests/home.py`. Review on a phone before D5b.
+Run `node --test tests/home.mjs` and, against a local server, `python tests/home.py`.
+
+## D5b · The Forest Keeps Its Secrets
+
+[The Root Cathedral](docs/floor.html#forest/verdant/canopied/woods@2,3/1) · [The Listening Grove](docs/floor.html#forest/verdant/canopied/glade@5,2/1) · [Field notes](NATURAL_HISTORY.md)
+
+### Eight decisions
+
+1. **Pace.** Keep the D5a distribution across both depths. A quiet Old Growth has intact silk. A quiet Copse lets the player play the flowers in any order and walk straight through.
+2. **The Root Cathedral.** Follow the silk by LOOK. Hold the loose end for a Lamplighter, tie it yourself or leave it for another day. Both repairs persist and change the overlook. Helping is optional. Leave the origin of the candles and the traveling blue flame open.
+3. **The Fallen Giant.** Walk around the trunk or ACT at either mouth. Crawling maintains heading, takes a single step and charts only the landing. Once crossed, both ends show ◎ and the Atlas records where each leads. Linger above the ferns for a cocoon or a communal lighting.
+4. **The Listening Grove.** Each puzzle site chooses one of six orders. LOOK at the stone to recover the order and your progress. Sound an amber Bellcup (low), blue Glassreed (middle) or violet Starbell (high) with ACT. Keep every clue readable in text. Audio belongs to a later pass.
+5. **The boughs.** A wrong note clears the partial phrase for a free retry. Correct notes survive leaving and saving. Finishing the phrase opens the north passage permanently within that save. Playing on is safe. Every traversable cell counts toward the floor percentage, including the one beyond the boughs.
+6. **The Still Garden.** Follow the pollen. Offer a Glasswing any note or leave it be. It remembers the last note you sang together. In a memorable garden, listen for a fourth voice.
+7. **Regional tales.** Hanging Rain and The Listeners color the silk and the lighting. The Double Echo answers a blossom once more without advancing the song. The Borrowed Song changes the butterfly's reply. These details follow the region and grant no automatic discovery.
+8. **Workshop and persistence.** The floor list offers six sample visits and four regional examples. Open the inspector for the answer and the current state. A direct jump to the Still Garden plays the required notes in the isolated rehearsal. Reset never touches an adventure.
+
+| Newly entered sites | Simple | Involved | Memorable | Total |
+| --- | ---: | ---: | ---: | ---: |
+| Old Growth | 746 | 511 | 230 | 1,487 |
+| Enchanted Copse | 766 | 536 | 254 | 1,556 |
+
+### Two short trips
+
+From the rune in Verdant Canopied Woods, walk two north and three west to C4. Follow the silk before descending. Try the same walk in H6 for a quieter encounter.
+
+In Verdant Canopied Glade, walk three north to F3. Step north once inside and LOOK. Try saving mid-phrase, then return to finish it. A10 is open for free play.
+
+New progress writes format 5. Formats 1–4 remain readable. A first entry pins both depths to the same layout. A previously entered site keeps its old floors, including any depth the player has yet to reach. Keep a prior export for use with an older build.
+
+Run `node --test tests/forest-sites.mjs` and, against a local server, `python tests/forest.py`. Pause for phone review before D5c.
 
 ## Give each place its own verb
 

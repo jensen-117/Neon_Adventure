@@ -1,3 +1,4 @@
+import {isGrove} from './forest-sites.js';
 import {objectAt} from './interactions.js';
 import {isCamp,isBurrow} from './dressing.js';
 import {submerged,isTree} from './cypress.js';
@@ -468,7 +469,7 @@ function renderMapView() {
       const at=tileKey(x,y);
       if(clay.has(at)) {
         cell.classList.add('map-cell--clay');
-        cell.setAttribute('aria-label',isCamp(frame)?'Tent':isTree(frame)?'Heartwood':'Packed clay');
+        cell.setAttribute('aria-label',isGrove(frame)?'Roots':isCamp(frame)?'Tent':isTree(frame)?'Heartwood':'Packed clay');
         if(isCamp(frame)) cell.textContent='▲';
       }
       if(braces.has(at)) {
@@ -510,7 +511,7 @@ function renderMapView() {
   } else if (curTile.feature === 'poi_exit') {
     dom.mapLegend.textContent = 'Threshold — press ACT to withdraw.';
   } else {
-    dom.mapLegend.textContent = isCamp(frame)?'▲ Tent · LOOK around the camp.':frame.poiId==='warrens' && (frame.layoutVersion===2||isBurrow(frame))
+    dom.mapLegend.textContent = isGrove(frame)?(frame.poiId==='old_growth'?(frame.changes.linked?'Hatching · roots　◎ Linked log':'Hatching · roots　~ Silk'):'L Low · M Middle · H High　× Closed'):isCamp(frame)?'▲ Tent · LOOK around the camp.':frame.poiId==='warrens' && (frame.layoutVersion===2||isBurrow(frame))
       ? 'Hatching · clay   /   Gold bar · timber brace. LOOK ahead.'
       : 'LOOK to scout · MAP or BACK for the log.';
   }

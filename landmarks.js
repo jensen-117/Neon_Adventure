@@ -374,7 +374,7 @@ export function createPortraitRenderer(setPx,dither,noise,border,glow) {
   return (scene,t)=>{
     const {portrait:site,atmosphere:region}=scene;
     const paint=fullScene[scene.sceneId];
-    if(paint) paint(site,region,t);
+    if(paint) paint(site,region,t,scene.forest);
     else {
       if(!site.level || scene.sceneId==='wild_camp') outside(region,t*region.light.flow);
       if(field[scene.sceneId]) field[scene.sceneId](site,region,t,scene.object);

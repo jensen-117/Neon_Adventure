@@ -4,7 +4,8 @@ import {cypress} from './cypress.js';
 import {camp} from './camp.js';
 import {warrens} from './warrens.js';
 
-const sites=[cypress,camp,warrens];
+import {forestSite} from './forest-sites.js';
+const sites=[cypress,camp,warrens,forestSite];
 const definition=f=>sites.find(s=>s.matches(f));
 export function objectAt(world,f,x=f.x,y=f.y) {
   return definition(f)?.objectAt(world,f,x,y);

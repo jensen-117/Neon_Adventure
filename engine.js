@@ -1,3 +1,4 @@
+import {isGrove,forestArt} from './forest-sites.js';
 import {objectAt,resolve} from './interactions.js';
 export {interaction} from './interactions.js';
 import {trail} from './warrens.js';
@@ -199,7 +200,7 @@ export function generatePoiFrame(biomeId, poiId, siteKey, page = 1, version = la
   }
 
   if (page < totalPages && farCandidates.length > 0) {
-    const pick = isTree(identity) ? {x:2,y:stairRow(identity)} : farCandidates[Math.floor(createRng(seed)() * farCandidates.length)];
+    const pick = isGrove(identity)?{x:2,y:0}:isTree(identity) ? {x:2,y:stairRow(identity)} : farCandidates[Math.floor(createRng(seed)() * farCandidates.length)];
     grid[pick.y][pick.x].feature = 'poi_deeper';
   }
 
@@ -306,6 +307,7 @@ export function getViewportScene(state) {
       : {sceneId:poi.sceneId,framing:poi.framing,atmosphere:atmosphere(state.address.key)};
     return {
       ...art, theme:biome.theme,
+      ...(isGrove(frame)?{forest:forestArt(state.world,frame)}:{}),
       ...(frame.layoutVersion===4?{object:objectAt(state.world,frame)?.id}:{}),
       ...(isTree(frame)?{tree:treeState(state.world,frame.siteKey)}:{}),
       ...(inside && visual.phenomenon && setting(story,frame) ? visual : {}),
@@ -638,6 +640,13 @@ export function interact(state,id) {
   const effect=resolve(state,id);
   if(!effect) return {state};
   const {travel,page,x,y,facing,line,key,value}=effect;
+  if(travel==='link') {
+    // One traversal. Chart the landing only, preserving the heading and stack.
+    const f=getActiveFrame(state);
+    const next={...f,x,y,stepCount:f.stepCount+1,visited:withVisited(f.visited,x,y),
+      changes:{...f.changes,[key]:value}};
+    return {state:updateTopFrame(state,next),line};
+  }
   if(travel==='exit') return retreatLayer(state);
   if(travel==='up') {
     const f=getActiveFrame(state);

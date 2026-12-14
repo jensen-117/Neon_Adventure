@@ -15,7 +15,11 @@ Entries start open unless marked decided or verified. Targets indicate a useful 
 - **Batch B approved** at [26e5b92](https://github.com/jensen-117/Neon_Adventure/commit/26e5b9208e95e8e9674dd9e6671ec937fcde3a0d). Keep the contrast with ordinary maps.
 - **D5a · Verified.** [Survey and save checks](tests/home.mjs) cover 2,480 Warrens and 1,641 Camps. A [Batch B save](tests/fixtures/batch-b-camp.json) stays safe at a future tent. Format 4 reads the three previous formats. Keep earlier exports for rollback.
 - **D5a · Phone-sized checks.** [Touch tests](tests/home.py) exercise cancel, both shortcuts, a traveling kettle, repeat visits to the sample list and Workshop isolation. [First natural-history entries](NATURAL_HISTORY.md) are in the repo.
-- **Open · D5a phone review.** Can you follow the draft without MAP? Is a quiet campsite still worth a visit? Pause before D5b, Old Growth and Enchanted Copse.
+- **D5a approved** at [5d6ab43](https://github.com/jensen-117/Neon_Adventure/commit/5d6ab430f8edcd31d6ba8f6e23b895de2f7b4b5d).
+- **D5b · Verified.** [Forest tests](tests/forest-sites.mjs) cover 6,086 floors, six orders, resets, return trips, linked log mouths and four regional tales. Format 5 reads formats 1–4. The [D5a export](tests/fixtures/d5a-forest.json) stands safely where a fresh site has roots.
+- **D5b · Phone-sized checks.** [Touch tests](tests/forest.py) exercise the Workshop, partial song reload, duet, silk, crawl and lighting at 320 and 390 pixels wide.
+- **Open · D5b phone review.** Can you follow the silk with LOOK and recover a half-finished tune after a break? Pause before D5c, Blight Mire and Wisp Fen.
+- **Deferred · Audio.** Keep pitch, order, progress and replies legible in text when adding sound in a dedicated pass.
 
 ## v0.5 play check
 

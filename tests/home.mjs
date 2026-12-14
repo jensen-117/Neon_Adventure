@@ -145,7 +145,7 @@ test('Format 3 camp saved at a future tent stays open, new sites upgrade',async(
   assert.ok(solid({...f,layoutVersion:4},f.x,f.y));
   const next=enter(cross(prairie,e.returnToCity(s)),'8,1');
   const book=advance(old,snapshot(next,defaults));
-  assert.equal(validate(book).format,4);
+  assert.equal(validate(book).format,5);
   assert.equal(frame(next).layoutVersion,4);
   assert.equal(capacity(frame(enter(cross(defaults.plains,e.returnToCity(next)),'4,3'))),25);
 });

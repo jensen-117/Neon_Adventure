@@ -36,6 +36,26 @@ I have yet to establish whether these are the same beetles that march in single 
 
 A camp is an excellent place to watch them. Leave a saucer beside the fire and give the company something else to talk about. A hare will sometimes test the contents with the tip of its ear.
 
+## The Lamplighter
+
+**Range** · Old Growth. Follow a line of silk until you come to the end that is having trouble.
+
+The moth has six feet. I have seen it use all six to hold one end of a broken thread while it considered what to do about the other. Offer a finger. The woolly collar is quite warm.
+
+By the light of its antennae I watched one string beads of resin along a line. I made a knot in that line yesterday. This morning somebody had put a bow on it.
+
+**An outstanding question.** Who supplies the candles? A Lamplighter will sit for hours beside a blue flame. When the flame moves on, the moth stays put.
+
+## The Glasswing
+
+**Range** · The Still Garden, where the pollen is violet.
+
+Look for a flower trembling in perfectly still air. The butterfly on it is easiest to see edgeways. From above, the veins in its wings pass for part of the flower.
+
+Bellcup hangs low and sounds low. Glassreed takes the middle part. Starbell is high enough to make my teeth itch. I had taken these to be three separate kinds of butterfly food until I saw a Glasswing visit all three in the order I had just sung them.
+
+On my second visit I sang a low note and heard it sung back to me. I stopped. We both waited. I have rarely felt so responsible for the success of a concert.
+
 ## Of uncertain classification
 
 A kettle with two little brass feet has been reported in several camps. Someone ought to establish whether it was the same kettle.
@@ -54,3 +74,5 @@ Keep the observations above separate from explanations. A naturalist can be mist
 | [The Thirsty Tree](docs/floor.html#swamp/murky/humid/bayou@5,2/1) | The crown can acknowledge a rescue. The route the fish took remains unknown. |
 | [A saucer in hare country](docs/floor.html#plains/sunlit/tufted/flats@4,9/1) | The regional tale supplies the visitor. |
 | [The Traveling Kettle](docs/floor.html#plains/golden/rolling/prairie@4,3/1) | The crew, the tea and where to find the kettle on a return visit. |
+| [A silk repair](docs/floor.html#forest/verdant/canopied/woods@2,3/1) | The overlook remembers who tied the knot. |
+| [A Glasswing duet](docs/floor.html#forest/verdant/canopied/glade@5,2/1) | The stone remembers the phrase. The butterfly remembers your last note. |

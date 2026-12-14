@@ -48,7 +48,107 @@ export function createGroveArt({dot,bar,disc,dither,noise,fungus,candles}) {
     }
   }
 
-  function growth(site,region,t) {
+  const amber=[255,185,67],iris=[206,137,255],sky=[92,206,255],silk=[255,238,183];
+  function spark(x,y,color) {
+    bar(x-1,y,3,color);dot(x,y-1,color);dot(x,y+1,color);dot(x,y,frost);
+  }
+  function lanterns(t,story,level) {
+    // A repaired string crosses the hollow. A communal lighting adds two swags.
+    if(story.lit) for(let row=0;row<(level===2&&story.chorus?3:1);row++) {
+      for(let i=0;i<=36;i++) {
+        const x=30+i,y=5+row*6+round((6+row*2)*sin(i*PI/36));
+        dot(x,y,silver[3]);
+        if((i+row*2)%6===0) {
+          const glow=sin(t*.3+i*.22+row)>.3;
+          disc(x,y+2,2,glow?ridge:shade);
+          if(glow) spark(x,y+2,amber);
+          else {dot(x,y+1,amber);dot(x,y+2,silk);}
+        }
+      }
+    }
+    if(story.id!=='moth'&&story.id!=='resin') return;
+    const y=24+round(sin(t*.27)),fold=round(sin(t*.4)*2);
+    for(const d of [-1,1]) {
+      // Speckled forewings and a luminous club on each antenna.
+      for(let i=3;i<=14+fold;i++) {
+        const h=round(5*sin((i-3)*PI/(12+fold)));
+        for(let j=-h;j<=h;j++) {
+          const c=abs(j)===h?ink:j===-h+1?silk:noise(i,j+6)>.68?ridge:bark;
+          dot(48+d*i,y+4-floor(i/3)+j,c);
+        }
+      }
+      disc(48+d*10,y,2,amber);disc(48+d*10,y,1,ink);
+      for(let i=0;i<6;i++) dot(48+d*(2+floor(i*.8)),y-5-i,silk);
+      spark(48+d*7,y-11,amber);
+      for(let i=0;i<3;i++) bar(47+d*(5+i),y+5+2*i,3,silk);
+    }
+    disc(48,y+5,6,ink);disc(48,y+5,5,ridge);
+    for(let i=-4;i<=4;i++) bar(46-abs(i%2),y+5+i,5+abs(i%2)*2,i%3?amber:ridge);
+    for(let i=-5;i<=5;i++) disc(48+i,y+1+abs(i)%2,2,i%2?silk:frost);
+    disc(48,y-3,5,ink);disc(48,y-3,4,ridge);
+    for(const d of [-1,1]) {
+      disc(48+3*d,y-3,2,ink);dot(48+3*d,y-4,frost);
+    }
+    dot(48,y-1,amber);
+  }
+  function blossom(voice,lit,t) {
+    const color={low:amber,middle:sky,high:iris}[voice];
+    const x=48+round(sin(t*.2)),y=23;
+    for(let i=0;i<19;i++) {
+      bar(x-1,y+i,3,ink);dot(x,y+i,dew);
+      if(i>6&&i<14) for(const d of [-1,1]) bar(x+d*(15-i),y+i,2,[68,160,122]);
+    }
+    if(voice==='low') {
+      // A bowed amber cup with a free clapper.
+      for(let i=0;i<10;i++){
+        const w=3+floor(i*i/13);
+        bar(x-w-1,y+i-6,w*2+3,ink);bar(x-w,y+i-6,w*2+1,i===9?silk:color);
+        bar(x-w+1,y+i-6,2,silk);bar(x+w-2,y+i-6,2,[203,93,43]);
+      }
+      disc(x,y+5,2,amber);
+    } else if(voice==='middle') {
+      for(const d of [-1,0,1]){
+        const a=x+6*d,b=y-10+abs(d)*4;
+        for(let i=b;i<=y+5;i++){bar(a-2,i,5,ink);bar(a-1,i,3,color);dot(a-1,i,dew);}
+        bar(a-3,b,7,frost);bar(a-2,b+1,5,silver[1]);
+      }
+    } else {
+      for(let i=0;i<5;i++){
+        const a=i*PI*2/5-PI/2;
+        for(let j=10;j>1;j--) {
+          const px=x+round(cos(a)*j),py=y+round(sin(a)*j),r=round(3*sin(PI*j/11));
+          disc(px,py,r+1,ink);disc(px,py,r,color);dot(px,py,frost);
+        }
+      }
+      disc(x,y,3,amber);dot(x,y,frost);
+    }
+    if(lit) for(let i=0;i<7;i++){
+      const a=i*PI*2/7+t*.08;
+      spark(x+round(14*cos(a)),y+round(13*sin(a)),color);
+    }
+  }
+  function glasswing(t,duet) {
+    // Let the clearing show through the panes between the veins.
+    const y=22+round(2*sin(t*.19)),span=13+round(4*sin(t*.43));
+    for(const d of [-1,1]) {
+      for(let i=1;i<=span;i++) {
+        const x=48+d*i,u=i/span;
+        const top=-round(14*Math.sqrt(u)-12*u**9);
+        const tail=round(10*sin(PI*u));
+        for(let j=top;j<=tail;j++){
+          if(j===top||j===tail||j===0||j===round(top*.55)||j===round(tail*.6))
+            dot(x,y+j,j===top?frost:j>0?iris:dew);
+          else if((x+j)%4===0) dot(x,y+j,silver[2]);
+        }
+      }
+      for(let j=0;j<=5;j++) dot(48+d*j,y-5-j,amber);
+      if(duet) spark(48+d*(span+3),y-2,{low:amber,middle:sky,high:iris}[duet]);
+    }
+    bar(47,y-5,3,ink);for(let i=-4;i<=6;i++) bar(47,y+i,3,ink);
+    for(let i=-4;i<=5;i++) dot(48,y+i,silk);
+  }
+
+  function growth(site,region,t,story) {
     const {design,level,detail,side}=site, p=region.light.palette;
     clearing(site,region,t,false);
     for(const d of [-1,1]) {
@@ -108,9 +208,10 @@ export function createGroveArt({dot,bar,disc,dither,noise,fungus,candles}) {
       const age=(i*13+floor(t*.55))%26;
       if(sin(t*.35+i)>0) dot(48+round(9*sin(i*5+t*.12)),6+age,p[7]);
     }
+    if(story) lanterns(t,story,level);
   }
 
-  function copse(site,region,t) {
+  function copse(site,region,t,story) {
     const {level,design,side,detail}=site, glow=glows[design];
     clearing(site,region,t,true);
     for(const d of [-1,1]) for(let n=0;n<3;n++) {
@@ -147,6 +248,19 @@ export function createGroveArt({dot,bar,disc,dither,noise,fungus,candles}) {
       disc(x,y,bright?2:1,silver[1]);
       if(bright) { bar(x-1,y,3,glow); dot(x,y-1,glow); dot(x,y+1,glow); }
       dot(x,y,frost);
+    }
+    if(story?.id==='flower') return blossom(story.voice,story.active,t);
+    if(story?.id==='wing') return glasswing(t,story.duet);
+    if(story?.id==='stone') {
+      for(let i=-7;i<=7;i++) {
+        const w=round(14*Math.sqrt(1-(i/8)**2));
+        bar(48-w,30+i,w*2+1,i<-4?silver[3]:i>4?silver[0]:silver[1]);
+      }
+      for(let i=0;i<3;i++) {
+        const x=40+i*8;
+        disc(x,30,3,ink);
+        if(i<story.song) spark(x,30,amber);
+      }
     }
     if(level===2) {
       const r=4+round(sin(t*.32));

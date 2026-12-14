@@ -209,11 +209,11 @@ test('landmark designs and terrain render distinctly with outdoor geography excl
 
 test('Landmarks keep their identity through entry, descent and retreat',async()=>{
   const {turnLeft,turnRight,retreatLayer}=await import('../engine.js');
-  const actions={F:moveForward,E:enterPoiOrDeeper,L:turnLeft,R:turnRight,U:turn180,B:retreatLayer};
+  const actions={S:s=>interact(s,'sound'),F:moveForward,E:enterPoiOrDeeper,L:turnLeft,R:turnRight,U:turn180,B:retreatLayer};
   const draw=renderer();
   for(const [id,path,steps,key=defaults.swamp] of [
     ['old_growth','RFF',['E','FFFFE'],defaults.forest],
-    ['enchanted_copse','FFF',['E','FFFE'],'forest/verdant/canopied/glade'],
+    ['enchanted_copse','FFF',['E','FFRFFSUFFSFFSUFFLFFE'],'forest/verdant/canopied/glade'],
     ['merchant_train','FFFRF',[],defaults.forest],
     ['wild_camp','FFLF',['E'],defaults.plains],
     ['warrens','FFFFFLFFF',['E','LFRFFFFRFFFE'],defaults.forest],

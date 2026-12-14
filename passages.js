@@ -4,7 +4,8 @@ import {seedFor,createRng} from './world.js';
 import {isBurrow,isCamp} from './dressing.js';
 import {campPlan} from './camp.js';
 import {isTree,shape,flooded} from './cypress.js';
-export const layoutFor=id=>id==='great_cypress'?3:['wild_camp','warrens'].includes(id)?4:2;
+import {isGrove,grovePlan,curtain} from './forest-sites.js';
+export const layoutFor=id=>['old_growth','enchanted_copse'].includes(id)?5:id==='great_cypress'?3:['wild_camp','warrens'].includes(id)?4:2;
 export const CARDINALS=['N','E','S','W'];
 export const DIRECTION_VECTORS={
   N:{dx:0,dy:-1,label:'North'}, E:{dx:1,dy:0,label:'East'},
@@ -39,6 +40,7 @@ function burrow(key) {
 // Cache only the last immutable blueprint. No player state or map discovery.
 let lastKey,plan;
 export function geometry(frame) {
+  if(isGrove(frame)) return grovePlan(frame);
   if(isCamp(frame)) return campPlan(frame);
   if(isTree(frame)) return shape(frame);
   if(!isBurrow(frame) && (frame.layoutVersion!==2 || frame.poiId!=='warrens')) return null;
@@ -67,6 +69,7 @@ export function passage(frame,direction=frame.facing,x=frame.x,y=frame.y) {
   let kind='clear';
   if(nx<0 || ny<0 || nx>=frame.width || ny>=frame.height) kind='outside';
   else if(solid(frame,nx,ny)) kind='occupied';
+  else if(curtain(frame)&&edge(index(x,y),index(nx,ny))===edge(2,7)) kind='closed-edge';
   else if(flooded(frame,index(x,y),index(nx,ny))) return {kind:'closed-edge',water:true,x:nx,y:ny};
   else if(geometry(frame)?.closed===edge(index(x,y),index(nx,ny))) {
     const opened=isBurrow(frame) && (frame.changes?.stone || frame.changes?.meal==='widen');
@@ -78,6 +81,8 @@ export function passage(frame,direction=frame.facing,x=frame.x,y=frame.y) {
 export function obstruction(kind,dir,frame,water) {
   const d=DIRECTION_VECTORS[dir].label.toLowerCase();
   if(water) return 'Deep water covers the way '+d+'. ACT at the sluice.';
+  if(kind==='occupied' && isGrove(frame)) return 'Thick roots block the way '+d+'.';
+  if(kind==='closed-edge' && curtain(frame)) return 'Interwoven branches bar the passage. LOOK at the listening stone.';
   if(kind==='occupied' && isCamp(frame)) return 'A pegged tent blocks the way '+d+'.';
   if(kind==='occupied' && isTree(frame)) return 'Solid heartwood blocks the way '+d+'.';
   if(kind==='occupied') return 'Packed clay blocks the way '+d+'.';
@@ -93,7 +98,7 @@ export function survey(frame) {
     for(const d of CARDINALS) {
       const q=passage(frame,d,x,y);
       if(q.kind==='occupied') clay.add(q.x+','+q.y);
-      if(q.kind==='closed-edge'&&!q.water) braces.set(here,d);
+      if(q.kind==='closed-edge'&&!q.water&&!isGrove(frame)) braces.set(here,d);
     }
   }
   return {clay,braces};

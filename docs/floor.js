@@ -1,3 +1,4 @@
+import {isGrove,forestDetails,curtain,melody} from '../forest-sites.js';
 import {objectAt} from '../interactions.js';
 import {residents} from '../camp.js';
 import {activity,isCamp,isBurrow} from '../dressing.js';
@@ -33,6 +34,11 @@ const samples=[
 const arrows={N:'▲',E:'▶',S:'▼',W:'◀'};
 const paint=createVistaRenderer(document.querySelector('canvas'));
 const frame=()=>getActiveFrame(state);
+const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+let tick=0;
+function draw(f) {
+  paint(getViewportScene(state),36*CARDINALS.indexOf(f.facing),f.stepCount,reduced.matches?0:tick);
+}
 let state,narrator,origin,choice;
 function closeChoice() {
   choice=null;
@@ -43,12 +49,15 @@ const text=entry=>entry.segments.map(s=>s.text??s).join('');
 
 // Take a legitimate route to the selected starting floor using only a scratch
 // adventure. A restart can never open a real cartridge or mark a real chart.
-function reach(tile) {
+function approach(tile) {
   for(const dir of routes(frame()).get(tile.x+','+tile.y)) {
     const turn=(CARDINALS.indexOf(dir)-CARDINALS.indexOf(frame().facing)+4)%4;
     if(turn) state=[null,turnRight,turn180,turnLeft][turn](state).state;
     state=moveForward(state).state;
   }
+}
+function reach(tile) {
+  approach(tile);
   state=enterPoiOrDeeper(state).state;
 }
 function start(value) {
@@ -71,7 +80,24 @@ function start(value) {
   for(const [label,key] of samples) {
     group.append(new Option(label+' · '+activity(key.slice(0,-2)),key));
   }
-  select.append(group);
+  const forest=document.createElement('optgroup');
+  forest.label='The Forest Keeps Its Secrets';
+  for(const [label,tail] of [
+    ['Old Growth · Simple','canopied/woods@7,5'],
+    ['Old Growth · Involved','canopied/woods@7,0'],
+    ['Old Growth · Memorable','canopied/woods@2,3'],
+    ['Copse · Simple','canopied/glade@0,9'],
+    ['Copse · Involved','canopied/glade@5,2'],
+    ['Copse · Memorable','canopied/clearing@3,1'],
+    ['Hanging Rain','tangled/thicket@3,1'],
+    ['The Listeners','canopied/hollow@6,6'],
+    ['The Borrowed Song','brambly/thicket@2,1'],
+    ['The Double Echo · Copse','forest/rustling/damp/woods@2,0']
+  ]) {
+    const prefix=tail.startsWith('forest/')?'':'forest/verdant/';
+    forest.append(new Option(label,prefix+tail+'/1'));
+  }
+  select.append(forest,group);
   select.value=value;
   origin=select.value||address.key;
   select.value=origin;
@@ -88,12 +114,16 @@ function start(value) {
         state=moveForward(moveForward(state).state).state;
         state=interact(state,'drain').state;
       }
+      if(curtain(frame())) for(const flower of melody(site.siteKey)) {
+        approach({x:flower.at%5,y:2});
+        state=interact(state,'sound').state;
+      }
       reach(frame().grid.flat().find(t=>t.feature==='poi_deeper'));
     }
   }
   $('reveal').checked=false;
   const intro=site?'You stand on the threshold. LOOK ahead, or step into the dark.':text(arrival);
-  message((isTree(frame())||isCamp(frame())||isBurrow(frame()))?text(narrator.transition({state,kind:'enter_poi'})):intro);
+  message((isGrove(frame())||isTree(frame())||isCamp(frame())||isBurrow(frame()))?text(narrator.transition({state,kind:'enter_poi'})):intro);
   render();
 }
 function message(line) {
@@ -110,7 +140,8 @@ function render() {
   $('position').textContent=coordinate(f.x,f.y)+' · '+DIRECTION_VECTORS[f.facing].label;
   $('percent').textContent=progress(f)+' charted';
   $('numbers').textContent=all?routes(f).size+' reachable / '+capacity(f):f.stepCount+' steps';
-  paint(getViewportScene(state),36*CARDINALS.indexOf(f.facing),f.stepCount,0);
+  tick=0;
+  draw(f);
   board.classList.toggle('surface',!inside);
   board.style.gridTemplateColumns='repeat('+f.width+',1fr)';
   board.style.gridTemplateRows='repeat('+f.height+',1fr)';
@@ -143,7 +174,7 @@ function render() {
   const item=objectAt(state.world,f);
   const flags=treeState(state.world,f.siteKey);
   const who=isCamp(f)?residents(f.siteKey):null;
-  const info=isTree(f)?[
+  const info=isGrove(f)?forestDetails(state.world,f):isTree(f)?[
     'Pool · '+(flags.drained?'Low':'High'),
     'Minnow · '+(flags.rescued?'Rescued':flags.drained?'Stranded':'Swimming'),
     'Ladder · '+(flags.ladder?'Lowered':'Folded'),
@@ -154,18 +185,20 @@ function render() {
     'Stone · '+(state.world.charts[f.siteKey+'/1'].changes.stone?'shifted':'in place'),
     'Nursery · '+(state.world.charts[f.siteKey+'/2']?.changes.meal??'undisturbed')
   ]:[];
-  if(who||isBurrow(f)) info.unshift('Visit · '+activity(f.siteKey));
+  if(isGrove(f)||who||isBurrow(f)) info.unshift('Visit · '+activity(f.siteKey));
   $('objects').textContent=['Here · '+(item?.name??'No object'),...info,'Restart clears this entire walk.'].join('\n');
-  $('legend').innerHTML=who?'▲ Tent　⚑ Sign　= Laundry　◁ Back':isTree(f)?'<i class="clay"></i> Wood　≈ Water　◁ Back　↑ Climb':f.poiId==='warrens'
+  $('legend').innerHTML=isGrove(f)?(f.poiId==='old_growth'?'~ Thread　◎ Linked log　◁ Back':'L Low　M Middle　H High　× Closed'):who?'▲ Tent　⚑ Sign　= Laundry　◁ Back':isTree(f)?'<i class="clay"></i> Wood　≈ Water　◁ Back　↑ Climb':f.poiId==='warrens'
     ? '<i class="clay"></i> Clay <i class="bar"></i> Brace　◁ Back　↓ Deeper'
     : inside?'◁ Threshold　↑ ↓ Passage':'❂ Return rune　·　◇ Landmark';
 }
 function commit(id) {
+  const stateBefore=state;
   const result=interact(state,id);
   closeChoice();
   state=result.state;
   if(id!=='cancel') narrator.resetLook();
-  message(result.line??(result.kind?text(narrator.transition(result)):'You leave it be.'));
+  const notices=discoveries(stateBefore,state);
+  message([result.line??(result.kind?text(narrator.transition(result)):'You leave it be.'),...notices].join(' '));
   render();
 }
 function act(key) {
@@ -228,3 +261,9 @@ window.addEventListener('keydown',e=>{
 const load=()=>start(location.hash.slice(1)||trips.prairie);
 window.addEventListener('hashchange',load);
 load();
+
+window.setInterval(()=>{
+  if(document.hidden||reduced.matches||!isGrove(frame())) return;
+  tick++;
+  draw(frame());
+},200);
