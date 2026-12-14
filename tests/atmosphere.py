@@ -32,6 +32,28 @@ with sync_playwright() as pw:
     assert murky!=eerie
     p.wait_for_timeout(500)
     assert frame("#vista")==eerie
+    p.tap("#rings button:nth-child(2)")
+    p.get_by_text("Tangled", exact=True).tap()
+    p.get_by_text("Geography", exact=True).tap()
+    assert p.locator("section button").count()==8
+    assert p.evaluate("new Set(Array.from(document.querySelectorAll('section canvas'),c=>c.toDataURL())).size===8")
+    p.get_by_text("Slough", exact=True).tap()
+    assert p.inner_text("h1")=="Eerie Tangled Slough"
+    assert p.url.endswith("#swamp/eerie/tangled/slough")
+    base=frame("#vista")
+    p.tap("#step")
+    assert p.inner_text("#reset")=="F5 ↺"
+    assert base!=frame("#vista")
+    p.tap("#reset")
+    assert base==frame("#vista")
+    for _ in range(5):
+        p.tap("#step")
+    assert p.is_disabled("#step")
+    p.reload()
+    p.wait_for_selector("section button")
+    assert p.inner_text("h1")=="Eerie Tangled Slough" and frame("#vista")==base
+    p.goto(url+"/docs/swamp.html#swamp/eerie/humid/bayou")
+    p.wait_for_function("s=>document.querySelector('#vista').toDataURL()===s",arg=eerie)
     p.tap("#motion")
     p.wait_for_function("s=>document.querySelector('#vista').toDataURL()!==s",arg=eerie)
     p.tap("#motion")

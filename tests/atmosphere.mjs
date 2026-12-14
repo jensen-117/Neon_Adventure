@@ -1,8 +1,9 @@
+import { landscape } from "../landscape.js";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { atmosphere } from '../atmosphere.js';
 import { parseAddress, catalog, suites, defaults } from '../addresses.js';
-import { createInitialState, deployToBiome, getViewportScene, moveForward, enterPoiOrDeeper } from '../engine.js';
+import { createInitialState, deployToBiome, getViewportScene, moveForward, turn180, enterPoiOrDeeper } from '../engine.js';
 import { createVistaRenderer } from '../vistas.js';
 
 function renderer() {
@@ -42,7 +43,8 @@ test('27 moving panoramas, repeatable over turns, renderer reuse and fresh visit
     frames.add(first.toString('base64'));
     assert.ok(first.every((v,i)=>i%4!==3 || v===255));
     assert.ok(!first.equals(draw(scene,0,0,5)),word.id);
-    assert.ok(!first.equals(draw(scene,0,1)),word.id);
+    assert.ok(first.equals(draw(scene,0,19)),word.id);
+    assert.ok(!first.equals(draw(landscape(key,5,4))),word.id);
     const east=draw(scene,36);
     for (let y=0;y<48;y++) {
       const start=y*96*4;
@@ -69,4 +71,32 @@ test('a still mirror with moving gnats, and light carried into Great Cypress',()
     assert.ok(!draw(site).equals(draw(eerie)));
     assert.deepEqual(draw(eerie).subarray(0,4),Buffer.from([0,0,0,255]));
   }
+});
+
+test('every Swamp combination has a distinct scene even with identical cell accents',()=>{
+  const draw=renderer(), seen=new Set();
+  const {cell}=landscape(defaults.swamp,5,5);
+  for(const key of catalog.swamp) {
+    const scene={...landscape(key,5,5),cell};
+    const frame=draw(scene);
+    assert.ok(frame.every((v,i)=>i%4!==3 || v===255));
+    seen.add(frame.toString('base64'));
+    assert.ok(frame.equals(draw(scene,144)),key);
+  }
+  assert.equal(seen.size,648);
+});
+
+test('F5 scenery returns after backtracking, new adventures and a reload',()=>{
+  const draw=renderer();
+  const start=cross(defaults.swamp);
+  const f5=moveForward(start).state;
+  const picture=s=>draw(getViewportScene(s),0,s.stack.at(-1).stepCount,4);
+  const forward=moveForward(f5).state;
+  const again=turn180(moveForward(turn180(forward).state).state).state;
+  assert.notEqual(f5.stack.at(-1).stepCount,again.stack.at(-1).stepCount);
+  assert.ok(picture(f5).equals(picture(again)));
+  assert.ok(picture(f5).equals(picture(JSON.parse(JSON.stringify(again)))));
+  assert.ok(picture(f5).equals(picture(moveForward(cross(defaults.swamp)).state)));
+  assert.ok(!picture(f5).equals(picture(start)));
+  assert.ok(!picture(f5).equals(picture(forward)));
 });

@@ -1,3 +1,4 @@
+import { landscape } from './landscape.js';
 import { atmosphere } from './atmosphere.js';
 import { siteName } from './journal.js';
 import { VERSION, createRng, populate, seedFor } from './world.js';
@@ -469,14 +470,13 @@ export function getViewportScene(state) {
   const tile = getCurrentTile(state);
   const biome = getBiome(frame.biomeId);
 
-  const region = atmosphere(state.address.key);
   if (frame.kind === 'poi') {
     const poi = getPoi(frame.poiId);
     return {
       sceneId: poi.sceneId,
       framing: 'cinched',
       title: getFrameTitle(frame,state.world),
-      theme: biome.theme, atmosphere: region,
+      theme: biome.theme, atmosphere: atmosphere(state.address.key),
     };
   }
 
@@ -486,15 +486,15 @@ export function getViewportScene(state) {
       sceneId: poi.sceneId,
       framing: poi.framing,
       title: siteName(state.world,tile.siteKey,poi,true),
-      theme: biome.theme, atmosphere: region,
+      theme: biome.theme, atmosphere: atmosphere(state.address.key),
     };
   }
 
   return {
-    sceneId: biome.sceneId,
+    ...landscape(state.address.key,frame.x,frame.y),
     framing: biome.framing,
     title: biome.name,
-    theme: biome.theme, atmosphere: region,
+    theme: biome.theme,
   };
 }
 

@@ -11,10 +11,10 @@ export function panorama(setPx,hash,paint) {
   function line(x,y,n,c) {
     for (let i=0;i<n;i++) dot(x+i,y,c);
   }
-  const tools={dot,line,ink,wrap,noise:(x,y)=>grain[wrap(x)+(y%H)*W]};
+  const tools={dot,line,ink,wrap,hash,noise:(x,y)=>grain[wrap(x)+(y%H)*W]};
   return (pan,step,t,scene)=>{
     const light=scene.atmosphere.light;
-    paint(tools,light,step,t);
+    paint(tools,light,scene.cell?.phase ?? step,t,scene);
     const colors=light.sky ? light.palette.concat(light.sky) : light.palette;
     const start=Math.round(pan);
     for (let y=0;y<H;y++) for (let x=0;x<96;x++) setPx(x,y,colors[ink[y*W+wrap(start+x)]]);

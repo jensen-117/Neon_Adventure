@@ -2,7 +2,7 @@
 
 [Beat 0 and the three word suites](BEAT_0.md#v05--the-world) · [Ledger](LEDGER.md) · [v0.4 baseline](https://github.com/jensen-117/Neon_Adventure/tree/ee94380b8d8a703f1c02057c18b9382251487a2e)
 
-**W6.1 built.** Compare [Plains](docs/swamp.html#plains), [Forest](docs/swamp.html#forest) and [Swamp](docs/swamp.html#swamp) before W6.2.
+**W6.2a–b built.** [Open the Landscape Workshop](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp). All three rings now shape the Swamp vista.
 
 You remember a particular Great Cypress. Yesterday you climbed to the second tier, found the passage up, then went home. Today you can dial the same swamp, find the same tree and pick up the trail on your own chart.
 
@@ -150,7 +150,12 @@ Run `node --test tests/*.mjs`, then serve the game locally and run [the browser 
 |---|---|
 | W6.0 | Built · Derive character, terrain and geography from the permanent address. Swamp supplies the first light profiles. |
 | W6.1 | Built · All 27 character runes have animated panoramas. Landmarks inherit regional light. |
-| W6.2 | Vary nearby terrain and regional silhouettes. Carry a restrained amount of local texture inside. Preserve the existing geography preferences and saved charts. |
+| W6.2a | Built · Shared panoramic drawing tools, deterministic scenery by address and cell, three-ring Landscape Workshop |
+| W6.2b | Built · Nine Swamp terrains and eight shorelines, with all 648 combinations available in play |
+| W6.2c | Plains · Terrain and geography, preserving the Golden Rolling Prairie baseline |
+| W6.2d | Forest · Terrain and geography, preserving the Verdant Canopied Woods baseline |
+| W6.2e | Landmarks · Add restrained terrain accents and ambient effects alongside the inherited light. Keep geographic silhouettes outdoors. |
+| W6.2f | Verify one-ring comparisons, revisit scenery, panoramic turns, saves and all 2,025 combinations |
 | W6.3 | Keep the stone wheel. Show the destination’s light and movement through its aperture as the rings turn. Reveal no sites and record no visits. |
 | W6.4 | Give arrival and occasional LOOK observations local character. Leave room for the log to breathe between observations. |
 | W6.5 | Compare one change per ring, repeat console and save checks and play the closing journey. |
@@ -162,6 +167,18 @@ Run `node --test tests/*.mjs`, then serve the game locally and run [the browser 
 **Forest study.** Hold Canopied Woods fixed. Verdant scatters bright leaves, Shaded moves patches of shadow and Lofty lifts the view. Rustling showers the path in autumn leaves. Hushed holds the branches still around a few drifting lights. Creaking leans the boughs, Resinous suspends amber pollen, Sylvan casts strong beams across the trail and Primeval thickens the trunks beneath hanging vines.
 
 **Swamp study.** Hold Humid Bayou fixed. Murky has dark water and hovering lights. Stagnant has gnats over a still mirror. Squelching bubbles, Rotting sheds leaves and Fetid gathers flies. Dank brings rain, Noxious lifts spores and Misty rolls banks of vapor across the trees. In Eerie a second ripple follows the first. Use [the comparison page](docs/swamp.html) to switch character, turn, step or pause without opening a save. Then cross in the game, enter a Great Cypress and return.
+
+### W6.2 · Terrain and Geography
+
+**Map boundary.** W6.2 changes the view from a cell. Preserve the existing 10 × 10 surfaces, 5 × 5 interiors, traversability, passages, landmarks, rune preferences, generator version and chart history. A painted channel or root mass carries no movement cost, blocks no route and grants no action. Reserve changes to map shape for later wilderness work.
+
+**Composition.** Character sets light and motion. Terrain describes what is close enough to touch. Geography sets the silhouette and broad arrangement of land and water. Let geography substantially rearrange a panorama while retaining the three familiar default compositions. Keep every combination legal. A Canopied Clearing can frame open ground with branches overhead. A Stagnant Slough keeps a winding channel and a still mirror.
+
+**Persistence.** Derive scenery from the canonical address and surface coordinates using a separate scenery seed. Facing selects the window on the panorama. A walk back to the same spot restores the foreground even after a different route or a transfer. Ambient motion may be at a different point in its cycle. Save no decorative state. Mushrooms, broken limbs, stones, lilies and shoots are local Swamp details. Their presence reveals nothing about encounters.
+
+**Swamp.** Compare Marsh reeds, Fen islands, a Slough channel, floating Bog mats, exposed Mire mud, broken Quagmire crust, open Bayou water and dense Morass vegetation. Near the traveler, compare trembling Boggy banks, Sodden pools, dark Peaty deposits, Brackish salt, Mossy knees, Sunken stumps, Tangled roots, Overgrown reeds and Humid droplets.
+
+**Workshop.** Choose a biome and then a ring. Thumbnails vary only that word. Tap one to keep it while changing another ring. The URL records the address. Turn and Step sample surface scenery within the grid, and the coordinate button resets to F6 facing north. This isolated viewer contains no save, fog, sites or discovery logic. [Try Eerie Tangled Slough](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp/eerie/tangled/slough).
 
 **Keep for later.** Visibility, movement costs, encounters, hazards and other mechanical consequences are open ideas with no scheduled milestone. Atmosphere uses no world generation rolls and writes nothing into an adventure. Keep time of day separate from these palettes.
 

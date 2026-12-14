@@ -1,7 +1,7 @@
 import { panorama } from './panorama.js';
 import { plains } from './plains.js';
 import { forest } from './forest.js';
-import { createSwamp } from './swamp.js';
+import { swamp } from './swamp.js';
 // The console's 96 × 48 pixel display. Each renderer owns its frame buffer.
 const CANVAS_W = 96;
 const CANVAS_H = 48;
@@ -272,7 +272,7 @@ export function createVistaRenderer(canvas, drawRidge) {
 
   const drawPlains = panorama(setPx,hash2d,plains);
   const drawForest = panorama(setPx,hash2d,forest);
-  const drawSwamp = createSwamp(setPx,hash2d);
+  const drawSwamp = panorama(setPx,hash2d,swamp);
 
   /* ==========================================================================
      Cinched-In POI Renderers

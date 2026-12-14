@@ -1,18 +1,15 @@
 // A continuous 144-pixel panorama. Draw on the cylinder before cropping the
 // player's 96-pixel window so that a turn carries trees, reflections and lights together.
 const W = 144, H = 48, shore = 27;
-const wrap = x => ((x % W) + W) % W;
+
 const sin = Math.sin;
 const round = Math.round;
 
-export function createSwamp(setPx,hash) {
-  const ink = new Uint8Array(W*H);
-  function dot(x,y,c) {
-    if (y >= 0 && y < H) ink[y*W+wrap(x)] = c;
-  }
-  function line(x,y,length,c) {
-    for (let i=0; i<length; i++) dot(x+i,y,c);
-  }
+import { shorelines, wetlands, foreground } from './wetlands.js';
+
+export function swamp(tools,{flow,mist,effect},phase,t,{atmosphere,cell}) {
+  const {dot,line,wrap,ink,hash}=tools;
+  const geo=shorelines[atmosphere.geography];
   function crown(x,y,w,h,c) {
     for (let i=-w; i<=w; i++) {
       const rise = round(h*Math.sqrt(1-(i/w)**2)+hash(i,x)*1.5);
@@ -119,72 +116,67 @@ export function createSwamp(setPx,hash) {
     }
   }
 
-  return function drawSwamp(pan,step,t,scene) {
-    const {palette,flow,mist,effect} = scene.atmosphere.light;
-    const wind = flow ? t : 0;
-    const echo = effect==='echo';
+  const wind = flow ? t : 0;
+  const echo = effect==='echo';
+  for (let x=0;x<W;x++) {
+    const dx = x-56;
+    const distant = geo.horizon+round(2*sin(x*.25)+hash(x,1)*4);
+    for (let y=0;y<shore;y++) {
+      const dy = y-11;
+      const r = dx*dx+dy*dy;
+      const sky = 3+Math.min(4,Math.floor((y+((x+y)%2)*2)/5));
+      let c = sky;
+      if (r<=(echo ? 36 : 17)) c=8;
+      else if (r<110 && (x+y)%2===0) c=Math.min(7,sky+1);
+      if (y>=distant) c = 4;
+      if (y>=distant+4) c = 3;
+      dot(x,y,c);
+    }
+  }
+  for (const x of geo.far) cypress(x,26,10+x%7,1,3,wind);
+  for (const x of geo.middle) cypress(x,26,15+x%9,1,2,wind);
+  // Low banks of moving vapor, with gaps between them.
+  for (let x=0;x<W;x++) {
+    const a = (x+wind*.8)*Math.PI/72;
+    const h = 21+round(2*sin(a*3)+sin(a*5));
+    for (let j=-mist;j<=mist;j++) {
+      const y=h+j;
+      if (y>=shore) continue;
+      const v=(1-Math.abs(j)/mist)*(.65+.35*sin(a*4+j*.3));
+      if (v>.24+((x+y)%2)*.35) dot(x,y, v>.72 ? 7 : 5);
+    }
+  }
+  for(const [x,h] of geo.near) cypress(x,26,h,2,1,wind);
+  // Reflect the actual skyline. Stagnant water keeps a still mirror.
+  for (let y=shore;y<H;y++) {
+    const d=y-shore;
     for (let x=0;x<W;x++) {
-      const dx = x-56;
-      const distant = 16+round(2*sin(x*.25)+hash(x,1)*4);
-      for (let y=0;y<shore;y++) {
-        const dy = y-11;
-        const r = dx*dx+dy*dy;
-        const sky = 3+Math.min(4,Math.floor((y+((x+y)%2)*2)/5));
-        let c = sky;
-        if (r<=(echo ? 36 : 17)) c=8;
-        else if (r<110 && (x+y)%2===0) c=Math.min(7,sky+1);
-        if (y>=distant) c = 4;
-        if (y>=distant+4) c = 3;
-        dot(x,y,c);
+      const wave = sin(x*Math.PI/18+d*1.37+t*.49*flow);
+      const shift = round(wave*(1+d*.13)*flow);
+      const mx = wrap(x+shift);
+      const src = ink[(shore-1-d)*W+mx];
+      let c = Math.max(1,src-2);
+      if (wave>.72 && flow) c = Math.min(5,c+1);
+      if (effect==='lanterns') {
+        c = d<4 || (wave>.55 && d<12) ? 2 : 1;
+        if (wave>.86 && d%3===0) c=3;
       }
+      if (effect!=='lanterns' && Math.abs(mx-56)<2+d*.26 && (wave>.2 || !flow)) c = echo ? 7 : 5;
+      if (d>11 && hash(x,y)>.78) c=1;
+      dot(x,y,c);
     }
-    for (const x of [3,23,38,70,84,101,127,139]) cypress(x,26,10+x%7,1,3,wind);
-    for (const x of [11,31,77,115]) cypress(x,26,15+x%9,1,2,wind);
-    // Low banks of moving vapor, with gaps between them.
-    for (let x=0;x<W;x++) {
-      const a = (x+wind*.8)*Math.PI/72;
-      const h = 21+round(2*sin(a*3)+sin(a*5));
-      for (let j=-mist;j<=mist;j++) {
-        const y=h+j;
-        if (y>=shore) continue;
-        const v=(1-Math.abs(j)/mist)*(.65+.35*sin(a*4+j*.3));
-        if (v>.24+((x+y)%2)*.35) dot(x,y, v>.72 ? 7 : 5);
-      }
-    }
-    cypress(15,26,21,2,1,wind);
-    cypress(88,26,24,2,1,wind);
-    cypress(123,26,19,2,1,wind);
-    // Reflect the actual skyline. Stagnant water keeps a still mirror.
-    for (let y=shore;y<H;y++) {
-      const d=y-shore;
-      for (let x=0;x<W;x++) {
-        const wave = sin(x*Math.PI/18+d*1.37+t*.49*flow);
-        const shift = round(wave*(1+d*.13)*flow);
-        const mx = wrap(x+shift);
-        const src = ink[(shore-1-d)*W+mx];
-        let c = Math.max(1,src-2);
-        if (wave>.72 && flow) c = Math.min(5,c+1);
-        if (effect==='lanterns') {
-          c = d<4 || (wave>.55 && d<12) ? 2 : 1;
-          if (wave>.86 && d%3===0) c=3;
-        }
-        if (effect!=='lanterns' && Math.abs(mx-56)<2+d*.26 && (wave>.2 || !flow)) c = echo ? 7 : 5;
-        if (d>11 && hash(x,y)>.78) c=1;
-        dot(x,y,c);
-      }
-    }
-    life(effect,t);
-    // A near bank of sedges frames the open channel.
-    for (let x=0;x<W;x++) {
-      const wx = wrap(x+step*5);
-      const bank = sin(wx*Math.PI/36+1.1)+sin(wx*Math.PI/12)*.23;
-      if (bank<.1) continue;
-      const h = round(bank*(2+hash(wx,5)*10));
-      const sway = round(sin(wind*.26+x*.06)*1.4);
-      for (let j=0;j<h;j++) dot(x+round(j*sway/10),47-j,j>h-3 && x%3===1 ? 2 : 0);
-      if (h>10) line(x+sway,47-h,1,5);
-    }
-    const offset = round(pan);
-    for (let y=0;y<H;y++) for (let x=0;x<96;x++) setPx(x,y,palette[ink[y*W+wrap(x+offset)]]);
-  };
+  }
+  wetlands(tools,atmosphere.geography,wind);
+  life(effect,t);
+  // A near bank of sedges frames the open channel.
+  for (let x=0;x<W;x++) {
+    const wx = wrap(x+phase*5);
+    const bank = sin(wx*Math.PI/36+1.1)+sin(wx*Math.PI/12)*.23;
+    if (bank<.1) continue;
+    const h = round(bank*(2+hash(wx,5)*10));
+    const sway = round(sin(wind*.26+x*.06)*1.4);
+    for (let j=0;j<h;j++) dot(x+round(j*sway/10),47-j,j>h-3 && x%3===1 ? 2 : 0);
+    if (h>10) line(x+sway,47-h,1,5);
+  }
+  foreground(tools,atmosphere.terrain,cell,wind);
 }

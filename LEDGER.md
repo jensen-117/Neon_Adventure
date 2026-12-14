@@ -1,6 +1,6 @@
 # Neon Adventure · Working ledger
 
-[Beat 0 design](BEAT_0.md) · Baseline [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · [The Machine](MACHINE.md) · v0.4 complete · [v0.5 The World](WORLD.md) · W6.1 built
+[Beat 0 design](BEAT_0.md) · Baseline [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · [The Machine](MACHINE.md) · v0.4 complete · [v0.5 The World](WORLD.md) · W6.2a–b built
 
 Entries start open unless marked decided or verified. Targets indicate a useful time to revisit an item. Keep IDs stable, link fixes to commits and record the check that passed. Add discoveries from play here.
 
@@ -22,7 +22,9 @@ Entries start open unless marked decided or verified. Targets indicate a useful 
 - [x] W6.0–W6.1 Swamp · [Renderer checks](tests/atmosphere.mjs) cover all 648 addresses, panning, animation and interior lighting. [Browser checks](tests/atmosphere.py) compare the study with an actual crossing, check Atlas isolation and toggle reduced motion.
 - [x] Swamp atmosphere approved in play.
 - [x] W6.1 · Check all 2,025 addresses and 27 character panoramas. Verify turn continuity, visible motion, foreground travel, preview agreement and reduced motion.
-- [ ] Compare [Plains](docs/swamp.html#plains) and [Forest](docs/swamp.html#forest) on a phone. Check how Restless and Hushed feel before layering terrain and geography in W6.2.
+- [x] W6.1 Plains and Forest approved in play.
+- [x] W6.2a–b · Compared all 24,211 generated surface and interior frames against W6.1 (12beccf). Identical serialized frame digest. [Renderer tests](tests/atmosphere.mjs) cover scenery on return and 648 distinct Swamp views even with identical cell accents. [Phone simulation](tests/atmosphere.py) covers the workshop rings, coordinate reset, bounds, direct links and save isolation.
+- [ ] [Swamp workshop playtest](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp) · Change one word at a time. Pause at F6, step north, turn twice, walk back and face north again. Compare details before extending Terrain and Geography to Plains and Forest.
 
 ## v0.4 play check
 
@@ -102,7 +104,7 @@ All seven v0.4 bugs verified. BUG-003 stays open for v0.5. [Integration notes](M
 
 ## v0.5 planning
 
-[W series and proposed defaults](WORLD.md) · W0 through W6.1 implemented.
+[W series and proposed defaults](WORLD.md) · W0 through W6.2b implemented.
 
 | Work | Ledger coverage |
 |---|---|

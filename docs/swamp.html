@@ -2,100 +2,132 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Regional light · Neon Adventure</title>
+<title>Landscape Workshop · Neon Adventure</title>
 <style>
 * { box-sizing:border-box }
-body { margin:0 auto; padding:18px 12px; max-width:620px; background:#0a0c0c; color:#ede7d5; font:14px/1.4 monospace }
+body { margin:0 auto; padding:14px 12px 24px; max-width:620px; background:#0a0c0c; color:#ede7d5; font:14px/1.4 monospace }
 header,nav { display:flex; align-items:center; justify-content:space-between; gap:6px }
-header { margin-bottom:14px; font-size:12px; letter-spacing:.08em; color:#82cbba }
+header { margin-bottom:12px; font-size:12px; letter-spacing:.06em; color:#82cbba }
 a { color:inherit }
-h1 { font-size:clamp(17px,5vw,25px); margin:18px 0 8px }
+h1 { font-size:clamp(16px,5vw,25px); margin:13px 0 7px }
 canvas { display:block; image-rendering:pixelated; width:100%; height:auto }
 #vista { border:3px double #ede7d5 }
-p { margin:10px 0; min-height:2.8em }
+p { margin:8px 0; min-height:2.8em }
 button { border:1px solid #69675d; font:inherit; color:inherit; background:#101514; padding:4px; cursor:pointer; touch-action:manipulation }
 button:focus-visible { outline:2px solid #ffd175 }
-nav button { min-height:44px; flex:1; font-size:13px }
-section { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:16px }
+nav button { min-height:44px; flex:1; font-size:clamp(11px,3.4vw,14px) }
+#controls { margin-top:7px }
+#controls button { padding:2px }
+#controls button:disabled { opacity:.45 }
+#rings { margin-top:14px }
+#rings button[aria-pressed=true] { color:#ffe1a0; border-color:#e7b85c; background:#2b251b }
+section { display:grid; grid-template-columns:repeat(3,1fr); gap:6px }
 section button { min-width:0; padding:3px 1px; font-size:clamp(11px,3.2vw,14px) }
 section canvas { margin-bottom:4px }
 [aria-pressed=true] { border-color:#82cbba; color:#98efda; background:#12312d }
+small { color:#b1b6a9; display:block; margin-top:12px; line-height:1.5 }
 </style>
-<header>NEON ADVENTURE / W6.1 <a href="../">Play game ↗</a></header>
+<header>LANDSCAPE WORKSHOP <a href="../">Play game ↗</a></header>
 <nav aria-label="Biome" id="biomes">
   <button data-biome="plains">Plains</button><button data-biome="forest">Forest</button><button data-biome="swamp">Swamp</button>
 </nav>
-<h1></h1>
+<h1 aria-live="polite"></h1>
 <canvas id="vista" width="96" height="48"></canvas>
+<nav aria-label="View controls" id="controls">
+  <button id="turn">Turn · N</button><button id="motion">Pause</button><button id="step">Step</button><button id="reset" title="Return to the starting cell">F6 ↺</button>
+</nav>
+<nav aria-label="Compare one ring" id="rings">
+  <button>Character</button><button>Terrain</button><button>Geography</button>
+</nav>
 <p></p>
-<nav><button id="turn">Turn · N</button><button id="motion">Pause</button><button id="step">Step</button></nav>
-<section aria-label="Compare character runes"></section>
+<section aria-label="Rune previews"></section>
+<small id="scope"></small>
+<small>Turn and step to sample scenery. Tap the coordinate to return to F6. This study shows the landscape only. It never opens an adventure or reveals landmarks.</small>
 <script type="module">
 import {createVistaRenderer} from '../vistas.js';
-import {atmosphere} from '../atmosphere.js';
+import {landscape} from '../landscape.js';
 import {suites,defaults,parseAddress} from '../addresses.js';
+import {OVERWORLD_SIZE} from '../engine.js';
 
-const vista = document.querySelector('#vista');
-const motion = document.querySelector('#motion');
-const turn = document.querySelector('#turn');
-const draw = createVistaRenderer(vista);
-const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-let playing = !reduce.matches, tick = 0, facing = 0, steps = 0, selected = 0;
-const views = Array.from({length:9},(_,index) => {
-  const button = document.createElement('button');
-  const canvas = document.createElement('canvas');
+const vista=document.querySelector('#vista');
+const motion=document.querySelector('#motion');
+const turn=document.querySelector('#turn');
+const step=document.querySelector('#step');
+const reset=document.querySelector('#reset');
+const grid=document.querySelector('section');
+const draw=createVistaRenderer(vista);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+let playing=!reduce.matches, tick=0, facing=0, x=5, y=5, ring=0, current;
+const directions=[[0,-1],[1,0],[0,1],[-1,0]];
+const biomes=document.querySelectorAll('[data-biome]');
+const rings=document.querySelectorAll('#rings button');
+const views=Array.from({length:9},()=>{
+  const button=document.createElement('button');
+  const canvas=document.createElement('canvas');
   canvas.width=96;
   canvas.height=48;
   const label=document.createElement('span');
   button.append(canvas,label);
-  button.onclick = () => select(index);
-  document.querySelector('section').append(button);
-  return {button,label,paint:createVistaRenderer(canvas)};
+  const view={button,label,paint:createVistaRenderer(canvas)};
+  button.onclick=()=>{
+    current=view.address;
+    history.replaceState(null,'','#'+current.key);
+    refresh();
+  };
+  return view;
 });
-const biomes = document.querySelectorAll('[data-biome]');
-for(const b of biomes) b.onclick=()=>{ location.hash=b.dataset.biome; };
-function showBiome() {
-  const id=location.hash.slice(1);
-  const biome=Object.hasOwn(defaults,id) ? id : 'swamp';
-  const base=parseAddress(defaults[biome]);
-  for(const b of biomes) b.setAttribute('aria-pressed',b.dataset.biome===biome);
-  suites[biome][0].forEach((word,i)=>{
-    const v=views[i];
-    const address=parseAddress([biome,word.id,...base.words.slice(1).map(w=>w.id)].join('/'));
-    v.word=word;
-    v.name=address.name;
-    v.label.textContent=word.name;
-    v.scene={sceneId:biome,atmosphere:atmosphere(address.key)};
-  });
-  select(suites[biome][0].indexOf(base.words[0]));
-}
+let active=[];
 function render() {
-  for (const v of views) v.paint(v.scene,36*facing,steps,tick);
-  draw(views[selected].scene,36*facing,steps,tick);
+  for(const v of active) v.paint(v.scene,36*facing,0,tick);
+  draw(active.find(v=>v.address.key===current.key).scene,36*facing,0,tick);
 }
-function select(index) {
-  selected=index;
-  const {word}=views[index];
-  document.querySelector('h1').textContent = views[index].name;
-  document.querySelector('p').textContent = word.hint;
-  for (const v of views) v.button.setAttribute('aria-pressed',v===views[index]);
+function position() {
+  const [dx,dy]=directions[facing];
+  step.disabled=[x+dx,y+dy].some(n=>n<0 || n>=OVERWORLD_SIZE);
+  turn.textContent='Turn · '+'NESW'[facing];
+  reset.textContent=String.fromCharCode(65+x)+(y+1)+' ↺';
+  for(const v of active) v.scene=landscape(v.address.key,x,y);
   render();
 }
+function refresh() {
+  const {biome,words}=current;
+  for(const b of biomes) b.setAttribute('aria-pressed',b.dataset.biome===biome);
+  rings.forEach((b,i)=>b.setAttribute('aria-pressed',ring===i));
+  document.querySelector('h1').textContent=current.name;
+  document.querySelector('p').textContent=words[ring].hint;
+  document.querySelector('#scope').textContent=biome==='swamp'
+    ? 'Swamp · All three rings shape the view.'
+    : 'Character art is live. Terrain and geography art comes in '+(biome==='plains' ? 'W6.2c.' : 'W6.2d.');
+  active=suites[biome][ring].map((word,i)=>{
+    const v=views[i];
+    v.address=parseAddress([biome,...words.map((w,j)=>j===ring ? word.id : w.id)].join('/'));
+    v.label.textContent=word.name;
+    v.button.setAttribute('aria-pressed',v.address.key===current.key);
+    return v;
+  });
+  if(grid.children.length!==active.length) grid.replaceChildren(...active.map(v=>v.button));
+  position();
+}
+function showBiome() {
+  const id=location.hash.slice(1);
+  current=parseAddress(id) ?? parseAddress(Object.hasOwn(defaults,id) ? defaults[id] : defaults.swamp);
+  ring=0;
+  refresh();
+}
+for(const b of biomes) b.onclick=()=>{ location.hash=b.dataset.biome; };
+rings.forEach((b,i)=>b.onclick=()=>{ ring=i; refresh(); });
 function play(on) {
   playing=on;
   motion.textContent=playing ? 'Pause' : 'Play';
 }
-turn.onclick = () => {
-  facing=(facing+1)%4;
-  turn.textContent='Turn · '+'NESW'[facing];
-  render();
-};
-motion.onclick = () => play(!playing);
-document.querySelector('#step').onclick = () => { steps++; render(); };
-reduce.onchange = () => play(!reduce.matches);
+turn.onclick=()=>{ facing=(facing+1)%4; position(); };
+step.onclick=()=>{ x+=directions[facing][0]; y+=directions[facing][1]; position(); };
+reset.onclick=()=>{ x=y=5; facing=0; position(); };
+motion.onclick=()=>play(!playing);
+reduce.onchange=()=>play(!reduce.matches);
 window.addEventListener('hashchange',showBiome);
 showBiome();
 play(playing);
-setInterval(() => { if (playing && !document.hidden) { tick++; render(); } },200);
+setInterval(()=>{ if(playing && !document.hidden) { tick++; render(); } },200);
 </script>
 </html>
