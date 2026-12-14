@@ -53,9 +53,16 @@ export function wetlands(tools,geo,t) {
         const center=50+round(sin(j*.35)*13);
         const width=6+j*1.3;
         for(let x=0;x<144;x++) {
-          const d=abs((x-center+180)%72-36)-width;
-          if(d>0) dot(x,27+j,d<2 ? 5 : d<5 ? 3 : noise(x,27+j)>.6 ? 2 : 1);
+          // One winding channel. Behind it a shallow pool stops short of
+          // the treeline, so there is no second channel disappearing south.
+          const channel=abs(tools.offsetFrom(x,center))-width;
+          const pool=abs(tools.offsetFrom(x,116))+1.8*abs(j-11)-15+2*sin(x*.5);
+          const bank=Math.min(channel,pool);
+          if(bank>0) dot(x,27+j,bank<2 ? 5 : bank<5 ? 3 : noise(x,27+j)>.6 ? 2 : 1);
         }
+      }
+      for(const x of [98,104,107,128,130,135]) {
+        for(let i=0;i<3;i++) reeds(tools,x+i,32+i,3+round(noise(x,i)*6),t);
       }
       break;
     case 'bog':

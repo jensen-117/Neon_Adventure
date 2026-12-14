@@ -101,3 +101,41 @@ for(const biome of Object.keys(defaults)) test(biome+' F5 scenery returns after 
   assert.ok(!picture(f5).equals(picture(start)));
   assert.ok(!picture(f5).equals(picture(forward)));
 });
+
+test('a single Reach across the full panorama, with a broad southern bank',()=>{
+  const draw=renderer();
+  const scene=landscape('plains/restless/dusty/reach',5,5);
+  const colors=scene.atmosphere.light.palette;
+  function countShoreEdges(pan) {
+    const frame=draw(scene,pan,0,5);
+    // At the first row below the horizon the northern spit has two golden
+    // edges. The opposite bank must not grow a second pair of converging lines.
+    let edges=0;
+    for(let x=0;x<96;x++) {
+      const i=(26*96+x)*4;
+      if(colors[6].every((v,k)=>frame[i+k]===v)) edges++;
+    }
+    return edges;
+  }
+  assert.deepEqual([0,36,72,108].map(countShoreEdges),[2,2,0,2]);
+});
+
+test('all four views share their overlap, including intermediate pans and the west seam',()=>{
+  const draw=renderer();
+  for(const key of Object.values(catalog).flat()) {
+    const scene=landscape(key,5,5);
+    const north=draw(scene,0,0,5);
+    let prev=north, last=0;
+    for(const pan of [36,72,108,133,144]) {
+      const frame=draw(scene,pan,0,5);
+      const shift=(pan-last)*4;
+      for(let row=0;row<48;row++) {
+        const left=row*96*4, right=left+96*4;
+        assert.ok(prev.subarray(left+shift,right).equals(frame.subarray(left,right-shift)),key+' at '+pan);
+      }
+      if(pan===144) assert.ok(north.equals(frame),key);
+      last=pan;
+      prev=frame;
+    }
+  }
+});

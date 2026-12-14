@@ -2,7 +2,7 @@ const {sin,cos,round,floor,abs,PI}=Math;
 const angle=PI/72;
 
 export function plains(tools,{effect,flow},step,t,{atmosphere,cell}) {
-  const {dot,line,noise,wrap}=tools;
+  const {dot,line,noise,wrap,offsetFrom}=tools;
   const {terrain,geography:geo}=atmosphere;
   const wide=effect==='flock', gust=effect==='gusts', hot=effect==='mirage';
   const horizon=(geo==='expanse' ? 31 : geo==='heath' ? 22 : geo==='flats' ? 28 : 25)
@@ -111,10 +111,29 @@ export function plains(tools,{effect,flow},step,t,{atmosphere,cell}) {
       if(geo==='flats' && y>mid) c=(y%4===0 && fine>.35) ? 5 : 3;
       if(geo==='reach' && y>=mid) {
         const d=y-mid;
-        const distance=abs(wrap(x-12+round(5*sin(d*.28)))%72-36);
-        if(distance>d*1.3+2) c=distance<d*1.3+4 ? 6 : y%3===0 ? 13 : 2;
+        // Look north along the spit. Across the water, the mainland
+        // fills the southern skyline and sweeps into a lower western bank.
+        const spit=abs(offsetFrom(x,reachAxis(d)))-d*1.3-2;
+        const inland=offsetFrom(x,120);
+        const coast=inland<0 ? 17+3*sin(d*.6)+d*.2 : 16+4*cos(d*.43)+d*.21;
+        const bank=abs(inland)-Math.min(23,coast);
+        if(spit>0 && bank>0) {
+          c=spit<2 ? 6 : bank<1.4 ? 4 : y%3===0 ? 13 : 2;
+        } else if(bank<=0) {
+          const crest=4+round(2*sin(a*4)+sin(a*7));
+          if(d<crest) c=fine>.7 ? 4 : 3;
+          else if(d===crest) c=5;
+        }
       }
       dot(x,y,c);
+    }
+  }
+  // Low trees break the broad southern ridge, clear of the north view.
+  if(geo==='reach') {
+    for(const x of [110,114,117,134,136]) {
+      const h=2+round(noise(x,2)*3);
+      for(let j=0;j<h;j++) line(x-1,horizon+1-j,3,2);
+      line(x-2,horizon+2-h,5,3);
     }
   }
   // Small stands along the far ridge establish scale.
@@ -178,7 +197,7 @@ export function plains(tools,{effect,flow},step,t,{atmosphere,cell}) {
       dot(x,y+1,6);
     }
   }
-  else ground(tools,terrain,cell,wind,lean);
+  else ground(tools,terrain,cell,wind,lean,geo==='reach' ? horizon+1 : null);
   if(['seeds','dust','chaff','streamers','gusts'].includes(effect)) {
     const tuft=effect==='seeds';
     for(let i=0;i<(tuft ? 9 : 24);i++) {
@@ -190,8 +209,10 @@ export function plains(tools,{effect,flow},step,t,{atmosphere,cell}) {
   }
 }
 
+const reachAxis=d=>48-round(5*sin(d*.28));
+
 // The last few rows follow the cell, leaving distant landforms in place.
-function ground({dot,line,wrap,noise},terrain,{phase,accent,anchor,height},wind,lean) {
+function ground({dot,line,wrap,noise,offsetFrom},terrain,{phase,accent,anchor,height},wind,lean,reachStart) {
   for(let x=0;x<144;x++) {
     const u=wrap(x+phase*7), a=u*angle;
     const base=40+round(1.6*sin(a*3));
@@ -226,9 +247,9 @@ function ground({dot,line,wrap,noise},terrain,{phase,accent,anchor,height},wind,
     }
     if(terrain==='rutted') {
       for(let j=0;j<13;j++) {
-        const center=44+round(4*sin(j*.36+phase*.2));
-        const distance=abs(wrap(x-center+36)%72-36);
-        const rut=abs(distance-(2+j));
+        const center=reachStart===null ? 44+round(4*sin(j*.36+phase*.2)) : reachAxis(j+35-reachStart);
+        const distance=abs(offsetFrom(x,center));
+        const rut=abs(distance-(reachStart===null ? 2+j : 1+j*.85));
         if(rut<1+j*.12) dot(x,j+35,rut<1 ? 1 : 5);
         else if(distance<j && noise(u,j)>.7) dot(x,j+35,2);
       }
@@ -249,7 +270,7 @@ function ground({dot,line,wrap,noise},terrain,{phase,accent,anchor,height},wind,
         const h=round((r-abs(j))*.65+1);
         for(let k=0;k<h;k++) dot(x+j,y-k,k===h-1 ? 6 : j<0 ? 2 : 1);
       }
-    } else if(terrain==='rutted' && accent===1) {
+    } else if(terrain==='rutted' && accent===1 && i===0) {
       // A snapped post, with no lettering or landmark marker.
       for(let j=0;j<6+height;j++) line(x+round(j*.4),y-j,2,1);
       line(x+3,y-6,4,2);

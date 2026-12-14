@@ -154,6 +154,7 @@ Run `node --test tests/*.mjs`, then serve the game locally and run [the browser 
 | W6.2b | Built · Nine Swamp terrains and eight shorelines, with all 648 combinations available in play |
 | W6.2c | Built · Plains · Terrain and geography, preserving the Golden Rolling Prairie baseline |
 | W6.2d | Built · Forest · Terrain and geography, preserving the Verdant Canopied Woods baseline |
+| W6.2d.1 | Built · Panoramic continuity for the Reach, ruts, Slough and forest light |
 | W6.2e | Landmarks · Add restrained terrain accents and ambient effects alongside the inherited light. Keep geographic silhouettes outdoors. |
 | W6.2f | Verify one-ring comparisons, revisit scenery, panoramic turns, saves and all 2,025 combinations |
 | W6.3 | Keep the stone wheel. Show the destination’s light and movement through its aperture as the rings turn. Reveal no sites and record no visits. |
@@ -173,6 +174,10 @@ Run `node --test tests/*.mjs`, then serve the game locally and run [the browser 
 **Map boundary.** W6.2 changes the view from a cell. Preserve the existing 10 × 10 surfaces, 5 × 5 interiors, traversability, passages, landmarks, rune preferences, generator version and chart history. A painted channel or root mass carries no movement cost, blocks no route and grants no action. Reserve changes to map shape for later wilderness work.
 
 **Composition.** Character sets light and motion. Terrain describes what is close enough to touch. Geography sets the silhouette and broad arrangement of land and water. Let geography substantially rearrange a panorama while retaining the three familiar default compositions. Keep every combination legal. A Canopied Clearing can frame open ground with branches overhead. A Stagnant Slough keeps a winding channel and a still mirror.
+
+**Panoramic continuity.** The viewer shows 96 pixels of a 144-pixel circle. Each quarter turn advances 36 pixels. Adjacent views share 60 pixels. Anchor a distinctive feature once on that circle. Use the signed distance from its center across the wrap seam. Reserve short repeating patterns for small textures. Check a full turn with animation paused, including the seam going west to north.
+
+At [Restless Dusty Reach](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#plains/restless/dusty/reach), look north along the narrow land, east across water, south toward a broad wooded bank and west across the other side. A feature can remain visible near the edge after turning. A second copy should never appear beside it. Rutted terrain has one pair of tracks that follows the Reach when combined. A Slough winds north with a sheltered pool behind. The Forest has a single main break for sunlight. Headings describe the artwork only and give no route or landmark hints.
 
 **Persistence.** Derive scenery from the canonical address and surface coordinates using a separate scenery seed. Facing selects the window on the panorama. A walk back to the same spot restores the foreground even after a different route or a transfer. Ambient motion may be at a different point in its cycle. Save no decorative state. Mushrooms, broken limbs, stones, lilies and shoots are local Swamp details. Their presence reveals nothing about encounters.
 

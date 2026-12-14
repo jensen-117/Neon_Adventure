@@ -109,7 +109,7 @@ export function forest(tools,{effect,flow},step,t,{atmosphere,cell}) {
   for(let y=0;y<43;y++) for(let x=0;x<144;x++) {
     const v=wrap(x+round(y*.54)-light);
     const width=rays ? 9 : 5;
-    const beam=(v%72>=56 && v%72<56+width) || v%72===52 || v%72===49;
+    const beam=(v>=56 && v<56+width) || v===52 || v===49;
     const i=y*144+x;
     if(beam && !quiet && effect!=='shade' && (x+y)%2===0)
       ink[i]=Math.min(8,ink[i]+(rays ? 3 : 1));
@@ -285,9 +285,9 @@ function forestFloor({dot,line,noise,wrap},terrain,{phase,anchor,height,accent},
     }
   }
   // A tiny patch of shelf fungi or a fallen twig.
-  for(const x of [anchor,anchor+72]) {
+  for(const [x,twig] of [[anchor,accent%2],[anchor+64+height*5,!(accent%2)]]) {
     const y=44-height;
-    if(accent%2) {
+    if(twig) {
       line(x-4,y,9,1);
       for(let i=0;i<4;i++) dot(x+i,y-i,2);
       line(x+2,y-3,3,5);
