@@ -2,7 +2,7 @@
 
 [Beat 0 and the three word suites](BEAT_0.md#v05--the-world) · [Ledger](LEDGER.md) · [v0.4 baseline](https://github.com/jensen-117/Neon_Adventure/tree/ee94380b8d8a703f1c02057c18b9382251487a2e)
 
-**W6.4e · Regional peculiarities, Batch B ready for playtest.** [Open the Landscape Workshop](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp). All three rings now shape the landscape in all 2,025 regions.
+**W6.4f · [The Editor’s Desk](EDITORIAL.md) ready to read.** [Open the Landscape Workshop](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp). All three rings now shape the landscape in all 2,025 regions.
 
 You remember a particular Great Cypress. Yesterday you climbed to the second tier, found the passage up, then went home. Today you can dial the same swamp, find the same tree and pick up the trail on your own chart.
 
@@ -169,7 +169,9 @@ Run `node --test tests/*.mjs`, then serve the game locally and run [the browser 
 | W6.4d | Built · Three layers of LOOK in the wilderness, at landmarks and in the Workshop |
 | W6.4e.1–3 | Built · Regional assignments, 27 stories, recognition and Workshop prose previews. Approved. |
 | W6.4e.4–6 | Built · Six visual treatments, the Atlas collection, save compatibility and final checks |
-| W6.4f | Editorial review · Check repetition, clarity, tone, compatibility and phone layout |
+| W6.4f A · F1 | Built · [Reading Room](https://neon-adventure.joseph-jensen17.workers.dev/docs/reading), [manuscript baseline](EDITORIAL.md) and [voice guide](VOICE.md). Pause for review. |
+| W6.4f B · F2–4 | The Red Pen · Voice, continuity, reading rhythm |
+| W6.4f C · F5–6 | The Final Proof · Phone layout, compatibility, regression checks and ledger |
 | W6.5 | Compare one change per ring, repeat console and save checks and play the closing journey. |
 
 **Art direction.** The vista should feel appreciably alive, with stillness where a word calls for it. Keep the approved 96 × 48 display and five ambient frames per second. Reduced motion holds the scene still. Pan through a continuous 144-pixel horizon. Reflections follow the trees above them. Landmark scenes borrow regional light while retaining their own colors. The physical scene stays with the adventurer during Atlas inspection.
@@ -304,7 +306,7 @@ Local details belong to a square. Passing incidents vary with the walk. Avoid re
 
 **W6.4e.5 · Remembering.** The first deliberate identification in each region records the tale ID and its setting. Opening MENU → Atlas → Peculiarities groups those findings by name. Choose a phenomenon to read the actual observation at each documented location. ACT opens its region record. Names reflect the traveler’s current nicknames, including the landmark and floor when identified there. A region nickname leaves its original address available for attunement. The Atlas has no empty collection, missing-entry placeholders or rarity labels.
 
-**W6.4e.6 · Compatibility.** Each checkpoint owns its findings. Loading, rewinding, exporting and importing follow the snapshot. Old saves work without an upgrade. Imports reject foreign IDs, unknown locations and incompatible floors. The Workshop does not read discoveries. The published assignment check covers 405 places and 27 stories. The next pass is W6.4f, then the closing journey.
+**W6.4e.6 · Compatibility.** Each checkpoint owns its findings. Loading, rewinding, exporting and importing follow the snapshot. Old saves work without an upgrade. Imports reject foreign IDs, unknown locations and incompatible floors. The Workshop does not read discoveries. The published assignment check covers 405 places and 27 stories. Both batches approved. The editorial pass precedes the closing journey.
 
 ## The journey that closes v0.5
 

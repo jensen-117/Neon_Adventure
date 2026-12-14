@@ -1,8 +1,4 @@
-import { recordFinding } from './field-records.js';
-import { lookCount } from './observation.js';
-import { encounter } from './peculiarities.js';
-import { footsteps, stepKind } from './footsteps.js';
-import { arrival } from './narration.js';
+import { travelLog } from './travel-log.js';
 import { createIris, DORMANT, TUNING, ALIGNED, CROSSING } from './aperture.js';
 import { annotate, limitFor, siteName } from './journal.js';
 import { createGate } from './gate.js';
@@ -21,12 +17,10 @@ import {
   DIRECTION_VECTORS,
   enterPoiOrDeeper,
   getActiveFrame,
-  getBiome,
   getCurrentTile,
   getFrameTitle,
   getPoi,
   getViewportScene,
-  inspectSurroundings,
   moveCityCursor,
   moveForward,
   moveRuneCursor,
@@ -109,7 +103,7 @@ function restore(save, name) {
   if (frame) {
     appendRule((state.world.journal?.[state.address.key]?.nickname ?? state.address.name).toUpperCase());
     appendLog({ segments:[name+' · '+getFrameTitle(frame,state.world)+' · Facing '+DIRECTION_VECTORS[frame.facing].label+'.'], typewriter:false });
-    regionalStory=encounter(state.address,state.world.regions[state.address.key].visits);
+    narrator=travelLog(state);
     observe();
   }
 }
@@ -121,13 +115,12 @@ let targetPan = 0;
 let panAnimId = null;
 let ambientTick = 0;
 let activeTypewriter = null;
-let narrateStep=footsteps();
-let regionalStory=null;
-let consecutiveLooks=0;
-let lookIndex=0;
-function resetLook() {
-  lookIndex=0;
-  consecutiveLooks=0;
+let narrator;
+function present(entry) {
+  if(entry.reply) chartReply(entry.reply);
+  if(entry.rule) appendRule(entry.rule);
+  if(entry.segments.length) appendLog(entry);
+  if(entry.notice) appendLog({prefix:'✧',typewriter:false,variant:'discovery',segments:[entry.notice]});
 }
 
 const gate = createGate(dom.stageFrame, dispatchAction, prefersReducedMotion,
@@ -223,9 +216,7 @@ function trimLog() {
 }
 
 function clearLog() {
-  regionalStory=null;
-  resetLook();
-  narrateStep=footsteps();
+  narrator=null;
   flushActiveTypewriter();
   dom.log.textContent = '';
 }
@@ -592,18 +583,8 @@ function activateRuneDeployment(address) {
   clearLog();
 
   renderConsole();
-  const visit=state.world.regions[address.key].visits;
-  regionalStory=encounter(address,visit);
-  const hint=regionalStory?.arrival();
-  appendRule((state.world.journal?.[address.key]?.nickname ?? address.name).toUpperCase());
-  appendLog({
-    prefix: '»',
-    variant: 'biome',
-    segments: [
-      { text: deployed.biome.name, className: 'fx-highlight' },
-      ' · '+arrival(address,visit)+(hint ? ' '+hint : ''),
-    ],
-  });
+  narrator=travelLog(state);
+  present(narrator.opening());
 }
 
 function activatePauseSelection() {
@@ -621,18 +602,13 @@ function activatePauseSelection() {
 
   if (chosen.id === 'retreat') {
     const res = retreatLayer(state);
-    resetLook();
     state = res.state;
     viewer.pop();
     if (res.kind === 'retreat_poi') {
       if (viewer.active.id === 'map') viewer.active.reply = '';
       syncCompassToFacing(res.toFrame.facing);
       renderConsole({ transition: true });
-      appendRule(getFrameTitle(res.toFrame,state.world).toUpperCase());
-      appendLog({
-        prefix: '»',
-        segments: [`You withdraw back into ${getFrameTitle(res.toFrame,state.world)}.`],
-      });
+      present(narrator.transition(res,true));
     } else {
       viewer.reset({ id: 'city' });
       cityNote = 'You return safely to Haven Avenue.';
@@ -678,106 +654,15 @@ function handleExploreForward() {
     renderConsole();
     triggerOneShot(dom.flashVeil, 'is-flashing');
     triggerOneShot(dom.screen, 'fx-shake');
-    appendLog({
-      prefix: '!',
-      variant: 'blocked',
-      typewriter: false,
-      shake: true,
-      segments: [
-        { text: 'BOUNDARY', className: 'fx-danger-badge' },
-        ` The ${result.directionLabel.toLowerCase()} edge bars further travel.`,
-      ],
-    });
-    return;
+  } else {
+    renderConsole({transition:Boolean(result.poiEntered || result.poiLeft)});
+    footfall();
   }
-
-  const sceneChanged = Boolean(result.poiEntered || result.poiLeft);
-  resetLook();
-  renderConsole({ transition: sceneChanged });
-  footfall();
-
-  const frame = getActiveFrame(state);
-  const biome = getBiome(frame.biomeId);
-
-  if (result.poiEntered) {
-    const poi = result.poiEntered;
-    const actionCue =
-      poi.kind === 'dungeon'
-        ? ' Press ACT to venture inside.'
-        : ' Press ACT to draw closer.';
-    const segments = [
-      `${poi.enterText} `,
-      { text: siteName(state.world,result.tile.siteKey,poi,true).toUpperCase(), className: 'fx-badge' },
-      `.${actionCue}`,
-    ];
-    if (poi.eerieWord) {
-      segments.push(' The air feels ', { text: poi.eerieWord, className: 'fx-tremor' }, '.');
-    }
-    appendLog({ prefix: '»', variant: 'poi', segments });
-    return;
-  }
-
-  if (result.poiLeft && !result.featureHit) {
-    appendLog({
-      prefix: '>',
-      segments: [
-        `You leave ${siteName(state.world,result.previousSite,result.poiLeft)} behind and step back into the open ${biome.name.toLowerCase()}.`,
-      ],
-    });
-    return;
-  }
-
-  if (result.featureHit === 'return_gate') {
-    appendLog({
-      prefix: '»',
-      variant: 'poi',
-      segments: [
-        'Carved stones hum softly around the ',
-        { text: 'RETURN RUNE', className: 'fx-badge' },
-        '. Press ACT to return to Haven.',
-      ],
-    });
-    return;
-  }
-
-  if (result.featureHit === 'poi_deeper') {
-    const poi = getPoi(frame.poiId);
-    const verb = poi?.depthStyle === 'ascent' ? 'climbs upward' : 'winds deeper';
-    appendLog({
-      prefix: '»',
-      variant: 'poi',
-      segments: [
-        `A narrow passage ${verb}. Press `,
-        { text: 'ACT', className: 'fx-badge' },
-        ' to continue.',
-      ],
-    });
-    return;
-  }
-
-  if (result.featureHit === 'poi_exit') {
-    appendLog({
-      prefix: '»',
-      segments: [
-        'You stand at the entry threshold. Press ',
-        { text: 'ACT', className: 'fx-ink-badge' },
-        ' to withdraw.',
-      ],
-    });
-    return;
-  }
-
-  const familiar=previous.visited.includes(tileKey(frame.x,frame.y));
-  const history=frame.kind==='poi' ? state.world.charts[frame.key].history : state.world.regions[frame.key];
-  const visit=history?.visits ?? 1;
-  const sign=regionalStory?.step(frame,stepKind(frame,visit,familiar)==='quiet');
-  const line=sign ?? narrateStep(state.address,frame,visit,familiar,getPoi(frame.poiId));
-  if(sign) chartReply(sign);
-  if(line) appendLog({ prefix:'>',segments:[line] });
+  present(narrator.forward(previous,result));
 }
 
 function handleExploreTurn(turnFn, dialDelta, panDelta) {
-  resetLook();
+  narrator.resetLook();
   const result = turnFn(state);
   state = result.state;
   dialAngle += dialDelta;
@@ -794,73 +679,22 @@ function handleExploreTurn(turnFn, dialDelta, panDelta) {
 
 function handleExploreConfirm() {
   const transition = enterPoiOrDeeper(state);
-  if (transition) {
-    if (transition.kind !== 'visit_vignette') resetLook();
-    if (transition.kind === 'enter_poi') {
-      state = transition.state;
-      syncCompassToFacing(transition.frame.facing);
-      renderConsole({ transition: true });
-      appendRule(getFrameTitle(transition.frame,state.world).toUpperCase());
-      appendLog({
-        prefix: '»',
-        variant: 'poi',
-        segments: [transition.poi.interiorIntro],
-      });
-      return;
-    }
-
-    if (transition.kind === 'go_deeper') {
-      state = transition.state;
-      syncCompassToFacing(transition.frame.facing);
-      renderConsole({ transition: true });
-      appendRule(getFrameTitle(transition.frame,state.world).toUpperCase());
-      const verb = transition.poi.depthStyle === 'ascent' ? 'climb higher' : 'press deeper';
-      appendLog({
-        prefix: '»',
-        variant: 'poi',
-        segments: [`You ${verb} into ${getFrameTitle(transition.frame,state.world)}.`],
-      });
-      return;
-    }
-
-    if (transition.kind === 'retreat_poi') {
-      state = transition.state;
-      syncCompassToFacing(transition.toFrame.facing);
-      renderConsole({ transition: true });
-      appendRule(getFrameTitle(transition.toFrame,state.world).toUpperCase());
-      appendLog({
-        prefix: '»',
-        segments: [`You emerge back into ${getFrameTitle(transition.toFrame,state.world)}.`],
-      });
-      return;
-    }
-
-    if (transition.kind === 'visit_vignette') {
-      chartReply(transition.poi.visitText);
-      appendLog({
-        prefix: '◆',
-        variant: 'poi',
-        segments: [
-          { text: siteName(state.world,getCurrentTile(state).siteKey,transition.poi,true).toUpperCase(), className: 'fx-badge' },
-          ` ${transition.poi.visitText}`,
-        ],
-      });
-      return;
-    }
-
-    if (transition.kind === 'return_city') {
-      state = transition.state;
-      viewer.reset({ id: 'city' });
-      cityNote = 'The Rune Gate cools behind you. Welcome back to Haven Avenue.';
-      syncCompassToFacing('N');
-      targetPan = state.cityCursor * 22;
-      currentPan = targetPan;
-      renderConsole({ transition: true });
-      return;
-    }
+  if(!transition) return observe();
+  state=transition.state;
+  if(transition.kind==='return_city') {
+    viewer.reset({ id: 'city' });
+    cityNote = 'The Rune Gate cools behind you. Welcome back to Haven Avenue.';
+    syncCompassToFacing('N');
+    targetPan = state.cityCursor * 22;
+    currentPan = targetPan;
+    renderConsole({ transition: true });
+    return;
   }
-
-  observe();
+  if(transition.kind!=='visit_vignette') {
+    syncCompassToFacing(getActiveFrame(state).facing);
+    renderConsole({transition:true});
+  }
+  present(narrator.transition(transition));
 }
 
 // Keep answers readable until the next trail action, including across MENU.
@@ -873,32 +707,10 @@ function chartReply(text) {
 }
 
 function observe(deliberate=false) {
-  const info = inspectSurroundings(state,lookIndex);
-  if (!info) return;
-  consecutiveLooks=deliberate ? consecutiveLooks+1 : 0;
-  const found=deliberate && regionalStory?.investigate(getActiveFrame(state),consecutiveLooks>=2);
-  // Insert the special reading without skipping either half of a local story.
-  if(!found) lookIndex=(lookIndex+1)%lookCount;
-  const detail=found ? found.detail : info.detail;
-  const before=state;
-  if(found) state=recordFinding(state,found);
-  const notice=before!==state ? 'Peculiarity recognized · '+found.name+' · Atlas updated.' : '';
-  chartReply([info.cue,detail,notice].filter(Boolean).join(' '));
-  const tagClass =
-    info.aheadStatus === 'wall'
-      ? 'fx-danger-badge'
-      : info.aheadStatus === 'poi'
-        ? 'fx-badge'
-        : 'fx-ink-badge';
-
-  appendLog({
-    prefix: '◆',
-    segments: [
-      { text: info.hereLabel.toUpperCase(), className: tagClass },
-      ` ${detail} ${info.cue}`,
-    ],
-  });
-  if(notice) appendLog({prefix:'✧',typewriter:false,variant:'discovery',segments:[notice]});
+  const reading=narrator.look(state,deliberate);
+  if(!reading) return;
+  state=reading.state;
+  present(reading.entry);
 }
 
 /* ==========================================================================

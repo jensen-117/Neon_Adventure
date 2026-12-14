@@ -50,6 +50,9 @@ Entries start open unless marked decided or verified. Targets indicate a useful 
 - [x] W6.4e.1–3 · [Assignment and story checks](tests/peculiarities.mjs) pin 405 addresses, 27 stories, eligibility and quiet slots. [Mobile checks](tests/peculiarities.py) cover the Workshop, recognition on the map after walking past a hint and a second LOOK without an arrival hint.
 - [x] W6.4e.1–3 · Batch A approved.
 - [x] W6.4e.4–6 · [Field record checks](tests/field-records.mjs) cover the six phenomena, Gate isolation, grouped records, setting validation and older checkpoints. [Mobile checks](tests/field-records.py) compare the Workshop with the live panorama and exercise region nicknames, manual rewind and export to a second browser profile.
+- [x] W6.4e · Both batches approved.
+- [x] W6.4f F1 · [Route checks](tests/reading.mjs), [console comparison and storage isolation](tests/reading.py), [inventory and baseline](EDITORIAL.md) and [voice guide](VOICE.md).
+- [ ] Read the [Bayou trip](https://neon-adventure.joseph-jensen17.workers.dev/docs/reading#swamp/murky/humid/bayou) on a phone. Try Source notes and visit two before Batch B.
 - [ ] Compare the six [Workshop samples](WORLD.md#w64e--peculiarities) on a phone. In Golden Parched Prairie, LOOK after arrival, then find The Procession in MENU → Atlas → Peculiarities. Try naming the region and revisiting it.
 
 ## v0.4 play check
@@ -126,12 +129,13 @@ All seven v0.4 bugs verified. BUG-003 stays open for v0.5. [Integration notes](M
 ### Later ideas
 
 - Weather and terrain mechanics · Revisit possible effects on visibility, encounters and travel someday. No milestone assigned.
+- Travel chronicle · Consider a player-facing Atlas version of the Reading Room in the full game. Keep developer annotations and undiscovered locations private.
 - Calendar · Consider time of day, actions that cost time, weeks and months, and how the monthly Infirmary Tab works. Keep the Atlas sequence independent of simulated time.
 - Authored discoveries · A quest could reveal a proper name for a landmark the player already nicknamed. Preserve both names and the original identity.
 
 ## v0.5 planning
 
-[W series and proposed defaults](WORLD.md) · W0 through W6.4e.6 implemented.
+[W series and proposed defaults](WORLD.md) · W0 through W6.4f F1 implemented.
 
 | Work | Ledger coverage |
 |---|---|
@@ -142,7 +146,7 @@ All seven v0.4 bugs verified. BUG-003 stays open for v0.5. [Integration notes](M
 
 ## Remaining before v0.5 closes
 
-1. W6.4f · Review the complete narration on a phone. Check repetition, tone, artwork agreement, cues, legacy saves and the open device checks above.
+1. W6.4f · Review F1 together. Batch B covers F2 voice, F3 continuity and F4 rhythm. Batch C covers F5 phone layout and F6 compatibility, regressions and outstanding device checks.
 2. Run the [closing journey](WORLD.md#the-journey-that-closes-v05), revisit TECH-002, TECH-005 and TECH-010, then decide whether the world feels worth returning to.
 
 ## Milestone exits

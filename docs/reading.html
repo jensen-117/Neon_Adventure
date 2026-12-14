@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101714">
+<title>Reading Room · Neon Adventure</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#eee9d7;--mint:#91d7c4;--muted:#b0bbb1;--gold:#f3c77d;--line:#384740}
+body{margin:0 auto;max-width:1060px;padding:0 18px 60px;background:#101714;color:var(--ink);font:14px/1.5 ui-monospace,monospace}
+header,nav,.tools,.row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header,.tools{justify-content:space-between}
+header{border-bottom:1px solid var(--line);padding:16px 0;font-size:12px;color:var(--mint)}
+nav a{color:var(--muted);text-underline-offset:4px}
+.brand,.kicker,small,h2{font-size:11px;text-transform:uppercase;letter-spacing:.12em}
+.brand:before,h2:before{content:'✦ ';color:var(--gold)}
+main{display:grid;grid-template-columns:282px minmax(0,1fr);gap:clamp(28px,5vw,70px);padding-top:26px}
+aside{min-width:0}
+h1{font:normal clamp(31px,4.2vw,46px)/1.07 Georgia,serif;letter-spacing:-.025em;margin:8px 0 13px;text-wrap:balance}
+h2{font-weight:normal;color:var(--gold);display:flex;align-items:center;gap:10px;margin:26px 0 12px}
+h2:after{content:'';height:1px;background:var(--line);flex:1}
+details{background:#151f1a;border:1px solid var(--line);padding:14px}
+summary{cursor:pointer;color:var(--mint);font-size:14px}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-top:15px}
+label{font-size:12px;color:var(--muted);min-width:0}
+.wide{grid-column:1/-1}
+select,input,button{font:inherit;color:var(--ink);background:#0f1613;border:1px solid #526159;border-radius:3px;min-height:42px;padding:5px 8px;touch-action:manipulation}
+select,input[type=number]{display:block;width:100%;margin-top:3px;font-size:14px}
+input[type=checkbox]{min-height:auto;width:17px;height:17px;accent-color:var(--mint);margin:0}
+.check{display:flex;align-items:center;gap:7px;min-height:38px;cursor:pointer}
+button,select{cursor:pointer}
+button:hover,summary:hover{color:var(--mint)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.primary{background:var(--mint);color:#0d231d;font-weight:bold}
+.primary:hover{color:#0d231d;background:#bdf0de}
+.help{margin:12px 0;font-size:12px;color:var(--muted)}
+.lead{display:grid;grid-template-columns:1fr minmax(100px,34%);gap:18px;align-items:center}
+canvas{image-rendering:pixelated;width:100%;border:3px double #b7b49c}
+.kicker{color:var(--gold)}
+#route{font-size:12px;color:var(--muted)}
+#stats{padding:10px 0;border-block:1px solid var(--line);margin-top:16px;font-size:12px;color:var(--mint)}
+.tools{font-size:12px;padding:6px 0 10px;gap:5px}
+.tools button{border:0;padding:0;color:var(--mint);background:none;text-decoration:underline;text-underline-offset:4px}
+#pages{max-width:650px}
+p{margin:0 0 1em}
+#pages p{font:normal clamp(18px,2vw,21px)/1.52 Georgia,serif;text-wrap:pretty}
+#pages p.notice{font:12px/1.6 ui-monospace,monospace;color:var(--mint)}
+.notice:before{content:'✧ '}
+.tag{font:12px/1.5 ui-monospace,monospace;letter-spacing:.04em;color:var(--gold)}
+small{display:block;letter-spacing:0;text-transform:none;color:var(--mint);margin:16px 0 5px;overflow-wrap:anywhere}
+small.again{color:var(--gold)}
+small.quiet{color:var(--muted);margin-bottom:14px}
+footer{border-top:1px solid var(--line);margin-top:24px;padding-top:10px;font-size:12px;color:var(--muted)}
+@media(max-width:760px){
+ body{padding-inline:14px} main{display:block;padding-top:12px} header{padding:11px 0;gap:4px} nav{gap:10px}
+ aside{margin-bottom:16px} details{padding:10px} .help{margin:7px 0}
+ .lead{gap:8px} h1{font-size:28px} .tools{font-size:11px} .tools .row{gap:9px}
+}
+</style>
+<header><span class="brand">Reading Room</span><nav><a href="./swamp" id="workshop">Workshop</a><a href="../">Play ↗</a></nav></header>
+<main>
+<aside>
+<details open id="controls">
+<summary>Expedition settings</summary>
+<form>
+<label class="wide">Biome<select id="biome"></select></label>
+<label class="wide">Character<select id="r0"></select></label>
+<label>Terrain<select id="r1"></select></label>
+<label>Geography<select id="r2"></select></label>
+<label>Visit<select id="visit"></select></label>
+<label>Steps<select id="length"></select></label>
+<label>Style<select id="style"></select></label>
+<label>Route number<input type="number" min="1" max="9999" id="seed" value="1" required></label>
+<label class="wide">LOOK<select id="every"></select></label>
+<label class="check wide"><input type="checkbox" checked id="enter">Enter landmarks and visit traders</label>
+<button class="primary wide">Read expedition</button>
+</form>
+<div class="help">Return visits retrace the same walk. Curious travelers favor nearby landmarks and LOOK three times at each stop.</div>
+</details>
+<div class="help">Editor preview · Reveals real locations and stories. Your adventure stays untouched.</div>
+</aside>
+<article>
+<div class="lead">
+<div><div class="kicker" id="kicker"></div><h1 tabindex="-1"></h1><div id="route"></div></div>
+<canvas width="96" height="48" aria-label="Arrival panorama"></canvas>
+</div>
+<div id="stats" aria-live="polite"></div>
+<div class="tools"><label class="check"><input type="checkbox" id="notes">Source notes</label>
+<div class="row"><button id="next">Next route</button><button id="download">Download .txt</button></div></div>
+<div id="pages"></div>
+<footer>End of excerpt · Save the page link to replay this route. Download the text to keep today's wording.</footer>
+</article>
+</main>
+<script type="module">
+import {defaults,parseAddress,suites,RINGS} from '../addresses.js';
+import {rehearse,settings,annotation,manuscript} from './expedition.js';
+import {createVistaRenderer} from '../vistas.js';
+import {createInitialState,deployToBiome,getViewportScene} from '../engine.js';
+const $=id=>document.getElementById(id);
+const options=(id,values)=>$(id).replaceChildren(...values.map(v=>Array.isArray(v)?new Option(...v):new Option(v,v)));
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const mobile=matchMedia('(max-width:760px)');
+const paint=createVistaRenderer(document.querySelector('canvas'));
+let trip;
+options('biome',Object.keys(defaults).map(k=>[cap(k),k]));
+options('visit',[['First',1],2,3,4,5,6]);
+options('length',[12,25,50,100]);
+options('style',['direct','wandering','curious'].map(k=>[cap(k),k]));
+options('every',[['Off',0],['Every step',1],...([3,5,10].map(n=>['Every '+n+' steps',n]))]);
+function rings(a) {
+  $('biome').value=a.biome;
+  RINGS.forEach((_,i)=>{
+    options('r'+i,suites[a.biome][i].map(w=>[w.name,w.id]));
+    $('r'+i).value=a.words[i].id;
+  });
+}
+$('biome').onchange=()=>rings(parseAddress(defaults[$('biome').value]));
+function node(tag,text,cls='') {
+  const el=document.createElement(tag);
+  el.className=cls;
+  el.textContent=text;
+  return el;
+}
+function renderText() {
+  const pages=$('pages');
+  pages.replaceChildren();
+  for(const row of trip.rows) {
+    if(row.step && row.rule) pages.append(node('h2',row.rule));
+    if($('notes').checked) pages.append(node('small',annotation(row),row.repeat!==undefined?'again':row.text?'':'quiet'));
+    if(!row.text) continue;
+    const p=node('p',row.text,['Discovery','Atlas'].includes(row.kind)?'notice':'');
+    if(['LOOK','Recognition','Arrival','Visit'].includes(row.kind)) {
+      const label=row.kind==='Arrival'?row.text.split(' · ')[0]:row.location.toUpperCase();
+      if(row.text.startsWith(label+' ')) p.replaceChildren(node('span',label,'tag'),row.text.slice(label.length));
+    }
+    pages.append(p);
+  }
+}
+function read(input) {
+  trip=rehearse(input);
+  const o=trip.options,a=parseAddress(o.key),n=trip.counts;
+  rings(a);
+  for(const id of ['visit','style','length','every']) $(id).value=o[id];
+  $('seed').value=o.route;
+  $('enter').checked=o.enter;
+  document.querySelector('h1').textContent=a.name;
+  $('kicker').textContent=cap(a.biome)+' · Visit '+o.visit+' · Route '+o.route;
+  $('route').textContent=o.length+' steps · '+cap(o.style)+(o.every?' · LOOK every '+o.every:' · LOOK off');
+  const count=(n,label)=>n+' '+label+(n===1?'':'s');
+  $('stats').textContent=[count(n.quiet,'quiet step'),count(n.looks,'LOOK'),count(n.interiors,'floor'),count(n.repeats,'exact repeat')].join(' · ');
+  $('workshop').href='./swamp.html#'+o.key;
+  paint(getViewportScene(deployToBiome(createInitialState(),a).state),0,0,0);
+  renderText();
+  if(mobile.matches) $('controls').open=false;
+}
+function link() {
+  const {key,...o}=trip.options;
+  const params=new URLSearchParams({...o,enter:o.enter?'yes':'no'});
+  if($('notes').checked) params.set('notes','yes');
+  history.replaceState(null,'','#'+key+'?'+params);
+}
+function load() {
+  const [key,q]=location.hash.slice(1).split('?');
+  const params=new URLSearchParams(q);
+  $('notes').checked=params.get('notes')==='yes';
+  read(settings({...Object.fromEntries(params),key}));
+}
+document.querySelector('form').onsubmit=e=>{
+  e.preventDefault();
+  const key=['biome','r0','r1','r2'].map(id=>$(id).value).join('/');
+  read({key,visit:$('visit').value,length:$('length').value,style:$('style').value,every:$('every').value,
+    route:$('seed').value,enter:$('enter').checked});
+  link();
+  document.querySelector('h1').focus({preventScroll:true});
+  window.scrollTo(0,0);
+};
+$('notes').onchange=()=>{renderText();link();};
+$('next').onclick=()=>{read({...trip.options,route:trip.options.route%9999+1});link();};
+$('download').onclick=()=>{
+  const blob=new Blob([manuscript(trip,$('notes').checked)],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=trip.options.key.split('/').join('-')+'-visit-'+trip.options.visit+'-route-'+trip.options.route+'.txt';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+};
+window.addEventListener('hashchange',load);
+load();
+</script>
+</html>
