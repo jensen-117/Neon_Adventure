@@ -1,6 +1,6 @@
 # Neon Adventure · Working ledger
 
-[Beat 0 design](BEAT_0.md) · Baseline [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · [The Machine](MACHINE.md) · v0.4 complete · [v0.5 The World](WORLD.md) · W6.3 aperture playtest
+[Beat 0 design](BEAT_0.md) · Baseline [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · [The Machine](MACHINE.md) · v0.4 complete · [v0.5 The World](WORLD.md) · W6.4a–b arrival playtest
 
 Entries start open unless marked decided or verified. Targets indicate a useful time to revisit an item. Keep IDs stable, link fixes to commits and record the check that passed. Add discoveries from play here.
 
@@ -39,7 +39,9 @@ Entries start open unless marked decided or verified. Targets indicate a useful 
 - [x] W6.2f · [Renderer and transfer checks](tests/atmosphere.mjs) passed for 693 one-ring groups, all four joins and fractional left turns. All 2,025 west-facing F5 views matched after a detour and a portable save, including 1,950 landscape views and 75 landmark entrances. The 24,211 generated maps match b60897a.
 - [x] W6.2f · [Phone simulation](tests/transfer.py) matched the Workshop, walk, local resume and import across two Chromium profiles in Golden Rolling Prairie.
 - [x] W6.3a–d · [Aperture checks](tests/atmosphere.mjs) compare both openings with F6 in all 2,025 regions at a fixed tick. [Gate](tests/gate.py) and [Atlas](tests/atlas.py) cover the Workshop, reduced motion, cancelled choices, rapid input and repeat visits. All 24,211 generated maps match aa5e624.
-- [ ] Try [Eerie Tangled Slough](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp/eerie/tangled/slough/rune_gate/1/2) on a phone. Can you read the reflection through the iris? Does the wheel settle comfortably when moving to CROSS? Next is W6.4, regional arrival and LOOK text.
+- [x] W6.3 · Stone iris approved in phone play.
+- [x] W6.4a–b · [Arrival checks](tests/narration.mjs) cover 2,025 addresses × six visits, short passages, unknown visit counts and the Bayou frog through transfer and rewind. [Workshop checks](tests/atmosphere.py) compare previews with play and test shared visit links. All 24,211 generated maps match 5099a31.
+- [ ] Try the first three [Murky Humid Bayou visits](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp/murky/humid/bayou/narration/1). Check tone and reading time on a phone before W6.4c introduces quiet stretches of travel.
 - [ ] Try [Old Growth](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#forest/primeval/gnarled/grove/old_growth/3/0) and [Enchanted Copse](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#forest/hushed/mossy/glade/enchanted_copse/2/0) on a phone. Check the silk against daylight and watch where the motes come to rest.
 
 ## v0.4 play check
@@ -121,7 +123,7 @@ All seven v0.4 bugs verified. BUG-003 stays open for v0.5. [Integration notes](M
 
 ## v0.5 planning
 
-[W series and proposed defaults](WORLD.md) · W0 through W6.3 implemented.
+[W series and proposed defaults](WORLD.md) · W0 through W6.4b implemented.
 
 | Work | Ledger coverage |
 |---|---|

@@ -2,7 +2,7 @@
 
 [Beat 0 and the three word suites](BEAT_0.md#v05--the-world) · [Ledger](LEDGER.md) · [v0.4 baseline](https://github.com/jensen-117/Neon_Adventure/tree/ee94380b8d8a703f1c02057c18b9382251487a2e)
 
-**W6.3 · The Aperture is ready for playtest.** [Open the Landscape Workshop](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp). All three rings now shape the landscape in all 2,025 regions.
+**W6.4a–b · Regional arrivals are ready for playtest.** [Open the Landscape Workshop](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp). All three rings now shape the landscape in all 2,025 regions.
 
 You remember a particular Great Cypress. Yesterday you climbed to the second tier, found the passage up, then went home. Today you can dial the same swamp, find the same tree and pick up the trail on your own chart.
 
@@ -163,7 +163,12 @@ Run `node --test tests/*.mjs`, then serve the game locally and run [the browser 
 | W6.2e.5 | Reviewed all eight landmarks through Workshop previews and in-game routes |
 | W6.2f | Verified · One-ring comparisons, return visits, panoramic turns and portable saves across all 2,025 addresses |
 | W6.3 | Built · A stone iris opens onto the north-facing arrival panorama. Tuning reveals no sites and records no visits. |
-| W6.4 | Give arrival and occasional LOOK observations local character. Leave room for the log to breathe between observations. |
+| W6.4a | Built · Deterministic regional narration and a Workshop preview |
+| W6.4b | Built · First impressions and return visits across all three biomes |
+| W6.4c | Footsteps · Leave some ordinary steps silent and vary the rest |
+| W6.4d | Observation · Add local and artwork-aware details to LOOK |
+| W6.4e | Peculiarities · Give roughly one region in five a persistent quirk |
+| W6.4f | Editorial review · Check repetition, clarity, tone, compatibility and phone layout |
 | W6.5 | Compare one change per ring, repeat console and save checks and play the closing journey. |
 
 **Art direction.** The vista should feel appreciably alive, with stillness where a word calls for it. Keep the approved 96 × 48 display and five ambient frames per second. Reduced motion holds the scene still. Pan through a continuous 144-pixel horizon. Reflections follow the trees above them. Landmark scenes borrow regional light while retaining their own colors. The physical scene stays with the adventurer during Atlas inspection.
@@ -251,6 +256,18 @@ The samples deliberately show uncommon sights. Nine of thirteen possible detail 
 **W6.3c · Crossing.** Atlas attunement opens on CROSS and waits for confirmation. Travel and discovery happen immediately on activation. The destination fills the display over 330 ms. Another input finishes that reveal immediately and acts on the new location. Reduced motion skips the transitions.
 
 **W6.3d · Playtest.** Try [Golden Rolling Prairie](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#plains/golden/rolling/prairie/rune_gate/1/1), [Verdant Canopied Woods](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#forest/verdant/canopied/woods/rune_gate/1/2) and [Eerie Tangled Slough](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp/eerie/tangled/slough/rune_gate/1/2) in the Workshop. Compare Dormant, Tuning and Aligned. Preview crossing opens the full landscape without loading a save. Back to Gate returns to the chosen stage. In play, try spinning twice in quick succession, crossing while the reels turn and walking immediately.
+
+### W6.4 · Giving the wilderness a voice
+
+**Voice.** Write in the second person, as a delighted guide who takes this world quite seriously. Give the player room to decide how they feel. Most places are comfortably fantastic. Save real unease for the occasional detail that refuses to behave. A carving can suggest a history. A locked chest is a promise of interaction, so leave it out until we can keep that promise.
+
+**First impressions.** The narrator gets the address and the existing crossing count. Character gives the opening its mood, Geography puts it somewhere and Terrain brings it down to the adventurer’s boots. Keep the return rune in sight. The ordinary repertoire cycles through three openings and two endings in six combinations. Visit-specific passages can take over the whole entry. No prose or new counters go into a save. A legacy journal with an unknown count gets a neutral regional description without a claim about previous visits.
+
+**Playtest.** In [Murky Humid Bayou](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp/murky/humid/bayou/narration/1), compare visits 1, 2 and 3. Try [Hushed Mossy Glade](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#forest/hushed/mossy/glade/narration/1) and [Restless Dusty Reach](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#plains/restless/dusty/reach/narration/1). Change one word while holding the visit number fixed. The Workshop faces north at the arrival tile and simulates the first six visits without touching an adventure.
+
+**Footsteps and LOOK.** Some ordinary cells deserve silence. Mix quiet stretches with short travel lines, local observations and the occasional small moment. A silent step still moves the adventurer, updates the map and changes the vista. Never suppress navigation feedback, discoveries, passages or encounters. LOOK always answers and keeps its directional information. When observing a landmark, match details such as wax, flame and fungi to its actual portrait.
+
+**Peculiarities.** Aim for six to nine possibilities per biome. Derive them from the destination, independently of the traveler. They can appear in observations and inspire a nickname or a future adventure. Leave mechanical consequences for later.
 
 ## The journey that closes v0.5
 

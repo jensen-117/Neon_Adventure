@@ -227,7 +227,6 @@ export const BIOMES = {
     framing: 'panoramic',
     sceneId: 'plains',
     poiPool: ['wild_camp', 'warrens', 'merchant_train'],
-    arriveText: 'The wheel hums. A warm wind combs the Sunlit Plains. At your feet, the return rune glows between the grass stems.',
     stepLines: [
       'Tall spring grass parts around your boots under drifting clouds.',
       'Sunlight glides across rolling bands of golden meadow.',
@@ -244,7 +243,6 @@ export const BIOMES = {
     framing: 'panoramic',
     sceneId: 'forest',
     poiPool: ['old_growth', 'enchanted_copse', 'warrens', 'merchant_train'],
-    arriveText: 'You step into the cool shade of the Deep Forest. A pine needle drifts down and lands on the glowing return rune.',
     stepLines: [
       'Layered boughs filter daylight into shifting green bands.',
       'Pine needles and dark loam muffle every footstep.',
@@ -261,7 +259,6 @@ export const BIOMES = {
     framing: 'panoramic',
     sceneId: 'swamp',
     poiPool: ['great_cypress', 'blight_mire', 'wisp_fen', 'merchant_train'],
-    arriveText: 'Your boots sink into the soft earth of the Peat Swamps. A frog blinks at you from the rim of the return rune.',
     stepLines: [
       'Shallow dark water ripples around knobby cypress knees.',
       'Low mist drifts between moss-draped boughs and sunken logs.',

@@ -1,3 +1,4 @@
+import { arrival } from './narration.js';
 import { createIris, DORMANT, TUNING, ALIGNED, CROSSING } from './aperture.js';
 import { annotate, limitFor, siteName } from './journal.js';
 import { createGate } from './gate.js';
@@ -578,16 +579,13 @@ function activateRuneDeployment(address) {
   clearLog();
 
   renderConsole();
-  const { name, arriveText } = deployed.biome;
   appendRule(address.name.toUpperCase());
-  const at = arriveText.indexOf(name);
   appendLog({
     prefix: '»',
     variant: 'biome',
-    segments: at < 0 ? [arriveText] : [
-      arriveText.slice(0, at),
-      { text: name, className: 'fx-highlight' },
-      arriveText.slice(at + name.length),
+    segments: [
+      { text: deployed.biome.name, className: 'fx-highlight' },
+      ' · '+arrival(address,state.world.regions[address.key].visits),
     ],
   });
 }

@@ -19,10 +19,16 @@ with sync_playwright() as pw:
     assert p.locator("section button").count()==9
     murky=frame("#vista")
     defaults={}
+    arrivals={}
     for biome,name in [("plains","Golden Rolling Prairie"),("forest","Verdant Canopied Woods"),("swamp","Murky Humid Bayou")]:
         p.tap(f"[data-biome={biome}]")
         p.wait_for_function("title=>document.querySelector('h1').textContent===title",arg=name)
         defaults[biome]=frame("#vista")
+        p.select_option("#scene","narration")
+        arrivals[biome]=p.inner_text("#passage")
+        assert "return rune" in arrivals[biome]
+        assert frame("#vista")==defaults[biome]
+        p.select_option("#scene","")
         assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
         assert p.evaluate("Array.from(document.querySelectorAll('section button')).every(b=>b.scrollWidth<=b.clientWidth)")
         assert p.evaluate("new Set(Array.from(document.querySelectorAll('section canvas'),c=>c.toDataURL())).size===9")
@@ -32,6 +38,21 @@ with sync_playwright() as pw:
             assert p.evaluate("new Set(Array.from(document.querySelectorAll('section canvas'),c=>c.toDataURL())).size")==count
             assert p.evaluate("Array.from(document.querySelectorAll('section button')).every(b=>b.scrollWidth<=b.clientWidth)")
     assert frame("#vista")==murky
+    p.tap("#turn")
+    p.select_option("#scene","narration")
+    assert frame("#vista")==murky
+    p.select_option("#level",index=2)
+    assert "smaller frog" in p.inner_text("#passage")
+    assert p.url.endswith("/bayou/narration/3")
+    p.reload()
+    p.wait_for_selector("#passage")
+    assert "smaller frog" in p.inner_text("#passage")
+    p.get_by_text("Geography",exact=True).tap()
+    p.get_by_text("Slough",exact=True).tap()
+    assert "crooked channel" in p.inner_text("#passage")
+    p.select_option("#scene","")
+    p.goto(url+"/docs/swamp.html#swamp")
+    p.wait_for_function("()=>document.querySelector('h1').textContent==='Murky Humid Bayou'")
     p.get_by_text("Eerie", exact=True).tap()
     eerie=frame("#vista")
     assert murky!=eerie
@@ -78,6 +99,7 @@ with sync_playwright() as pw:
     for biome in ("plains","forest"):
         keys("Enter","w","Enter")
         assert frame("#viewport-canvas")==defaults[biome],biome
+        assert arrivals[biome] in p.inner_text("#log .log-entry--biome")
         keys("p","s","Enter","Enter","s")
     keys("Enter","a","w","Enter")
     assert frame("#viewport-canvas")==eerie

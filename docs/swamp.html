@@ -17,6 +17,8 @@ button,select { border:1px solid #69675d; font:inherit; color:inherit; backgroun
 select:focus-visible,button:focus-visible { outline:2px solid #ffd175 }
 nav button { min-height:44px; flex:1; font-size:clamp(11px,3.4vw,14px) }
 #controls { margin-top:7px }
+#passage { margin:10px 0 2px; padding:6px 10px; border-left:3px solid #82cbba; line-height:1.5; background:#101916 }
+#passage strong { color:#98efda }
 #views { display:flex; gap:6px; margin-top:8px }
 select { height:42px; min-width:0; font-size:13px; flex:1 }
 #scene { flex:1.65 }
@@ -38,10 +40,11 @@ small { color:#b1b6a9; display:block; margin-top:12px; line-height:1.5 }
 </nav>
 <div id="views">
   <select id="scene" aria-label="Scene"></select>
-  <select id="level" aria-label="Landmark level" hidden></select>
+  <select id="level" aria-label="Level, Gate state or visit" hidden></select>
 </div>
 <h1 aria-live="polite"></h1>
 <canvas id="vista" width="96" height="48"></canvas>
+<div id="passage" aria-live="polite" hidden><strong></strong><span></span></div>
 <nav aria-label="View controls" id="controls">
   <button id="crossing" hidden>Preview crossing</button><button id="sample" hidden>Variation 1</button><button id="turn">Turn · N</button><button id="motion">Pause</button><button id="step">Step</button><button id="reset" title="Return to the starting cell">F6 ↺</button>
 </nav>
@@ -50,10 +53,11 @@ small { color:#b1b6a9; display:block; margin-top:12px; line-height:1.5 }
 </nav>
 <p></p>
 <section aria-label="Rune previews"></section>
-<small>Choose a ring, then tap a thumbnail to change that word. The link remembers your runes, scene, variation and level.</small>
+<small>Choose a ring, then tap a thumbnail to change that word. The link remembers your runes and preview settings.</small>
 <small id="help"></small>
-<small>These are art samples. The Workshop never opens your adventure or reveals where landmarks are.</small>
+<small>These are previews. The Workshop never opens your adventure or reveals where landmarks are.</small>
 <script type="module">
+import {arrival} from '../narration.js';
 import {createIris,gateView,CROSSING} from '../aperture.js';
 import {createVistaRenderer} from '../vistas.js';
 import {landscape,portrait,portraitTypes,sampleCount} from '../landscape.js';
@@ -63,6 +67,7 @@ import {OVERWORLD_SIZE,getBiome,getPoi} from '../engine.js';
 const scene=document.querySelector('#scene');
 const level=document.querySelector('#level');
 const sample=document.querySelector('#sample');
+const passage=document.querySelector('#passage');
 const crossing=document.querySelector('#crossing');
 const iris=createIris();
 let across=false, animation=null;
@@ -88,7 +93,7 @@ const views=Array.from({length:9},(_,index)=>{
   button.append(canvas,label);
   const view={button,label,paint:createVistaRenderer(canvas)};
   button.onclick=()=>{
-    if(scene.value && scene.value!=='rune_gate' && ring===2) variant=index;
+    if(portraitTypes.includes(scene.value) && ring===2) variant=index;
     else current=view.address;
     update();
   };
@@ -99,7 +104,7 @@ function renderMain() {
   const selected=active.find(v=>v.selected);
   if(scene.value!=='rune_gate') {
     iris.reset();
-    draw(selected.scene,36*facing,0,tick);
+    draw(selected.scene,scene.value==='narration' ? 0 : 36*facing,0,tick);
     return;
   }
   const stage=across ? CROSSING : level.selectedIndex;
@@ -110,7 +115,7 @@ function renderMain() {
   draw(across && !iris.moving ? view.destination : view,0,0,tick);
 }
 function render() {
-  for(const v of active) v.paint(v.scene,36*facing,0,tick);
+  for(const v of active) v.paint(v.scene,scene.value==='narration' ? 0 : 36*facing,0,tick);
   renderMain();
 }
 function position() {
@@ -119,9 +124,10 @@ function position() {
   turn.textContent='Turn · '+'NESW'[facing];
   reset.textContent=String.fromCharCode(65+x)+(y+1)+' ↺';
   for(const v of active) {
-    v.scene=scene.value==='rune_gate' ? gateView(v.address,level.selectedIndex) : scene.value
-      ? portrait(v.address.key,scene.value,null,level.selectedIndex,v.variant)
-      : landscape(v.address.key,x,y);
+    if(scene.value==='narration') v.scene=landscape(v.address.key,5,5);
+    else if(scene.value==='rune_gate') v.scene=gateView(v.address,level.selectedIndex);
+    else if(scene.value) v.scene=portrait(v.address.key,scene.value,null,level.selectedIndex,v.variant);
+    else v.scene=landscape(v.address.key,x,y);
   }
   render();
 }
@@ -135,9 +141,15 @@ function refresh() {
   crossing.textContent='Preview crossing';
   if(across) iris.reset();
   across=false;
-  const landmark=Boolean(scene.value) && !gate;
+  const reading=scene.value==='narration';
+  passage.hidden=!reading;
+  if(reading) {
+    passage.querySelector('strong').textContent=getBiome(biome).name;
+    passage.querySelector('span').textContent=' · '+arrival(current,level.selectedIndex+1);
+  }
+  const landmark=portraitTypes.includes(scene.value);
   const comparing=landmark && ring===2;
-  for(const button of [turn,step,reset]) button.hidden=landmark || gate;
+  for(const button of [turn,step,reset]) button.hidden=Boolean(scene.value);
   level.hidden=level.options.length===1;
   sample.hidden=!landmark;
   sample.textContent='Variation '+(variant+1)+' / '+sampleCount+' ↻';
@@ -146,7 +158,7 @@ function refresh() {
     ? '1–2 · Fungi   3 · Amber   4 · Half-lit   5 · Spent   6 · Blue flame'
     : 'Compare the same setting across six designs.';
   document.querySelector('p').textContent=comparing ? comparison : words[ring].hint;
-  document.querySelector('#help').textContent=gate ? 'Choose Dormant, Tuning or Aligned to see the iris. The view faces north at F6.' : landmark
+  document.querySelector('#help').textContent=reading ? 'Choose a visit to hear another arrival at F6. These visits are simulated.' : gate ? 'Choose Dormant, Tuning or Aligned to see the iris. The view faces north at F6.' : landmark
     ? 'Choose Variations to compare designs. Geography stays outdoors. Switch to Landscape to change it.'
     : 'Turn and step to sample scenery. Tap the coordinate to return to F6.';
   const options=comparing ? Array.from({length:sampleCount}) : suites[biome][ring];
@@ -163,6 +175,7 @@ function refresh() {
   position();
 }
 function addressLink(key,type=scene.value) {
+  if(type==='narration') return '#'+key+'/narration/'+(level.selectedIndex+1);
   return '#'+key+(type ? '/'+type+'/'+(variant+1)+'/'+level.selectedIndex : '');
 }
 function update() {
@@ -170,9 +183,14 @@ function update() {
   refresh();
 }
 function available(biome) {
-  return ['rune_gate',...portraitTypes.filter(id=>getBiome(biome).poiPool.includes(id))];
+  return ['rune_gate','narration',...portraitTypes.filter(id=>getBiome(biome).poiPool.includes(id))];
 }
 function setLevels(requested) {
+  if(scene.value==='narration') {
+    level.replaceChildren(...Array.from({length:6},(_,i)=>new Option('Visit '+(i+1))));
+    level.selectedIndex=Number.isInteger(requested) && requested>=0 && requested<6 ? requested : 0;
+    return;
+  }
   if(scene.value==='rune_gate') {
     level.replaceChildren(...['Dormant','Tuning','Aligned'].map(name=>new Option(name)));
     level.selectedIndex=[0,1,2].includes(requested) ? requested : 2;
@@ -189,10 +207,11 @@ function showBiome() {
   const [id,,,,type,number,floor]=parts;
   current=parseAddress(parts.slice(0,4).join('/')) ?? parseAddress(Object.hasOwn(defaults,id) ? defaults[id] : defaults.swamp);
   const types=available(current.biome);
-  scene.replaceChildren(new Option('Landscape',''),...types.map(k=>new Option(k==='rune_gate' ? 'Rune Gate' : getPoi(k).name,k)));
+  scene.replaceChildren(new Option('Landscape',''),...types.map(k=>new Option(k==='rune_gate' ? 'Rune Gate' : k==='narration' ? 'Narration' : getPoi(k).name,k)));
   scene.value=types.includes(type) ? type : '';
   variant=Number.isInteger(+number) && +number>=1 && +number<=sampleCount ? +number-1 : 0;
-  setLevels(Number(floor));
+  if(scene.value==='narration') variant=0;
+  setLevels(scene.value==='narration' ? Number(number)-1 : Number(floor));
   ring=0;
   refresh();
 }
