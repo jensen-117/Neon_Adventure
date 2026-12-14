@@ -1,6 +1,6 @@
 # v0.6 · Wilderness & Dressing
 
-**Batches A, B and D5a approved · D5b built · phone review pending** · [Beat 0](BEAT_0.md#v06--wilderness--dressing) · [The World](RELEASE_0_5.md) · [Working ledger](LEDGER.md)
+**Batches A and B, D5a and D5b approved · D5c built · phone review pending** · [Beat 0](BEAT_0.md#v06--wilderness--dressing) · [The World](RELEASE_0_5.md) · [Working ledger](LEDGER.md)
 
 A little bell sounds in the reeds. LOOK catches a wheel creaking to the west. The driver has patched a hole in the canvas with a piece of bark.
 
@@ -116,7 +116,40 @@ In Verdant Canopied Glade, walk three north to F3. Step north once inside and LO
 
 New progress writes format 5. Formats 1–4 remain readable. A first entry pins both depths to the same layout. A previously entered site keeps its old floors, including any depth the player has yet to reach. Keep a prior export for use with an older build.
 
-Run `node --test tests/forest-sites.mjs` and, against a local server, `python tests/forest.py`. Pause for phone review before D5c.
+Run `node --test tests/forest-sites.mjs` and, against a local server, `python tests/forest.py`.
+
+## D5c · A Whistle and a Wet Sock
+
+[Warm the slate](docs/floor.html#swamp/murky/humid/marsh@7,2/1) · [Follow the ticking](docs/floor.html#swamp/murky/humid/bog@0,2/1) · [Meet two Swamp residents](NATURAL_HISTORY.md)
+
+### Blight Mire
+
+1. **The Hissing Ridge.** From the entry walk two north. LOOK points west to the forked vent. On a quiet visit the steam escapes straight up. Elsewhere a jet blocks the ridge. Turn the hood to warm a slate shelf or send the steam through a hollow bone. Either clears the passage. You can switch between the two as often as you like.
+2. **The Cinder Bed.** Look for the orange lizard from the travel log. The emberback has a use for either kind of plumbing. Offer it a hand, watch for a local reply and explore the hollow to the north. In some Mires the audience is larger than you might expect.
+
+### Wisp Fen
+
+1. **The Ticking Ford.** LOOK at the lights and use ACT to test one. Compass directions are absolute. A drip ticks on stone and splashes in water. One bad guess leaves you where you stood with a wet boot and a useful bearing. Find the slab and it settles level for the rest of this adventure.
+2. **The Six Footprints.** A memorable Fen asks you to read a second clue. Follow the strider that left wet footprints on something solid. Each depth has its own answer and its own state. Quiet Fens have both crossings open, involved ones ask only the first question.
+3. **The Lantern Court.** Lend a finger to a wisp trying to board a water strider. Look for your passenger among the nine lights to the north. The encounter is optional.
+
+### Rules of the walk
+
+- Both surface signals carry three cardinal steps. Every clue is readable without motion or audio. No timing, damage, inventory or new controls.
+- Courtesy Frogs, Sleeping Islands and Dry Rain can affect the emberback. Glass Reeds, Late Reflection, The Uninvited and Square Bubbles can answer the ferry. Watching is repeatable and grants no regional discovery.
+- The Workshop list includes three versions of each visit and four regional stops. The inspector gives away the answers. A direct jump to a lower floor solves only the necessary crossings in the disposable walk.
+- Format 6 reads formats 1–5. First entry pins the whole site. Keep a previous export for an older build. A D5b adventurer standing where a new Fen has deep water retains open floors throughout that site.
+
+| Newly entered sites | Simple | Involved | Memorable | Total |
+| --- | ---: | ---: | ---: | ---: |
+| Blight Mire | 691 | 504 | 214 | 1,409 |
+| Wisp Fen | 554 | 393 | 163 | 1,110 |
+
+### Two short trips
+
+From the rune in **Murky Humid Marsh**, walk three north and two east to H3. Compare the whistle and the shelf on two visits. In **Murky Humid Bayou**, face south at the rune and walk three steps to F9. Try working out the crossing with MAP closed. For another test, visit A3 in **Murky Humid Bog**.
+
+Run `node --test tests/marsh-sites.mjs` and, against a local server, `python tests/marsh.py`. Pause here for phone review before the D6 journeys.
 
 ## Give each place its own verb
 

@@ -125,7 +125,63 @@ export function createMarshArt({dot,bar,disc,strand,noise,dither}) {
     }
   }
 
-  function mire(site,region,t) {
+  const ember=[[100,30,17],[182,52,13],[249,110,21],[255,179,54],[255,239,148]];
+  function emberback(t,greeted) {
+    // A coiled tail, a breathing flank and one forefoot raised in greeting.
+    const up=sin(t*.55)>0?1:0;
+    for(let y=0;y<9;y++) bar(22+abs(y-4)*2,34+y,52-abs(y-4)*4,y<5?crust:ash);
+    for(let i=0;i<34;i++) {
+      const x=27+i,y=round(32+sin(i*.19+t*.13)*(4-i*.10));
+      const r=floor(i/10);
+      disc(x,y,r+1,ember[0]);
+      disc(x,y-1,r,ember[2]);
+    }
+    for(let y=-5;y<=5;y++) {
+      const w=round(12*Math.sqrt(1-(y/5.2)**2));
+      bar(48-w,30+y-up,2*w,ember[y<-2?3:y<3?2:1]);
+    }
+    for(let j=0;j<4;j++) disc(41+j*4,29-j%2-up,1,ember[0]);
+    const paw=greeted?21+up:36;
+    for(let i=0;i<8;i++) {
+      disc(44-i,32+i,1,ember[2]);
+      disc(54-i,30+round((paw-30)*i/7),1,ember[3]);
+    }
+    for(let i=-2;i<=2;i++) {
+      dot(47+i,paw+(greeted?-2:2)+(greeted?1:-1)*floor(abs(i)/2),ember[4]);
+      dot(37+i,40+(i%2),ember[3]);
+    }
+    disc(60,25-up,7,ember[1]);
+    disc(60,24-up,6,ember[2]);
+    disc(66,26-up,4,ember[3]);
+    bar(60,28-up,10,ember[0]);
+    disc(61,22-up,3,ember[0]);
+    if(t%19!==15) {
+      disc(61,22-up,2,ember[4]);
+      bar(61,22-up,2,pitch); dot(61,21-up,ice);
+    }
+    dot(68,25-up,ember[0]);
+  }
+  function skater(t,ferry) {
+    const x=48+round(4*sin(t*.22)),y=31+round(sin(t*.44));
+    for(const side of [-1,1]) for(let leg=-1;leg<=1;leg++) {
+      const end=x+side*(leg===0?23:15),row=y+leg*6+4;
+      for(let i=0;i<21;i++){
+        const px=x+round((end-x)*i/20),py=y+round((row-y)*i/20-6*sin(PI*i/20));
+        dot(px,py+1,midnight); dot(px,py,fire[1]);
+      }
+      bar(end-3,row,7,jade);bar(end-1,row,3,ferry?ember[4]:ice);
+    }
+    disc(x,y,4,midnight);
+    for(const s of [-1,1]) {
+      disc(x+3*s,y-3,2,jade);dot(x+3*s,y-4,ice);
+    }
+    if(ferry) {
+      disc(x,y-7,3,ember[3]);disc(x,y-7,2,ice);
+      bar(x-1,y-10,2,ember[4]);
+    } else wisp(x+14,19,2,t,ember[3]);
+  }
+
+  function mire(site,region,t,story) {
     const {level,side,design,detail}=site;
     backdrop(site,region,t,false);
     snag(site,false,t);
@@ -159,6 +215,19 @@ export function createMarshArt({dot,bar,disc,strand,noise,dither}) {
       vent(center+16,30,17,t+12);
       vent(center,35,27,t+detail);
     }
+    if(story?.id==='vent') {
+      const dir=story.steam==='bone'?1:story.steam==='shelf'?-1:0;
+      disc(48,32,8,ash);disc(48,31,6,crust);disc(48,31,4,pitch);
+      for(let i=0;i<16;i++) {
+        const h=(i+t)%16;
+        disc(48+dir*h+round(sin(h*.7+t*.5)),31-h,1+floor(h/6),sulfur[4-floor(h/4)]);
+      }
+    }
+    if(story?.id==='lizard') emberback(t,story.hand);
+    if(story?.id==='nest'&&story.rare) for(let i=0;i<6;i++) {
+      const y=35+round(2*sin(i+t*.4));
+      disc(32+i*6,y,3,ember[2]);bar(31+i*6,y-1,2,pitch);
+    }
     reeds(site,region,t,false);
   }
 
@@ -183,7 +252,7 @@ export function createMarshArt({dot,bar,disc,strand,noise,dither}) {
     }
   }
 
-  function fen(site,region,t) {
+  function fen(site,region,t,story) {
     const {level,design,detail,side}=site;
     const color=fire[design];
     backdrop(site,region,t,true);
@@ -214,7 +283,7 @@ export function createMarshArt({dot,bar,disc,strand,noise,dither}) {
       }
       wisp(axis+round(sin(t*.2)*2),17+round(sin(t*.35)),3,t,color);
     } else {
-      const count=[3,4,2][level];
+      const count=story?.id==='probe'?0:[3,4,2][level];
       for(let i=0;i<count;i++) {
         const span=level===2 ? 11+round(6*cos(t*.17)) : level===1 ? 13 : 17;
         const x=axis+round((i-(count-1)*.5)*span+sin(t*.24+i+design)*3);
@@ -222,6 +291,23 @@ export function createMarshArt({dot,bar,disc,strand,noise,dither}) {
         wisp(x,y,level===1 && i%2 ? 1 : 2,t,color);
       }
     }
+    if(story?.id==='probe') {
+      for(const dir of [-1,1]) {
+        const x=48+dir*16;
+        wisp(x,16,3,t,fire[4]);
+        if((dir<0)===(story.side==='west')) {
+          bar(x-6,32,13,ash);bar(x-5,31,11,jade);bar(x-3,30,7,ice);
+          dot(x,24+t%6,ice);
+        } else {
+          const r=2+t%6;
+          bar(x-r,32,2,ice);bar(x+r,32,2,ice);
+        }
+      }
+    }
+    if(story?.id==='ford') {
+      for(let j=0;j<5;j++) bar(40-j,31+j,17+j*2,j===0?ice:j<3?jade:midnight);
+    }
+    if(story?.id==='strider') skater(t,story.ferry);
     reeds(site,region,t,true);
   }
 

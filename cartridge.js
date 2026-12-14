@@ -1,3 +1,4 @@
+import {isMarsh,validMarsh} from './marsh-sites.js';
 import {isGrove,validForest} from './forest-sites.js';
 import {validCamp} from './camp.js';
 import {validBurrow} from './warrens.js';
@@ -12,8 +13,8 @@ import { interact, deployToBiome, enterPoiOrDeeper, getBiome, getFrameTitle, get
 
 // v1 charts without an interior version are the original open squares.
 // Reading an old cartridge is lossless. New progress uses the new format.
-export const FORMAT = 5;
-export const supported = format => format===1 || format===2 || format===3 || format===4 || format===FORMAT;
+export const FORMAT = 6;
+export const supported = format => format===1 || format===2 || format===3 || format===4 || format===5 || format===FORMAT;
 export const SLOT_COUNT = 3;
 
 export function locationOf(save) {
@@ -58,7 +59,7 @@ function verifyChart(key, chart, world, format) {
   const [region, site, extra] = key.split('@');
   check(extra === undefined && Object.hasOwn(world.regions,region));
   const inside = site !== undefined;
-  check(chart.layoutVersion===undefined || (inside && [2,3,4,5].includes(chart.layoutVersion) && chart.layoutVersion<=format));
+  check(chart.layoutVersion===undefined || (inside && [2,3,4,5,6].includes(chart.layoutVersion) && chart.layoutVersion<=format));
   const size = inside ? 5 : 10;
   const entry = inside ? '2,4' : '5,5';
   const pool = getBiome(region.split('/')[0]).poiPool;
@@ -79,6 +80,7 @@ function verifyChart(key, chart, world, format) {
   check(visited.length <= size*size && new Set(visited).size === visited.length);
   check(visited.every(c => typeof c === 'string' && /^\d,\d$/.test(c) && c[0] < size && c[2] < size));
   const identity={key,poiId:type,layoutVersion:chart.layoutVersion,changes};
+  if(chart.layoutVersion===6) check(validMarsh(identity,visited,world));
   if(chart.layoutVersion===5) check(validForest(identity,visited,world));
   if(chart.layoutVersion===4) {
     check(type==='wild_camp'||type==='warrens');
@@ -104,7 +106,7 @@ function verifyChart(key, chart, world, format) {
     const cell = x+','+y;
     check(validIndex(x,size) && validIndex(y,size) && !used.has(cell));
     used.add(cell);
-    if(isGrove(identity)&&feature==='poi_deeper') check(x===2 && y===0);
+    if((isMarsh(identity)||isGrove(identity))&&feature==='poi_deeper') check(x===2 && y===0);
     if(isTree(identity) && feature==='poi_deeper') check(x===2 && y===stairRow(identity));
     if (inside) check(!solid(identity,x,y) && poi === type && feature === (cell === entry ? 'poi_exit' : 'poi_deeper'));
     else if (cell === entry) check(poi === null && feature === 'return_gate');

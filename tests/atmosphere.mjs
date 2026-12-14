@@ -1,3 +1,4 @@
+import {footing} from '../marsh-sites.js';
 import {interact} from '../engine.js';
 import { landscape } from "../landscape.js";
 import { createHash } from 'node:crypto';
@@ -209,7 +210,7 @@ test('landmark designs and terrain render distinctly with outdoor geography excl
 
 test('Landmarks keep their identity through entry, descent and retreat',async()=>{
   const {turnLeft,turnRight,retreatLayer}=await import('../engine.js');
-  const actions={S:s=>interact(s,'sound'),F:moveForward,E:enterPoiOrDeeper,L:turnLeft,R:turnRight,U:turn180,B:retreatLayer};
+  const actions={P:s=>interact(s,footing(s.stack.at(-1))),S:s=>interact(s,'sound'),F:moveForward,E:enterPoiOrDeeper,L:turnLeft,R:turnRight,U:turn180,B:retreatLayer};
   const draw=renderer();
   for(const [id,path,steps,key=defaults.swamp] of [
     ['old_growth','RFF',['E','FFFFE'],defaults.forest],
@@ -218,8 +219,8 @@ test('Landmarks keep their identity through entry, descent and retreat',async()=
     ['wild_camp','FFLF',['E'],defaults.plains],
     ['warrens','FFFFFLFFF',['E','LFRFFFFRFFFE'],defaults.forest],
     ['warrens','FFFF',['E','LFRFFFFE'],'plains/sunlit/grassy/prairie'],
-    ['blight_mire','FFFFFLF',['E','FFFRFFE']],
-    ['wisp_fen','UFFF',['E','FFFFE','FFFRFFE']]
+    ['blight_mire','FFFFFLF',['E','FFFFE']],
+    ['wisp_fen','UFFF',['E','FFPFFE','FFFFE']]
   ]) {
     let s=cross(key);
     const walk=route=>{for(const k of route) s=actions[k](s).state;};

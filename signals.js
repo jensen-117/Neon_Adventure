@@ -7,6 +7,16 @@ const voices={
     near:'Harness bells jingle. A wooden wheel creaks.',
     listen:'Three bells, then the creak of a wheel',
   },
+  blight_mire:{
+    far:3, distant:'A low hiss dies away.',
+    near:'Something spits and bubbles. A long hiss follows.',
+    listen:'Pitch bubbles and steam hisses',
+  },
+  wisp_fen:{
+    far:3, distant:'A faint ticking rises from the water.',
+    near:'Water ticks on stone, then splashes into a pool.',
+    listen:'Water ticks against stone',
+  },
   great_cypress:{
     far:5, distant:'You catch the hollow murmur of running water.',
     near:'Water rushes inside something wooden. A very large something.',

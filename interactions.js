@@ -1,3 +1,4 @@
+import {marshSite} from './marsh-sites.js';
 // Each landmark describes its objects and resolves choices into effects.
 // Only the engine commits those effects to a chart or navigation stack.
 import {cypress} from './cypress.js';
@@ -5,7 +6,7 @@ import {camp} from './camp.js';
 import {warrens} from './warrens.js';
 
 import {forestSite} from './forest-sites.js';
-const sites=[cypress,camp,warrens,forestSite];
+const sites=[cypress,camp,warrens,forestSite,marshSite];
 const definition=f=>sites.find(s=>s.matches(f));
 export function objectAt(world,f,x=f.x,y=f.y) {
   return definition(f)?.objectAt(world,f,x,y);

@@ -1,3 +1,4 @@
+import {isMarsh,marshArt} from './marsh-sites.js';
 import {isGrove,forestArt} from './forest-sites.js';
 import {objectAt,resolve} from './interactions.js';
 export {interaction} from './interactions.js';
@@ -200,7 +201,7 @@ export function generatePoiFrame(biomeId, poiId, siteKey, page = 1, version = la
   }
 
   if (page < totalPages && farCandidates.length > 0) {
-    const pick = isGrove(identity)?{x:2,y:0}:isTree(identity) ? {x:2,y:stairRow(identity)} : farCandidates[Math.floor(createRng(seed)() * farCandidates.length)];
+    const pick = (isMarsh(identity)||isGrove(identity))?{x:2,y:0}:isTree(identity) ? {x:2,y:stairRow(identity)} : farCandidates[Math.floor(createRng(seed)() * farCandidates.length)];
     grid[pick.y][pick.x].feature = 'poi_deeper';
   }
 
@@ -307,6 +308,7 @@ export function getViewportScene(state) {
       : {sceneId:poi.sceneId,framing:poi.framing,atmosphere:atmosphere(state.address.key)};
     return {
       ...art, theme:biome.theme,
+      ...(isMarsh(frame)?{marsh:marshArt(state.world,frame)}:{}),
       ...(isGrove(frame)?{forest:forestArt(state.world,frame)}:{}),
       ...(frame.layoutVersion===4?{object:objectAt(state.world,frame)?.id}:{}),
       ...(isTree(frame)?{tree:treeState(state.world,frame.siteKey)}:{}),

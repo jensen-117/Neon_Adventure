@@ -1,3 +1,4 @@
+import {isMarsh,marshClosed,marshDetails,marshLegend,mire,footing} from '../marsh-sites.js';
 import {isGrove,forestDetails,curtain,melody} from '../forest-sites.js';
 import {objectAt} from '../interactions.js';
 import {residents} from '../camp.js';
@@ -97,7 +98,21 @@ function start(value) {
     const prefix=tail.startsWith('forest/')?'':'forest/verdant/';
     forest.append(new Option(label,prefix+tail+'/1'));
   }
-  select.append(forest,group);
+  const marsh=document.createElement('optgroup');
+  marsh.label='A Whistle and a Wet Sock';
+  for(const [label,tail] of [
+    ['Mire · Simple','murky/humid/bayou@4,0'],
+    ['Mire · Involved','murky/humid/marsh@6,9'],
+    ['Mire · Memorable','murky/humid/marsh@7,2'],
+    ['Fen · Simple','murky/humid/fen@0,3'],
+    ['Fen · Involved','murky/humid/bayou@5,8'],
+    ['Fen · Memorable','murky/humid/bog@0,2'],
+    ['Sleeping Islands','stagnant/mossy/quagmire@1,2'],
+    ['Dry Rain','murky/humid/quagmire@0,0'],
+    ['The Uninvited','squelching/sodden/slough@8,9'],
+    ['Late Reflection','stagnant/brackish/slough@3,0']
+  ]) marsh.append(new Option(label,'swamp/'+tail+'/1'));
+  select.append(marsh,forest,group);
   select.value=value;
   origin=select.value||address.key;
   select.value=origin;
@@ -114,6 +129,11 @@ function start(value) {
         state=moveForward(moveForward(state).state).state;
         state=interact(state,'drain').state;
       }
+      if(marshClosed(frame())) {
+        const steam=mire(frame());
+        approach({x:steam?1:2,y:2});
+        state=interact(state,steam?'shelf':footing(frame())).state;
+      }
       if(curtain(frame())) for(const flower of melody(site.siteKey)) {
         approach({x:flower.at%5,y:2});
         state=interact(state,'sound').state;
@@ -123,7 +143,7 @@ function start(value) {
   }
   $('reveal').checked=false;
   const intro=site?'You stand on the threshold. LOOK ahead, or step into the dark.':text(arrival);
-  message((isGrove(frame())||isTree(frame())||isCamp(frame())||isBurrow(frame()))?text(narrator.transition({state,kind:'enter_poi'})):intro);
+  message((isMarsh(frame())||isGrove(frame())||isTree(frame())||isCamp(frame())||isBurrow(frame()))?text(narrator.transition({state,kind:'enter_poi'})):intro);
   render();
 }
 function message(line) {
@@ -174,7 +194,7 @@ function render() {
   const item=objectAt(state.world,f);
   const flags=treeState(state.world,f.siteKey);
   const who=isCamp(f)?residents(f.siteKey):null;
-  const info=isGrove(f)?forestDetails(state.world,f):isTree(f)?[
+  const info=isMarsh(f)?marshDetails(state.world,f):isGrove(f)?forestDetails(state.world,f):isTree(f)?[
     'Pool · '+(flags.drained?'Low':'High'),
     'Minnow · '+(flags.rescued?'Rescued':flags.drained?'Stranded':'Swimming'),
     'Ladder · '+(flags.ladder?'Lowered':'Folded'),
@@ -185,9 +205,9 @@ function render() {
     'Stone · '+(state.world.charts[f.siteKey+'/1'].changes.stone?'shifted':'in place'),
     'Nursery · '+(state.world.charts[f.siteKey+'/2']?.changes.meal??'undisturbed')
   ]:[];
-  if(isGrove(f)||who||isBurrow(f)) info.unshift('Visit · '+activity(f.siteKey));
+  if(isMarsh(f)||isGrove(f)||who||isBurrow(f)) info.unshift('Visit · '+activity(f.siteKey));
   $('objects').textContent=['Here · '+(item?.name??'No object'),...info,'Restart clears this entire walk.'].join('\n');
-  $('legend').innerHTML=isGrove(f)?(f.poiId==='old_growth'?'~ Thread　◎ Linked log　◁ Back':'L Low　M Middle　H High　× Closed'):who?'▲ Tent　⚑ Sign　= Laundry　◁ Back':isTree(f)?'<i class="clay"></i> Wood　≈ Water　◁ Back　↑ Climb':f.poiId==='warrens'
+  $('legend').innerHTML=isMarsh(f)?marshLegend(f):isGrove(f)?(f.poiId==='old_growth'?'~ Thread　◎ Linked log　◁ Back':'L Low　M Middle　H High　× Closed'):who?'▲ Tent　⚑ Sign　= Laundry　◁ Back':isTree(f)?'<i class="clay"></i> Wood　≈ Water　◁ Back　↑ Climb':f.poiId==='warrens'
     ? '<i class="clay"></i> Clay <i class="bar"></i> Brace　◁ Back　↓ Deeper'
     : inside?'◁ Threshold　↑ ↓ Passage':'❂ Return rune　·　◇ Landmark';
 }
@@ -263,7 +283,7 @@ window.addEventListener('hashchange',load);
 load();
 
 window.setInterval(()=>{
-  if(document.hidden||reduced.matches||!isGrove(frame())) return;
+  if(document.hidden||reduced.matches||(!isGrove(frame())&&!isMarsh(frame()))) return;
   tick++;
   draw(frame());
 },200);

@@ -56,6 +56,24 @@ Bellcup hangs low and sounds low. Glassreed takes the middle part. Starbell is h
 
 On my second visit I sang a low note and heard it sung back to me. I stopped. We both waited. I have rarely felt so responsible for the success of a concert.
 
+## The emberback
+
+**Range** · Blight Mire. Preferably the very patch of slate on which you meant to put the kettle.
+
+This is the little orange lizard one sees with its toes spread wide on the hottest ground in the Mire. It will give you a foot if you offer it a hand. I have a print in my notebook with six marks. On closer acquaintance I find that it likes to press its nose to the page.
+
+A hollow bone over a steam vent makes a serviceable whistle. I once spent an afternoon tuning one by ear. Each time I made a small adjustment, the emberback made a small adjustment. By teatime we had exchanged notes entirely.
+
+## The lantern strider
+
+**Range** · Still water under the lights of Wisp Fen.
+
+Count the dimples. Six and a light means a passenger. Six alone means the boat is available. I have never seen a strider take two fares.
+
+A strider stepping out of the pool leaves six small dots on the stone. It dries its feet in pairs. An impatient wisp will attempt to board at this stage and occasionally finds itself traveling upside down.
+
+**A matter of etiquette.** If you offer a finger as a gangplank, wait for the little vessel to clear the dock before scratching your nose.
+
 ## Of uncertain classification
 
 A kettle with two little brass feet has been reported in several camps. Someone ought to establish whether it was the same kettle.
@@ -76,3 +94,5 @@ Keep the observations above separate from explanations. A naturalist can be mist
 | [The Traveling Kettle](docs/floor.html#plains/golden/rolling/prairie@4,3/1) | The crew, the tea and where to find the kettle on a return visit. |
 | [A silk repair](docs/floor.html#forest/verdant/canopied/woods@2,3/1) | The overlook remembers who tied the knot. |
 | [A Glasswing duet](docs/floor.html#forest/verdant/canopied/glade@5,2/1) | The stone remembers the phrase. The butterfly remembers your last note. |
+| [An answering whistle](docs/floor.html#swamp/murky/humid/marsh@7,2/1) | The hood directs the steam. The lizard remembers a hand. |
+| [The little ferry](docs/floor.html#swamp/murky/humid/bog@0,2/1) | Two crossings and one passenger each have their own memory. |

@@ -18,7 +18,10 @@ Entries start open unless marked decided or verified. Targets indicate a useful 
 - **D5a approved** at [5d6ab43](https://github.com/jensen-117/Neon_Adventure/commit/5d6ab430f8edcd31d6ba8f6e23b895de2f7b4b5d).
 - **D5b · Verified.** [Forest tests](tests/forest-sites.mjs) cover 6,086 floors, six orders, resets, return trips, linked log mouths and four regional tales. Format 5 reads formats 1–4. The [D5a export](tests/fixtures/d5a-forest.json) stands safely where a fresh site has roots.
 - **D5b · Phone-sized checks.** [Touch tests](tests/forest.py) exercise the Workshop, partial song reload, duet, silk, crawl and lighting at 320 and 390 pixels wide.
-- **Open · D5b phone review.** Can you follow the silk with LOOK and recover a half-finished tune after a break? Pause before D5c, Blight Mire and Wisp Fen.
+- **D5b approved** at [d334c47](https://github.com/jensen-117/Neon_Adventure/commit/d334c47651a28f60abad81c4d90ad67f47f99dc7).
+- **D5c · Verified.** [Swamp checks](tests/marsh-sites.mjs) survey 6,148 floors, test both vent settings, separate crossings, local replies and the ferry. Format 6 retains formats 1–5 including a [D5b Fen](tests/fixtures/d5b-fen.json) with a visitor on a future water tile.
+- **D5c · Phone-sized checks.** [Touch walks](tests/marsh.py) cover a cancelled action, a whistle, an emberback, two isolated Workshop jumps, a wet boot across reload and a passenger at 320 and 390 pixels wide.
+- **Open · D5c phone review.** Can the first light be read with the map closed? Does the second crossing feel distinct? Next comes D6, a fresh journey in each biome.
 - **Deferred · Audio.** Keep pitch, order, progress and replies legible in text when adding sound in a dedicated pass.
 
 ## v0.5 play check

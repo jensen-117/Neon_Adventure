@@ -99,7 +99,7 @@ test('v0.5 export from 6d5b7ca stands in future clay. F2 stays open across floor
   s=play(cross(prairie,e.returnToCity(s)),'RFFE');
   assert.ok(capacity(frame(s))<25);
   const saved=await unpack(pack(advance({...book,manual:book.current},snapshot(s,defaults))).blob);
-  assert.equal(saved.format,5);
+  assert.equal(saved.format,6);
   assert.equal(capacity(frame(saved.manual.state)),25);
   assert.equal(capacity(inspectChart(saved.current.state.world,prairie+'@5,1/2')),25);
   assert.equal(capacity(frame(saved.current.state)),capacity(frame(s)));
