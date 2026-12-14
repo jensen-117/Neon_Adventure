@@ -139,3 +139,51 @@ test('all four views share their overlap, including intermediate pans and the we
     }
   }
 });
+
+test('Cypress identity survives naming, ascent, export and withdrawal',async()=>{
+  const {turnLeft,retreatLayer}=await import('../engine.js');
+  const {annotate}=await import('../journal.js');
+  const {begin,snapshot}=await import('../cartridge.js');
+  const {pack,unpack}=await import('../transfer.js');
+  const walk=(state,path)=>[...path].reduce((s,k)=>
+    ({F:moveForward,E:enterPoiOrDeeper,L:turnLeft,B:retreatLayer}[k](s).state),state);
+  const f3=walk(cross(defaults.swamp),'FFF');
+  const c4=walk(f3,'LFFFLF');
+  const draw=renderer(), first=getViewportScene(f3);
+  const named=annotate(f3,defaults.swamp+'@5,2','nickname','Old Crooked');
+  assert.match(getViewportScene(named).title,/Old Crooked/);
+  assert.ok(draw(first).equals(draw(getViewportScene(named))));
+  assert.ok(!draw(first).equals(draw(getViewportScene(c4))));
+  const views=new Set();
+  let s=named;
+  for(const [level,route] of ['','E','FFFFE','FFFE'].entries()) {
+    s=walk(s,route);
+    const art=getViewportScene(s);
+    assert.deepEqual(art.portrait,{...first.portrait,level});
+    views.add(draw(art).toString('base64'));
+  }
+  assert.equal(views.size,4);
+  const copy=await unpack(pack(begin('David',snapshot(s,defaults))).blob);
+  assert.deepEqual(getViewportScene(copy.current.state),getViewportScene(s));
+  assert.ok(draw(first).equals(draw(getViewportScene(walk(copy.current.state,'BBB')))));
+});
+
+test('landmark designs and terrain render distinctly with outdoor geography excluded',async()=>{
+  const {portrait,portraitTypes,sampleCount}=await import('../landscape.js');
+  const draw=renderer();
+  for(const id of portraitTypes) {
+    for(const biome of id==='merchant_train' ? Object.keys(suites) : ['swamp']) {
+      for(let level=0;level<=(id==='merchant_train'?0:3);level++) {
+        const paint=(key,i)=>draw(portrait(key,id,null,level,i)).toString('base64');
+        const key=defaults[biome];
+        const variations=Array.from({length:sampleCount},(_,i)=>paint(key,i));
+        assert.equal(new Set(variations).size,sampleCount);
+        const change=(index,w)=>key.split('/').map((v,i)=>i===index?w.id:v).join('/');
+        for(const index of [1,2,3]) {
+          const shots=suites[biome][index-1].map(w=>paint(change(index,w),1));
+          assert.equal(new Set(shots).size,index===3 ? 1 : 9,[biome,id,level,index].join('/'));
+        }
+      }
+    }
+  }
+});

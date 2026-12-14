@@ -18,3 +18,14 @@ export function landscape(key,x,y) {
   };
   return {sceneId:region.biome,atmosphere:region,cell};
 }
+
+// A portrait follows the surface site through its floors. Workshop samples
+// supply a fixed design number and never need a region layout or discoveries.
+export const portraitTypes=['merchant_train','great_cypress'];
+export const sampleCount=6;
+export function portrait(key,sceneId,siteKey,level=0,sample=null) {
+  const seed=sample===null ? seedFor(siteKey,'portrait') : sample+(sample+1)*sampleCount;
+  const design=seed%sampleCount;
+  return {sceneId,framing:'cinched',atmosphere:atmosphere(key),
+    portrait:{design,level,side:design%2 ? -1 : 1,detail:Math.floor(seed/sampleCount)%13}};
+}

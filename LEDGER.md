@@ -1,6 +1,6 @@
 # Neon Adventure · Working ledger
 
-[Beat 0 design](BEAT_0.md) · Baseline [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · [The Machine](MACHINE.md) · v0.4 complete · [v0.5 The World](WORLD.md) · W6.2d.1 built
+[Beat 0 design](BEAT_0.md) · Baseline [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · [The Machine](MACHINE.md) · v0.4 complete · [v0.5 The World](WORLD.md) · W6.2e landmark playtest
 
 Entries start open unless marked decided or verified. Targets indicate a useful time to revisit an item. Keep IDs stable, link fixes to commits and record the check that passed. Add discoveries from play here.
 
@@ -27,7 +27,9 @@ Entries start open unless marked decided or verified. Targets indicate a useful 
 - [x] W6.2a–b Swamp workshop approved in play.
 - [x] W6.2c–d · [Renderer checks](tests/atmosphere.mjs) cover 2,025 distinct north-facing views with cell details held equal, full turns and backtracking in each biome. [Phone simulation](tests/atmosphere.py) checks all nine biome and ring combinations. All 24,211 generated maps and the default F6 vistas at four headings over 20 ticks matched dc1936a.
 - [x] W6.2d.1 · BUG-010. [Panorama tests](tests/atmosphere.mjs) check all four joins, an intermediate pan and a full turn for all 2,025 addresses. All 24,211 maps matched 25074da. Restless Dusty Reach facing north at F6 matched over 50 ticks.
-- [ ] Try [Golden Rutted Pasture](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#plains/golden/rutted/pasture) and [Primeval Gnarled Thicket](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#forest/primeval/gnarled/thicket) on a phone before W6.2e landmark inheritance.
+- [x] W6.2d.1 panoramic continuity approved in play.
+- [x] W6.2e.0–1 and Great Cypress · [Renderer tests](tests/atmosphere.mjs) cover cross-biome terrain, six designs, distinct trees, ascent, nicknaming, export and retreat. [Mobile simulation](tests/portraits.py) verifies scene filtering, links, save isolation and the live F3 climb through reload at 320×568 and 390×844. All 24,211 maps match 11a8c10.
+- [ ] Compare [Merchant Train](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#plains/golden/rolling/prairie/merchant_train/1/0) across biomes and [Great Cypress](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp/murky/humid/bayou/great_cypress/2/0) across tiers on a phone. Next are Blight Mire and Wisp Fen.
 
 ## v0.4 play check
 
@@ -108,7 +110,7 @@ All seven v0.4 bugs verified. BUG-003 stays open for v0.5. [Integration notes](M
 
 ## v0.5 planning
 
-[W series and proposed defaults](WORLD.md) · W0 through W6.2d.1 implemented.
+[W series and proposed defaults](WORLD.md) · W0 through W6.2e.1 implemented, plus Great Cypress from W6.2e.2.
 
 | Work | Ledger coverage |
 |---|---|

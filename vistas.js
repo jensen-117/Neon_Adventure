@@ -1,3 +1,4 @@
+import { createPortraitRenderer } from './landmarks.js';
 import { panorama } from './panorama.js';
 import { plains } from './plains.js';
 import { forest } from './forest.js';
@@ -524,6 +525,7 @@ export function createVistaRenderer(canvas, drawRidge) {
     }
   }
 
+  const drawPortrait=createPortraitRenderer(setPx,ditherPick,hash2d,applyCinchedBorder);
   const SCENE_DRAWERS = {
     twilight,
     city: drawCity,
@@ -548,7 +550,8 @@ export function createVistaRenderer(canvas, drawRidge) {
 
   return function drawVista(scene, pan, steps, tick) {
     const draw = SCENE_DRAWERS[scene.sceneId] ?? drawCity;
-    draw(pan, steps, tick, scene);
+    if(scene.portrait) drawPortrait(scene,tick);
+    else draw(pan, steps, tick, scene);
     // Regional light reaches the landmark, but leave the dark frame and
     // the original material colors visible through it.
     const palette = scene.atmosphere?.light?.palette;

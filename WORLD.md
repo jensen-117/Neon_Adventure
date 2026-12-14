@@ -2,7 +2,7 @@
 
 [Beat 0 and the three word suites](BEAT_0.md#v05--the-world) · [Ledger](LEDGER.md) · [v0.4 baseline](https://github.com/jensen-117/Neon_Adventure/tree/ee94380b8d8a703f1c02057c18b9382251487a2e)
 
-**W6.2a–d built.** [Open the Landscape Workshop](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp). All three rings now shape the landscape in all 2,025 regions.
+**W6.2e · Merchant Train and Great Cypress playtest.** [Open the Landscape Workshop](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp). All three rings now shape the landscape in all 2,025 regions.
 
 You remember a particular Great Cypress. Yesterday you climbed to the second tier, found the passage up, then went home. Today you can dial the same swamp, find the same tree and pick up the trail on your own chart.
 
@@ -155,7 +155,12 @@ Run `node --test tests/*.mjs`, then serve the game locally and run [the browser 
 | W6.2c | Built · Plains · Terrain and geography, preserving the Golden Rolling Prairie baseline |
 | W6.2d | Built · Forest · Terrain and geography, preserving the Verdant Canopied Woods baseline |
 | W6.2d.1 | Built · Panoramic continuity for the Reach, ruts, Slough and forest light |
-| W6.2e | Landmarks · Add restrained terrain accents and ambient effects alongside the inherited light. Keep geographic silhouettes outdoors. |
+| W6.2e.0 | Built · Shared landmark art, stable identities, Workshop scene, design and tier controls |
+| W6.2e.1 | Built · Merchant Train across Plains, Forest and Swamp |
+| W6.2e.2 | Great Cypress entrance and three tiers built. Playtest before Blight Mire and Wisp Fen. |
+| W6.2e.3 | Warrens and Wild Camp |
+| W6.2e.4 | Old Growth and Enchanted Copse |
+| W6.2e.5 | Review all eight landmarks in the Workshop and in play |
 | W6.2f | Verify one-ring comparisons, revisit scenery, panoramic turns, saves and all 2,025 combinations |
 | W6.3 | Keep the stone wheel. Show the destination’s light and movement through its aperture as the rings turn. Reveal no sites and record no visits. |
 | W6.4 | Give arrival and occasional LOOK observations local character. Leave room for the log to breathe between observations. |
@@ -190,6 +195,18 @@ At [Restless Dusty Reach](https://neon-adventure.joseph-jensen17.workers.dev/doc
 **Forest.** Glade pools light among trees. Clearing opens a wider view of the horizon. Grove groups mature trunks, Thicket crowds them together, Copse isolates small stands and Undergrowth raises the fern beds. Hollow sinks between banks, Weald recedes in wooded ridges and Woods retains the winding trail. A Canopied roof can frame any of them. The other close details are Overgrown ferns, Tangled vines, Mossy stones, Loamy soil, Gnarled roots, Damp needles, Brambly thorns and Leaf-strewn ground. Compare [Hushed Canopied Clearing](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#forest/hushed/canopied/clearing) with a Thicket by changing Geography alone.
 
 **Workshop.** Choose a biome and then a ring. Thumbnails vary only that word. Tap one to keep it while changing another ring. The URL records the address. Turn and Step sample surface scenery within the grid, and the coordinate button resets to F6 facing north. This isolated viewer contains no save, fog, sites or discovery logic. [Try Eerie Tangled Slough](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp/eerie/tangled/slough).
+
+### W6.2e · Landmark inheritance
+
+**What travels inside.** Keep the subject recognizable at 96 × 48. Character supplies the light and weather. Terrain dresses the edges. Geographic silhouettes stay outdoors. Enclosed tiers reduce the weather to hints such as a drip through the roof. Allow restrained changes between floors and save more elaborate interior scenes for future dungeon work.
+
+**What stays with a place.** Use the original surface site key and a dedicated portrait seed. Derive silhouette and small details independently of player name, nickname, visit count, direction and floor. Two landmarks can share traits. The six Workshop designs are representative samples. The live game also varies the fine detail within each design. No new saved data, obstacles, rewards or changes to travel.
+
+**Merchant Train.** Keep the cart, canvas, wheel spokes and swinging lamp. Vary the cloth, badge, load and pennant. Compare [Golden Rolling Prairie](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#plains/golden/rolling/prairie/merchant_train/1/0), [Rustling Leaf-strewn Weald](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#forest/rustling/leaf-strewn/weald/merchant_train/1/0) and [Dank Overgrown Fen](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp/dank/overgrown/fen/merchant_train/1/0) with the same wagon. The train remains a vignette.
+
+**Great Cypress.** [Variation 2](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp/murky/humid/bayou/great_cypress/2/0) shows the pronounced bend of F3 in Murky Humid Bayou. Follow the same bark and fungi from its threshold to water among the roots, broad fungal shelves and filtered light beneath the crown. Nicknaming it Old Crooked is up to the adventurer. Compare C4 with [Variation 4](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp/murky/humid/bayou/great_cypress/4/0).
+
+**Workshop controls.** Select a supported scene in the biome. Compare Character, Terrain or Variations at the same tier. Geography remains part of the address. Switch back to Landscape to change it. The link includes the scene, sample number and level. The Workshop never queries a save or tests whether a selected landmark exists at an address. Surface and Atlas views continue to respect discovery.
 
 **Keep for later.** Visibility, movement costs, encounters, hazards and other mechanical consequences are open ideas with no scheduled milestone. Atmosphere uses no world generation rolls and writes nothing into an adventure. Keep time of day separate from these palettes.
 

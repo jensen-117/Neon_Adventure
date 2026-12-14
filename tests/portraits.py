@@ -1,0 +1,72 @@
+"""Landscape Workshop landmark previews are isolated from adventure state."""
+import os
+from playwright.sync_api import sync_playwright, expect
+
+url=os.getenv('GAME_URL','http://localhost:8000').rstrip('/')
+with sync_playwright() as pw:
+    browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM'))
+    for width,height in [(320,568),(390,844)]:
+        p=browser.new_page(viewport=dict(width=width,height=height),has_touch=True,is_mobile=True,reduced_motion='reduce')
+        p.route('https://fonts.**',lambda route: route.abort())
+        p.set_default_timeout(4000)
+        errors=[]
+        p.on('pageerror',lambda e: errors.append(str(e)))
+        def image(selector='#vista'):
+            return p.eval_on_selector(selector,'c=>c.toDataURL()')
+        def keys(*seq):
+            for key in seq:
+                p.keyboard.press(key)
+        p.goto(url+'/docs/swamp.html#plains')
+        p.wait_for_selector('section button')
+        p.select_option('#scene','merchant_train')
+        assert p.locator('#level').is_hidden()
+        wagons=set()
+        for biome in ['plains','forest','swamp']:
+            p.tap('[data-biome='+biome+']')
+            p.wait_for_function("id=>document.querySelector('[data-biome='+id+']').getAttribute('aria-pressed')==='true'",arg=biome)
+            assert p.input_value('#scene')=='merchant_train'
+            assert p.locator('#scene option').count()==(3 if biome=='swamp' else 2)
+            wagons.add(image())
+        assert len(wagons)==3
+        p.select_option('#scene','great_cypress')
+        p.get_by_text('Variations',exact=True).tap()
+        expect(p.locator('section button')).to_have_count(6)
+        p.get_by_text('No. 2',exact=True).tap()
+        levels=[]
+        for i in range(4):
+            p.select_option('#level',index=i)
+            levels.append(image())
+            assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            assert p.evaluate("new Set(Array.from(document.querySelectorAll('section canvas'),c=>c.toDataURL())).size===6")
+        assert len(set(levels))==4
+        assert p.url.endswith('/great_cypress/2/3'),p.url
+        p.reload()
+        p.wait_for_selector('section button')
+        assert image()==levels[3]
+        p.tap('#sample')
+        assert image()!=levels[3]
+        p.get_by_text('Terrain',exact=True).tap()
+        p.get_by_text('Mossy',exact=True).tap()
+        assert p.url.endswith('swamp/murky/mossy/bayou/great_cypress/3/3')
+        p.tap('[data-biome=forest]')
+        p.wait_for_function("()=>document.querySelector('#scene').value===''")
+        assert p.evaluate('indexedDB.databases().then(d=>d.length)')==0
+        p.goto(url)
+        p.wait_for_selector('[data-page=title]')
+        keys('Enter','Enter','Enter')
+        expect(p.locator('#menu-title')).to_have_text('HAVEN AVENUE')
+        keys('Enter','w','w','Enter','w','Enter','w','w','w')
+        for i,route in enumerate([[],['Enter'],['w']*4+['Enter'],['w']*3+['Enter']]):
+            keys(*route)
+            assert image('#viewport-canvas')==levels[i],i
+        keys('p')
+        p.locator('.menu-item').filter(has_text='SAVE ADVENTURE').first.tap()
+        expect(p.locator('#deck-note')).to_contain_text('Adventure saved')
+        p.reload()
+        p.wait_for_selector('[data-page=title]')
+        keys('Enter','Enter','Enter')
+        assert image('#viewport-canvas')==levels[3]
+        assert not errors,errors
+        p.context.close()
+    browser.close()
+print('Workshop controls, biome filtering, isolated samples and live F3 climb through reload passed')
