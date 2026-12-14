@@ -27,12 +27,27 @@ with sync_playwright() as pw:
             if site=='warrens':
                 plains=image()
                 p.tap('[data-biome=forest]')
-                p.wait_for_function("()=>location.hash.startsWith('#forest/') && document.querySelector('#scene').options.length===3")
+                p.wait_for_function("()=>location.hash.startsWith('#forest/') && document.querySelector('#scene').options.length===5")
                 assert p.input_value('#scene')==site and p.input_value('#level')=='Depth II'
                 assert image()!=plains
                 p.reload()
                 p.wait_for_selector('section button')
                 assert p.input_value('#level')=='Depth II'
+                scenes=set()
+                for site in ['old_growth','enchanted_copse']:
+                    p.select_option('#scene',site)
+                    assert p.input_value('#level')=='Entrance'
+                    p.get_by_text('Variations',exact=True).tap()
+                    for i in range(3):
+                        p.select_option('#level',index=i)
+                        scenes.add(image())
+                        assert p.evaluate("new Set(Array.from(document.querySelectorAll('section canvas'),c=>c.toDataURL())).size===6")
+                    assert p.url.endswith(f'/{site}/1/2')
+                    frame=image()
+                    p.reload()
+                    p.wait_for_selector('section button')
+                    assert image()==frame
+                assert len(scenes)==6
                 p.tap('[data-biome=swamp]')
                 p.wait_for_function("()=>document.querySelector('#scene').value===''")
                 assert p.locator('#level').is_hidden()
@@ -43,7 +58,7 @@ with sync_playwright() as pw:
             p.tap('[data-biome='+biome+']')
             p.wait_for_function("id=>document.querySelector('[data-biome='+id+']').getAttribute('aria-pressed')==='true'",arg=biome)
             assert p.input_value('#scene')=='merchant_train'
-            assert p.locator('#scene option').count()=={'swamp':5,'forest':3,'plains':4}[biome]
+            assert p.locator('#scene option').count()=={'swamp':5,'forest':5,'plains':4}[biome]
             wagons.add(image())
         assert len(wagons)==3
         for site,depth in [('blight_mire',2),('wisp_fen',3)]:

@@ -28,11 +28,13 @@ Entries start open unless marked decided or verified. Targets indicate a useful 
 - [x] W6.2c–d · [Renderer checks](tests/atmosphere.mjs) cover 2,025 distinct north-facing views with cell details held equal, full turns and backtracking in each biome. [Phone simulation](tests/atmosphere.py) checks all nine biome and ring combinations. All 24,211 generated maps and the default F6 vistas at four headings over 20 ticks matched dc1936a.
 - [x] W6.2d.1 · BUG-010. [Panorama tests](tests/atmosphere.mjs) check all four joins, an intermediate pan and a full turn for all 2,025 addresses. All 24,211 maps matched 25074da. Restless Dusty Reach facing north at F6 matched over 50 ticks.
 - [x] W6.2d.1 panoramic continuity approved in play.
-- [x] W6.2e.0–3 · [Renderer tests](tests/atmosphere.mjs) cover cross-biome terrain, six designs, distinct trees, ascent, descent, nicknaming, export and retreat. [Mobile simulation](tests/portraits.py) verifies scene filtering, links, save isolation and the live F3 climb through reload at 320×568 and 390×844. All 24,211 maps match 85ed1d9.
+- [x] W6.2e.0–5 · [Renderer tests](tests/atmosphere.mjs) cover cross-biome terrain, six designs, distinct trees, ascent, descent, nicknaming, export and retreat. [Mobile simulation](tests/portraits.py) verifies scene filtering, links, save isolation and the live F3 climb through reload at 320×568 and 390×844. All 24,211 maps match 9eaa385.
 - [x] Compare [Merchant Train](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#plains/golden/rolling/prairie/merchant_train/1/0) across biomes and [Great Cypress](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp/murky/humid/bayou/great_cypress/2/0) across tiers on a phone.
 - [ ] Check [Blight Mire](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp/noxious/peaty/mire/blight_mire/3/2) and [Wisp Fen](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp/eerie/tangled/fen/wisp_fen/2/3) on a phone. Can you recognize the same site at each depth and still see the footing disappear?
 - [x] W6.2e.3 · Walked into the clearing at E4 in Golden Rolling Prairie and through both depths of the Warrens at F2 in Sunlit Grassy Prairie and C1 in Verdant Canopied Woods in [automated tests](tests/atmosphere.mjs). Switching between Plains and Forest keeps the selected depth in the Workshop.
-- [ ] Compare [Prairie](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#plains/sunlit/grassy/prairie/warrens/3/0) and [Woods](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#forest/verdant/canopied/woods/warrens/3/0) burrows on a phone. Can you pick out the same patched tent from inside [Wild Camp](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#plains/golden/rolling/prairie/wild_camp/3/0)? Next up are Old Growth and Enchanted Copse.
+- [ ] Compare [Prairie](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#plains/sunlit/grassy/prairie/warrens/3/0) and [Woods](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#forest/verdant/canopied/woods/warrens/3/0) burrows on a phone. Can you pick out the same patched tent from inside [Wild Camp](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#plains/golden/rolling/prairie/wild_camp/3/0)?
+- [x] W6.2e.4–5 · Compared all eight portraits side by side. Automated routes now include Old Growth at H6 and Merchant Train at G3 in Verdant Canopied Woods and Enchanted Copse at F3 in Verdant Canopied Glade. Verified the two Forest entrances and both depths through Workshop reloads on simulated phones.
+- [ ] Try [Old Growth](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#forest/primeval/gnarled/grove/old_growth/3/0) and [Enchanted Copse](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#forest/hushed/mossy/glade/enchanted_copse/2/0) on a phone. Check the silk against daylight and watch where the motes come to rest. Next is W6.2f, the landscape regression pass.
 
 ## v0.4 play check
 
@@ -113,7 +115,7 @@ All seven v0.4 bugs verified. BUG-003 stays open for v0.5. [Integration notes](M
 
 ## v0.5 planning
 
-[W series and proposed defaults](WORLD.md) · W0 through W6.2e.3 implemented.
+[W series and proposed defaults](WORLD.md) · W0 through W6.2e.5 implemented.
 
 | Work | Ledger coverage |
 |---|---|

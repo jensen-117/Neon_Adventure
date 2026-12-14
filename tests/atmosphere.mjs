@@ -193,6 +193,9 @@ test('Landmarks keep their identity through entry, descent and retreat',async()=
   const actions={F:moveForward,E:enterPoiOrDeeper,L:turnLeft,R:turnRight,U:turn180,B:retreatLayer};
   const draw=renderer();
   for(const [id,path,steps,key=defaults.swamp] of [
+    ['old_growth','RFF',['E','FFFFE'],defaults.forest],
+    ['enchanted_copse','FFF',['E','FFFE'],'forest/verdant/canopied/glade'],
+    ['merchant_train','FFFRF',[],defaults.forest],
     ['wild_camp','FFLF',['E'],defaults.plains],
     ['warrens','FFFFFLFFF',['E','FFFLFFE'],defaults.forest],
     ['warrens','FFFF',['E','FFFFLFFE'],'plains/sunlit/grassy/prairie'],
@@ -212,7 +215,7 @@ test('Landmarks keep their identity through entry, descent and retreat',async()=
       frames.add(draw(scene).toString('base64'));
       assert.ok(!draw(scene).equals(draw(scene,0,0,7)));
     }
-    assert.equal(frames.size,getPoi(id).pages+1);
+    assert.equal(frames.size,(getPoi(id).pages ?? 0)+1);
     walk('B'.repeat(steps.length));
     assert.ok(draw(first).equals(draw(getViewportScene(s))));
   }

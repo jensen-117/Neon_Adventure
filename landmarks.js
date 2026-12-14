@@ -1,3 +1,4 @@
+import { createGroveArt } from './grove-art.js';
 import { createFieldArt } from './field-art.js';
 import { createMarshArt } from './marsh-art.js';
 // Landmark portraits share the regional palette, but keep local materials
@@ -339,11 +340,12 @@ export function createPortraitRenderer(setPx,dither,noise,border) {
     }
   }
 
-  const marsh=createMarshArt({dot,bar,disc,strand,noise,dither});
+  const tools={dot,bar,disc,strand,noise,dither};
+  const fullScene={...createMarshArt(tools),...createGroveArt(tools)};
   const field=createFieldArt({dot,bar,disc,noise,dither,wood,cloth});
   return (scene,t)=>{
     const {portrait:site,atmosphere:region}=scene;
-    const paint=marsh[scene.sceneId];
+    const paint=fullScene[scene.sceneId];
     if(paint) paint(site,region,t);
     else {
       if(!site.level || scene.sceneId==='wild_camp') outside(region,t*region.light.flow);
