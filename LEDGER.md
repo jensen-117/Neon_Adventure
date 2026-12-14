@@ -150,6 +150,14 @@ All seven v0.4 bugs verified. BUG-003 closed in W5.2. [Integration notes](MACHIN
 | W4–W5 · Local saves and Atlas | TECH-004. BUG-003 verified on reload and Atlas redial. |
 | W6 · Regional atmosphere and integration | Compare single-word effects. Repeat the v0.4 checks and the two-tree journey. Leave route solvability for v0.6. |
 
+## v0.6 planning
+
+[Wilderness & Dressing](WILDERNESS.md) · Proposed D0–D6. [Frozen v0.5 source](https://github.com/jensen-117/Neon_Adventure/tree/6d5b7ca558b6ab460c47ed764bb1d17c860a0771)
+
+- D0–D2 · Capture old saves and content coverage, prototype occupied cells and closed edges, prove one shaped Warrens and surface signals. TECH-002, TECH-005, TECH-006 and TECH-008.
+- D3–D4 · Give one Cypress a persistent local puzzle, a shortcut and a reason to reach the crown. Verify independent trees, old saves and rewind.
+- D5–D6 · Dress the remaining places in groups. Check reachability, then walk for pleasure. Pause before Beat 1.
+
 ## Milestone exits
 
 - **v0.4** · Complete. M1 approved on device. [M5 checks](tests/console.py) passed in Chromium with simulated phone sizes.

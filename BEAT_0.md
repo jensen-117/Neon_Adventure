@@ -123,6 +123,8 @@ Physical routes between regions and a walkable world around Haven can come later
 
 ## v0.6 · Wilderness & Dressing
 
+[Proposed D series and playable examples](WILDERNESS.md) · [v0.5 release](RELEASE_0_5.md)
+
 Give each location a recognizable shape. Start with 5×5 interiors and use the space deliberately.
 
 | Existing landmark | Biomes | First direction to explore |
@@ -144,7 +146,7 @@ For required paths, check that a solution is reachable before its obstacle. Acco
 
 **Things to do.** Search a campsite, read an inscription, move a lever, investigate a suspicious wall, find a lookout or solve a local puzzle. Remember the result. Give the far end of a climb or descent a reason to exist. A view, shortcut or useful clue counts.
 
-**Regional peculiarities.** Occasionally let the address seed select a surprise that persists across visits. Most regions can be ordinary. A vast tree, a silent marsh, a shared passage between landmarks or a staircase beneath a sheep pasture can make one place memorable. Keep the odds and catalog adjustable. Let us discover the surprise ourselves.
+**Regional peculiarities.** W6.4e shipped 27 stories in 405 regions. The original idea follows. Occasionally let the address seed select a surprise that persists across visits. Most regions can be ordinary. A vast tree, a silent marsh, a shared passage between landmarks or a staircase beneath a sheep pasture can make one place memorable. Keep the odds and catalog adjustable. Let us discover the surprise ourselves.
 
 ## A few things we know about Haven
 
