@@ -125,10 +125,16 @@ python tests/machine.py
 
 The console check defaults to fallback fonts. Set `TEST_FONTS=1` with access to the web fonts to require IBM Plex Mono and Silkscreen. Both modes passed at 320×568, 375×667, 375×700, 390×844 and 412×915. The 390×844 viewer remains 474px tall. The deck remains 190px. Reentering a discarded interior still generates a fresh layout until v0.5.
 
-## Compass trial · optional
+## D5d · The Cartographer’s Compass
+
+The adventure stays in the log. The compass holds a local chart centered on the traveler, even when the Atlas is open to another place. MAP shows the whole floor north up. Returning to Haven clears the local trail from the dial.
+
+Under **MENU → Options**, **Compass orientation** defaults to Rotating (ahead is up). North up holds the chart steady and turns the arrow. **Local chart** defaults to On. Off restores the classic rotating dial and remembers the orientation for next time. These preferences live on the device, outside adventure files. A step briefly lights the arrow or hub. A blocked step flashes the facing edge of the chart. Reduced motion skips both effects.
+
+### Practice walks
 
 [Outside](https://neon-adventure.joseph-jensen17.workers.dev/?preview=compass) · [Inside](https://neon-adventure.joseph-jensen17.workers.dev/?preview=compass&inside=1)
 
 The trial takes a short walk around the Bayou before handing you the controls at F3. Turn once, press ACT to enter the tree, then step north twice. Compare the little chart before and after lifting the board. MAP still opens the full north-up chart. MENU offers a fixed north bearing, the usual rotating dial and two restart points. This preview keeps its own disposable adventure in memory.
 
-The same space shows five cells across on the surface and three indoors. Mint marks you, ivory marks the trail, gold marks known features and stripes mark surveyed obstacles. Blue and red bars show water and other closed passages. Dark cells are unknown. Beyond the boundary the grid ends. Run `node --test tests/compass.mjs` to check fog, borders, the crossing and return.
+The same space shows five cells across on the surface and three indoors. Mint marks you, ivory marks the trail, gold marks known features and stripes mark surveyed obstacles. Blue and red bars show water and other closed passages. Dark cells are unknown. Beyond the boundary the grid ends. Run `node --test tests/compass.mjs` to check fog, borders, all eight landmark types, the crossing and return. Run `python tests/compass.py` against a local server for preferences, reloads and motion.

@@ -45,7 +45,7 @@ with sync_playwright() as pw:
         start=log.all_text_contents()
         p.evaluate("""()=>{
             window.beats=window.bobs=0;
-            const hub=document.querySelector('.compass-hub');
+            const hub=document.querySelector('#chart-pointer');
             new MutationObserver(()=>{if(hub.classList.contains('stepping')) beats++})
                 .observe(hub,{attributes:true,attributeFilter:['class']});
             const canvas=document.querySelector('#viewport-canvas'), animate=canvas.animate;
@@ -53,7 +53,7 @@ with sync_playwright() as pw:
         }""")
         keys('w')
         assert log.all_text_contents()==start
-        assert p.evaluate('[beats,bobs]')==[1,0]
+        assert p.evaluate('[beats,bobs]')==[0,0]
         keys('x')
         assert log.all_text_contents()!=start
         keys('w')
@@ -64,10 +64,10 @@ with sync_playwright() as pw:
         expect(log.last).to_contain_text('New landmark recorded')
         keys('w','w','w')
         expect(log.last).to_contain_text('BOUNDARY')
-        assert p.evaluate('beats')==5
+        assert p.evaluate('beats')==0
         p.emulate_media(reduced_motion='no-preference')
         keys('s','w')
-        assert p.evaluate('bobs')==1
+        p.wait_for_function('bobs===1 && beats===1')
         assert not errors,errors
         p.context.close()
     browser.close()

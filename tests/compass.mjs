@@ -1,6 +1,10 @@
+import {catalog,parseAddress} from '../addresses.js';
+import {routes} from '../passages.js';
+import {createInitialState,deployToBiome} from '../engine.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {practiceWalk,localChart,chartArt} from '../compass-preview.js';
+import {practiceWalk} from '../compass-preview.js';
+import {localChart,chartArt} from '../compass.js';
 import {moveForward,getActiveFrame,turnRight,enterPoiOrDeeper,interact,retreatLayer} from '../engine.js';
 
 const at=(state,x,y)=>localChart(state).cells.find(c=>c.dx===x&&c.dy===y);
@@ -34,4 +38,29 @@ test('One press zooms, bars track a real sluice and retreat restores the surface
   const dry=interact(pool,'drain').state;
   assert.deepEqual(at(dry,0,0).bars,[]);
   assert.deepEqual(localChart(retreatLayer(dry).state),localChart(surface));
+});
+
+test('Each landmark keeps the compass on the actual entrance or surface',()=>{
+  const seen=new Set();
+  for(const key of Object.values(catalog).flat()) {
+    const start=deployToBiome(createInitialState(),parseAddress(key)).state;
+    const surface=getActiveFrame(start);
+    for(const {x,y,poiId} of surface.grid.flat()) {
+      if(!poiId||seen.has(poiId)) continue;
+      seen.add(poiId);
+      let s=start;
+      for(const d of routes(surface).get(x+','+y)) {
+        while(getActiveFrame(s).facing!==d) s=turnRight(s).state;
+        s=moveForward(s).state;
+      }
+      const entered=enterPoiOrDeeper(s).state;
+      const inside=getActiveFrame(entered).kind!=='overworld';
+      assert.equal(at(entered,0,0).kind,'here',poiId);
+      assert.equal(localChart(entered).size,inside?3:5);
+      assert.ok(chartArt(localChart(entered)));
+      if(inside) assert.deepEqual(localChart(retreatLayer(entered).state),localChart(s));
+    }
+    if(seen.size===8) break;
+  }
+  assert.equal(seen.size,8);
 });

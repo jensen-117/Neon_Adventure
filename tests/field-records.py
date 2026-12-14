@@ -72,6 +72,7 @@ with TemporaryDirectory() as folder,sync_playwright() as pw:
     choose('LOAD ADVENTURE')
     choose('MANUAL SAVE')
     choose('LOAD SAVE')
+    expect(p.locator("#log")).to_be_visible()
     journal()
     expect(p.locator('#menu-list')).not_to_contain_text('PECULIARITIES')
     p.context.close()

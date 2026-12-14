@@ -36,12 +36,15 @@ with TemporaryDirectory() as folder, sync_playwright() as pw:
     keys("Escape","Enter","w","w","Enter","w","Enter","m","w","w","w")
     keys("Enter","w","w","Enter","Enter","w","w","Enter","p")
     vista = p.get_attribute("#viewport-canvas","aria-label")
+    live_chart = p.locator("#local-chart").inner_html()
+    assert p.get_attribute("#local-chart","data-size") == "3"
     choose("ATLAS")
     keys("Enter","y","Enter")
     choose("VIEW CHART")
     assert p.get_attribute("#viewport-canvas","aria-label") == vista
     expect(p.locator(".map-cell--player")).to_have_count(0)
     keys("a","x")
+    assert p.locator("#local-chart").inner_html() == live_chart
     expect(p.locator("#map-legend")).to_contain_text("Uncharted territory")
     keys("d","w","w","w","Enter")
     choose("RENAME LANDMARK")
@@ -74,6 +77,7 @@ with TemporaryDirectory() as folder, sync_playwright() as pw:
     choose("LOAD ADVENTURE")
     choose("MANUAL SAVE")
     choose("LOAD SAVE")
+    expect(p.locator("#menu-title")).to_have_text("HAVEN AVENUE")
     keys("p")
     choose("ATLAS")
     choose("FAVORITES")

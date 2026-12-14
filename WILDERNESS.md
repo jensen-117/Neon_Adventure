@@ -1,6 +1,6 @@
 # v0.6 · Wilderness & Dressing
 
-**Batches A and B, D5a and D5b approved · D5c built · phone review pending** · [Beat 0](BEAT_0.md#v06--wilderness--dressing) · [The World](RELEASE_0_5.md) · [Working ledger](LEDGER.md)
+**Batches A and B, D5a and D5b approved · D5c and D5d built · phone review pending** · [Beat 0](BEAT_0.md#v06--wilderness--dressing) · [The World](RELEASE_0_5.md) · [Working ledger](LEDGER.md)
 
 A little bell sounds in the reeds. LOOK catches a wheel creaking to the west. The driver has patched a hole in the canvas with a piece of bark.
 
@@ -150,6 +150,10 @@ Run `node --test tests/forest-sites.mjs` and, against a local server, `python te
 From the rune in **Murky Humid Marsh**, walk three north and two east to H3. Compare the whistle and the shelf on two visits. In **Murky Humid Bayou**, face south at the rune and walk three steps to F9. Try working out the crossing with MAP closed. For another test, visit A3 in **Murky Humid Bog**.
 
 Run `node --test tests/marsh-sites.mjs` and, against a local server, `python tests/marsh.py`. Pause here for phone review before the D6 journeys.
+
+## D5d · The Cartographer’s Compass
+
+[Compass controls and practice walks](MACHINE.md#d5d--the-cartographers-compass). Walk north three times from the rune in Murky Humid Bayou. Enter the Great Cypress at F3. The 5×5 trail becomes a 3×3 view of the roots. Walk north twice, try the flooded way, then lift the board. Check the changed passage on the dial before opening MAP. Try the return walk with North up.
 
 ## Give each place its own verb
 

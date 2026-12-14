@@ -227,9 +227,11 @@ export function createDesk({ viewer, render, restore, note, field, status, setti
     const items = [
       row('Text speed',() => settings.toggleText(),settings.instant ? 'Instant' : 'Typewriter'),
       row('Motion',() => settings.toggleMotion(),settings.reduced ? 'Reduced' : 'Follow device'),
+      row('Compass orientation',() => settings.toggleOrientation(),settings.northUp ? 'North up' : 'Rotating'),
+      row('Local chart',() => settings.toggleChart(),settings.localChartOn ? 'On' : 'Off · Classic compass'),
       row('Back',back),
     ];
-    if (home() && shelf) items.splice(2,0,row('Manage saves',manage));
+    if (home() && shelf) items.splice(items.length-1,0,row('Manage saves',manage));
     return screen('options','Options',items,'ACT change · BACK return','This device');
   }
   function title() {
@@ -245,7 +247,7 @@ export function createDesk({ viewer, render, restore, note, field, status, setti
     ];
     if (!shelf) items.unshift(row('Retry storage',() => location.reload()));
     const hint = shelf?.rows.some(b => b?.locked) ? 'Unreadable saves are protected.' : 'ACT select · ↑ ↓ choose';
-    viewer.reset(screen('title','Neon Adventure',items,hint,'Wilderness  ·  v0.6 D5c'));
+    viewer.reset(screen('title','Neon Adventure',items,hint,'Wilderness  ·  v0.6 D5d'));
     restore(null);
   }
   async function init() {

@@ -8,7 +8,7 @@ Neon Adventure is a portrait handheld RPG for the browser. We go somewhere toget
 
 Start with the [design philosophy](DESIGN_PHILOSOPHY.md) and the top of the [ledger](LEDGER.md). Check the current branch, working tree and recent commits. Read the relevant feature notes and try the scene before proposing changes. Older documents preserve ideas from several stages of development. Check the running game and source for what actually shipped.
 
-**Handoff at [v0.6 D5c](https://github.com/jensen-117/Neon_Adventure/commit/ef422ed8cca35ff58ee08d0f97458f553ad5fc3c).** The Machine and The World are complete. Wilderness & Dressing has playable interactions at all eight landmark types. D5c is built and awaiting phone feedback. D6 remains open for three fresh walks, one per biome. The next conversation is about **battle design**. We can have that conversation while the walks are still open.
+**Handoff at v0.6 D5d.** The Machine and The World are complete. Wilderness & Dressing has playable interactions at all eight landmark types. D5d brings the [local chart](compass.js) into the regular game. MENU → Options controls rotation and chart visibility. The Swamp finale and integrated compass await phone feedback. D6 remains open for three fresh walks, one per biome. The next conversation is about **battle design**. We can have that conversation while the walks are still open.
 
 ### First assignment · play a pretend fight
 
@@ -45,7 +45,7 @@ The Floor Walker uses a disposable adventure. Try [a Lamplighter](https://neon-a
 | What the player perceives | [travel-log.js](travel-log.js), [signals.js](signals.js), [observation.js](observation.js), [vistas.js](vistas.js), [landmarks.js](landmarks.js) | Preserve short practical cues, silent steps, reduced motion and the 96×48 art window. |
 | Memory and transfer | [atlas.js](atlas.js), [journal.js](journal.js), [desk.js](desk.js), [cartridge.js](cartridge.js), [transfer.js](transfer.js) | Three browser slots in IndexedDB. Each has current, manual, quick and up to three auto checkpoints. Export creates a portable snapshot. Later saves leave that file alone. |
 
-At D5c the writer uses format 6 and reads formats 1–6. The save format and an individual site's layout version have different jobs. First entry pins the layout for all depths. If adding persistent state, check old imports, current and historical saves, rewind, another site of the same type and a second adventurer. Keep a prior export when testing an older build.
+At D5d the writer uses format 6 and reads formats 1–6. The save format and an individual site's layout version have different jobs. First entry pins the layout for all depths. If adding persistent state, check old imports, current and historical saves, rewind, another site of the same type and a second adventurer. Keep a prior export when testing an older build.
 
 ## Run and verify
 

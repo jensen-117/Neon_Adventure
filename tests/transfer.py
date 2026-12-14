@@ -145,6 +145,7 @@ with TemporaryDirectory() as folder, sync_playwright() as pw:
     p.locator(".menu-item").nth(2).tap()
     choose("RESTORE GREGORY")
     choose("RESTORE & PLAY")
+    expect(p.locator("#menu-title")).to_have_text("HAVEN AVENUE")
     expect(p.locator("#menu-note")).to_contain_text("Gregory")
     title()
     managed()

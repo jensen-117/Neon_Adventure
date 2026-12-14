@@ -21,6 +21,8 @@ Entries start open unless marked decided or verified. Targets indicate a useful 
 - **D5b approved** at [d334c47](https://github.com/jensen-117/Neon_Adventure/commit/d334c47651a28f60abad81c4d90ad67f47f99dc7).
 - **D5c · Verified.** [Swamp checks](tests/marsh-sites.mjs) survey 6,148 floors, test both vent settings, separate crossings, local replies and the ferry. Format 6 retains formats 1–5 including a [D5b Fen](tests/fixtures/d5b-fen.json) with a visitor on a future water tile.
 - **D5c · Phone-sized checks.** [Touch walks](tests/marsh.py) cover a cancelled action, a whistle, an emberback, two isolated Workshop jumps, a wet boot across reload and a passenger at 320 and 390 pixels wide.
+- **D5d · Built.** [Local chart](compass.js) follows the live frame. [Route checks](tests/compass.mjs) cover fog, all eight landmark types and the sluice. [Phone checks](tests/compass.py) cover both orientations, classic mode, motion, reload and preview isolation. Format 6 is unchanged.
+- **Open · D5d phone review.** Can you reach the sluice and read the changed passage without opening MAP? Try both orientations.
 - **Open · D5c phone review.** Can the first light be read with the map closed? Does the second crossing feel distinct? Next comes D6, a fresh journey in each biome.
 - **Deferred · Audio.** Keep pitch, order, progress and replies legible in text when adding sound in a dedicated pass.
 

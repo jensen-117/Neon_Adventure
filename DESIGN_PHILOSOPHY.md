@@ -38,6 +38,8 @@ Our hope is to build a story spine of particular places and let echoes of those 
 
 The phone is our little adventure console. Keep the art and compass in their places. The art can become a portrait, a battlefield or a view from a branch. The rectangular viewer below can become a travel log, chart, conversation, shop, command panel or result screen. The player's thumbs should still know where everything is.
 
+The log tells the adventure. The compass helps you steer. MAP is where you plan. Give the little chart only what the traveler has learned. A bell through the trees should still leave you wondering where the wagon is. What the compass does in battle remains open.
+
 - Let the player operate the entire scene with the deck. Direct taps are welcome shortcuts. Make the selected character, pending choice and next press legible on a small phone.
 - Give LOOK the pleasure of curiosity. Looking at a threshold leaves you standing there. ACT makes a choice. BACK lets you reconsider while the decision is still pending.
 - Make a commitment unmistakable. Selecting a command, choosing a target and spending something can be separate moments. Show which one changes the world.

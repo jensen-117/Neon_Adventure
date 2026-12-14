@@ -1,3 +1,4 @@
+import {mountChart} from './compass.js';
 import {isMarsh,marshWall,marshLegend} from './marsh-sites.js';
 import {isGrove} from './forest-sites.js';
 import {objectAt} from './interactions.js';
@@ -79,7 +80,9 @@ const dom = {
 
 const media = window.matchMedia('(prefers-reduced-motion: reduce)');
 const settings = {
-  instant:false, reduced:false,
+  instant:false, reduced:false, northUp:false, localChartOn:true,
+  toggleOrientation() { this.northUp=!this.northUp; saveSettings(); },
+  toggleChart() { this.localChartOn=!this.localChartOn; saveSettings(); },
   toggleText() { this.instant = !this.instant; saveSettings(); flushActiveTypewriter(); },
   toggleMotion() { this.reduced = !this.reduced; saveSettings(); syncMotion(); },
 };
@@ -89,6 +92,7 @@ function saveSettings() {
 }
 const prefersReducedMotion = { get matches() { return settings.reduced || media.matches; } };
 const field = document.getElementById('signature');
+const compass=mountChart(dom.compassDial);
 let desk, compassPreview;
 function sceneForDisplay() {
   return desk?.home() ? { sceneId:'twilight', theme:'city', framing:'panoramic', title:'Haven at twilight' }
@@ -320,7 +324,7 @@ function getPauseMenuItems() {
     name: 'Recall to Haven',
     subtitle: 'Step back through the Rune Gate',
   });
-  if(compassPreview) return items.concat(compassPreview.items());
+  if(compassPreview) return items.concat(compassPreview.practiceItems(settings.northUp));
   return items.concat([
     { id:'atlas', name:'Atlas' },
     { id:'quick', name:'Quick Save' }, { id:'manual', name:'Save Adventure' },
@@ -531,13 +535,12 @@ function renderConsole({ transition = false } = {}) {
   dom.canvas.setAttribute('aria-label', scene.title);
 
   // Sync compass dial cleanly
-  dom.compassDial.style.setProperty('--dial-angle', `${dialAngle}deg`);
+  compass.paint(state,dialAngle,settings);
   dom.compassLabel.textContent = `Facing ${dirLabel}`;
   for (const group of dom.cardinalGroups) {
     group.classList.toggle('is-active', group.dataset.cardinal === facing);
   }
 
-  compassPreview?.paint(state,dialAngle,dom.compassLabel);
   const id = viewer.active.id;
   gate.render(viewer.active);
   const activeStageMode = id === 'inspect' ? 'map' : ['interaction','atlas', 'desk', 'city', 'rune_gate', 'words'].includes(id) ? 'menu' : id;
@@ -625,7 +628,7 @@ function activatePauseSelection() {
   if (!chosen) return;
 
   if(compassPreview && chosen.id==='orient') {
-    compassPreview.toggle();
+    settings.northUp=!settings.northUp;
     viewer.pop();
     return renderConsole();
   }
@@ -670,14 +673,11 @@ function activatePauseSelection() {
    Explore Mode Actions
    ========================================================================== */
 
-let hubTimer, bob;
+let bob;
 function footfall() {
-  const hub=document.querySelector('.compass-hub');
-  clearTimeout(hubTimer);
-  hub.classList.add('stepping');
-  hubTimer=setTimeout(()=>hub.classList.remove('stepping'),150);
   bob?.cancel();
   if(!prefersReducedMotion.matches) {
+    compass.feedback(false);
     bob=dom.canvas.animate([{translate:'0 0'},{translate:'0 1px'},{translate:'0 0'}],
       {duration:140,easing:'ease-in-out'});
   }
@@ -690,6 +690,7 @@ function handleExploreForward() {
 
   if (result.blocked) {
     renderConsole();
+    if(!prefersReducedMotion.matches) compass.feedback(true);
     triggerOneShot(dom.flashVeil, 'is-flashing');
     triggerOneShot(dom.screen, 'fx-shake');
   } else {
@@ -1062,6 +1063,7 @@ function syncMotion() {
   if (prefersReducedMotion.matches) {
     stopPan();
     bob?.cancel();
+    compass.clearFeedback();
     flushActiveTypewriter();
     renderCanvas();
     return;
@@ -1091,12 +1093,12 @@ async function boot() {
     };
     bindInputs(dom.buttons, mountMachine(dom.stageFrame, setVista));
   } else if (preview === 'compass') {
-    const {mountChart,practiceWalk}=await import('./compass-preview.js');
+    const {practiceItems,practiceWalk}=await import('./compass-preview.js');
     document.title='Cartographer’s Compass · Neon Adventure';
     // Use the real trail and MAP, without opening the player's IndexedDB shelf.
     desk={name:()=> 'Compass trial', home:()=>false, blocked:()=>false, changed:()=>{},
       pause:()=>showDeckNote('Practice walk · No saves')};
-    compassPreview=mountChart(dom.compassDial);
+    compassPreview={practiceItems};
     compassPreview.restart=inside=>{
       state=practiceWalk(inside);
       clearLog();
@@ -1119,6 +1121,8 @@ async function boot() {
       const saved = JSON.parse(localStorage.getItem('neon-options'));
       settings.instant = saved?.instant === true;
       settings.reduced = saved?.reduced === true;
+      settings.northUp = saved?.northUp === true;
+      settings.localChartOn = saved?.localChartOn !== false;
     } catch { /* Use defaults when storage is unavailable. */ }
     desk = createDesk({ viewer, render:renderConsole, restore, note:showDeckNote, field,
       status:document.getElementById('save-warning'), settings });
