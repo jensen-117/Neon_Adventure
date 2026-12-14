@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { atmosphere } from '../atmosphere.js';
 import { parseAddress, catalog, suites, defaults } from '../addresses.js';
-import { getBiome, getPoi, createInitialState, deployToBiome, getViewportScene, moveForward, turn180, enterPoiOrDeeper } from '../engine.js';
+import { CARDINALS, turnLeft, getBiome, getPoi, createInitialState, deployToBiome, getViewportScene, moveForward, turn180, enterPoiOrDeeper } from '../engine.js';
 import { createVistaRenderer } from '../vistas.js';
 
 function renderer() {
@@ -75,16 +75,32 @@ test('a still mirror with moving gnats, and light carried into Great Cypress',()
 });
 
 test('every combination across all three biomes has a distinct scene even with identical cell accents',()=>{
-  const draw=renderer(), seen=new Set();
+  const draw=renderer(), seen=new Set(), comparisons=new Map();
   const {cell}=landscape(defaults.swamp,5,5);
   for(const key of Object.values(catalog).flat()) {
     const scene={...landscape(key,5,5),cell};
     const frame=draw(scene);
     assert.ok(frame.every((v,i)=>i%4!==3 || v===255));
-    seen.add(createHash('sha256').update(frame).digest('hex'));
+    const hash=createHash('sha256').update(frame).digest('hex');
+    // Hold the two other rings and all foreground accents constant.
+    for(let ring=0;ring<3;ring++) {
+      const parts=key.split('/');
+      parts[ring+1]='*';
+      const group=parts.join('/');
+      if(!comparisons.has(group)) comparisons.set(group,new Set());
+      const images=comparisons.get(group);
+      assert.ok(!images.has(hash),'Indistinguishable '+key+' in '+group);
+      images.add(hash);
+    }
+    seen.add(hash);
     assert.ok(frame.equals(draw(scene,144)),key);
   }
   assert.equal(seen.size,2025);
+  assert.equal(comparisons.size,693);
+  for(const [group,images] of comparisons) {
+    const parts=group.split('/');
+    assert.equal(images.size,suites[parts[0]][parts.indexOf('*')-1].length,group);
+  }
 });
 
 for(const biome of Object.keys(defaults)) test(biome+' F5 scenery returns after backtracking, new adventures and a reload',()=>{
@@ -125,6 +141,8 @@ test('all four views share their overlap, including intermediate pans and the we
   for(const key of Object.values(catalog).flat()) {
     const scene=landscape(key,5,5);
     const north=draw(scene,0,0,5);
+    // The game animates a left turn through negative fractional offsets.
+    assert.ok(draw(scene,-10.6,0,5).equals(draw(scene,133,0,5)),key);
     let prev=north, last=0;
     for(const pan of [36,72,108,133,144]) {
       const frame=draw(scene,pan,0,5);
@@ -246,4 +264,33 @@ test('Old Growth brackets keep their wax and repeat the travelling light',async(
   assert.deepEqual(inside.portrait,{...first.portrait,level:1});
   const again=getViewportScene(moveForward(turn180(moveForward(s).state).state).state);
   for(const t of [0,7,14]) assert.ok(draw(first,0,0,t).equals(draw(again,0,0,t)));
+});
+
+test('all addresses restore a west-facing view after a detour and a portable save',async()=>{
+  const {begin,snapshot}=await import('../cartridge.js');
+  const {pack,unpack}=await import('../transfer.js');
+  const draw=renderer();
+  const picture=s=>{
+    const frame=s.stack.at(-1);
+    assert.equal(frame.facing,'W');
+    return draw(getViewportScene(s),36*CARDINALS.indexOf(frame.facing),frame.stepCount,11);
+  };
+  let surfaces=0, sites=0;
+  for(const key of Object.values(catalog).flat()) {
+    const first=turnLeft(moveForward(cross(key)).state).state;
+    const scene=getViewportScene(first);
+    if(scene.portrait) sites++;
+    else surfaces++;
+    const before=picture(first);
+    // F5 → E5 → F5. Keep landmarks in the sample when they occupy F5.
+    const back=[moveForward,turn180,moveForward,turn180].reduce((s,act)=>act(s).state,first);
+    assert.deepEqual(getViewportScene(back),scene,key);
+    assert.ok(picture(back).equals(before),key);
+    const book=begin('Fern',snapshot(back,{...defaults,[key.split('/')[0]]:key}));
+    const restored=(await unpack(pack(book).blob)).current.state;
+    assert.deepEqual(getViewportScene(restored),scene,key);
+    assert.ok(picture(restored).equals(before),key);
+  }
+  assert.ok(surfaces && sites);
+  assert.equal(surfaces+sites,2025);
 });

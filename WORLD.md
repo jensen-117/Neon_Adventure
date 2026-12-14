@@ -2,7 +2,7 @@
 
 [Beat 0 and the three word suites](BEAT_0.md#v05--the-world) · [Ledger](LEDGER.md) · [v0.4 baseline](https://github.com/jensen-117/Neon_Adventure/tree/ee94380b8d8a703f1c02057c18b9382251487a2e)
 
-**W6.2e · Shelf fungi and candlelight playtest.** [Open the Landscape Workshop](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp). All three rings now shape the landscape in all 2,025 regions.
+**W6.2f · Landscape checks complete.** [Open the Landscape Workshop](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp). All three rings now shape the landscape in all 2,025 regions.
 
 You remember a particular Great Cypress. Yesterday you climbed to the second tier, found the passage up, then went home. Today you can dial the same swamp, find the same tree and pick up the trail on your own chart.
 
@@ -161,7 +161,7 @@ Run `node --test tests/*.mjs`, then serve the game locally and run [the browser 
 | W6.2e.3 | Built · Warrens in Plains and Forest, Wild Camp in Plains |
 | W6.2e.4 | Built · Old Growth and Enchanted Copse in Forest |
 | W6.2e.5 | Reviewed all eight landmarks through Workshop previews and in-game routes |
-| W6.2f | Verify one-ring comparisons, revisit scenery, panoramic turns, saves and all 2,025 combinations |
+| W6.2f | Verified · One-ring comparisons, return visits, panoramic turns and portable saves across all 2,025 addresses |
 | W6.3 | Keep the stone wheel. Show the destination’s light and movement through its aperture as the rings turn. Reveal no sites and record no visits. |
 | W6.4 | Give arrival and occasional LOOK observations local character. Leave room for the log to breathe between observations. |
 | W6.5 | Compare one change per ring, repeat console and save checks and play the closing journey. |
@@ -185,6 +185,12 @@ Run `node --test tests/*.mjs`, then serve the game locally and run [the browser 
 At [Restless Dusty Reach](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#plains/restless/dusty/reach), look north along the narrow land, east across water, south toward a broad wooded bank and west across the other side. A feature can remain visible near the edge after turning. A second copy should never appear beside it. Rutted terrain has one pair of tracks that follows the Reach when combined. A Slough winds north with a sheltered pool behind. The Forest has a single main break for sunlight. Headings describe the artwork only and give no route or landmark hints.
 
 **Persistence.** Derive scenery from the canonical address and surface coordinates using a separate scenery seed. Facing selects the window on the panorama. A walk back to the same spot restores the foreground even after a different route or a transfer. Ambient motion may be at a different point in its cycle. Save no decorative state. Mushrooms, broken limbs, stones, lilies and shoots are local Swamp details. Their presence reveals nothing about encounters.
+
+**W6.2f verification.** [Landscape tests](tests/atmosphere.mjs) hold two rings and the foreground constant, then compare every choice on the remaining ring. All 693 groups have distinct north-facing images. This catches identical renders. Judging whether a visual difference is easy to read still takes a playtest.
+
+At every address, walk north from F6, turn west at F5, step to E5 and retrace the route. Compare the west-facing view on return and again after exporting and importing. Match the animation tick for these comparisons. Keep landmarks in the sample when they appear at F5.
+
+[Mobile transfer](tests/transfer.py) repeats the Golden Rolling Prairie walk in Chromium. Compare the Workshop after three right turns with a single left turn in play, a local save and resume at 390 × 844, then an import into an independent 320 × 568 profile. Check the compass and the canvas separately.
 
 **Swamp.** Compare Marsh reeds, Fen islands, a Slough channel, floating Bog mats, exposed Mire mud, broken Quagmire crust, open Bayou water and dense Morass vegetation. Near the traveler, compare trembling Boggy banks, Sodden pools, dark Peaty deposits, Brackish salt, Mossy knees, Sunken stumps, Tangled roots, Overgrown reeds and Humid droplets.
 

@@ -200,6 +200,47 @@ with TemporaryDirectory() as folder, sync_playwright() as pw:
     assert p.inner_text(".is-selected") == selected
     assert p.eval_on_selector("#menu-list","el => el.scrollTop") == scroll
     expect(p.locator("#menu-note")).to_contain_text("Page 2")
+    p.context.close()
+
+    # Compare the Workshop, game, local resume and another device with
+    # ambient motion paused. A left turn uses -36 in play and 108 on restore.
+    p = fresh(390,844)
+    p.goto(URL.rstrip('/')+'/docs/swamp.html#plains/golden/rolling/prairie')
+    p.wait_for_selector('section button')
+    p.tap('#step')
+    for _ in range(3):
+        p.tap('#turn')
+    target = p.eval_on_selector('#vista', 'c=>c.toDataURL()')
+    p.goto(URL)
+    p.wait_for_selector('[data-page=title]')
+    new('Fern')
+    keys('Enter','Enter','w','Enter','w','a')
+
+    def west():
+        expect(p.locator('#compass-aria-label')).to_have_text('Facing West')
+        assert p.eval_on_selector('#viewport-canvas','c=>c.toDataURL()') == target
+
+    west()
+    keys('w','s','w','s')
+    west()
+    keys('p')
+    choose('SAVE ADVENTURE')
+    expect(p.locator('#deck-note')).to_contain_text('Adventure saved')
+    p.reload()
+    p.wait_for_selector('[data-page=title]')
+    keys('Enter','Enter','Enter')
+    west()
+    keys('p')
+    with p.expect_download() as crossing:
+        choose('EXPORT ADVENTURE')
+    portable = Path(folder)/crossing.value.suggested_filename
+    crossing.value.save_as(portable)
+    p.context.close()
+    p = fresh(320,568)
+    send(portable)
+    choose('CHOOSE SLOT')
+    keys('Enter')
+    west()
     assert not errors, errors
     browser.close()
     print("Transfer across devices, all six states, full shelf, cancellation, swap and recovery passed")
