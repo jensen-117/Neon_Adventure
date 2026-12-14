@@ -227,12 +227,6 @@ export const BIOMES = {
     framing: 'panoramic',
     sceneId: 'plains',
     poiPool: ['wild_camp', 'warrens', 'merchant_train'],
-    stepLines: [
-      'Tall spring grass parts around your boots under drifting clouds.',
-      'Sunlight glides across rolling bands of golden meadow.',
-      'A dry breeze bends wildflowers along the open rise.',
-      'Broad grassland stretches evenly toward the pale horizon.',
-    ],
     lookText: 'Wide sunlit grassland runs beneath clean cloud strips.',
   },
   forest: {
@@ -243,12 +237,6 @@ export const BIOMES = {
     framing: 'panoramic',
     sceneId: 'forest',
     poiPool: ['old_growth', 'enchanted_copse', 'warrens', 'merchant_train'],
-    stepLines: [
-      'Layered boughs filter daylight into shifting green bands.',
-      'Pine needles and dark loam muffle every footstep.',
-      'Warm wood-brown trunks stand thick along the mossy rise.',
-      'Leaves rustle high in the canopy as the timberline deepens.',
-    ],
     lookText: 'Dense layers of timber and deep woodland green enclose the trail.',
   },
   swamp: {
@@ -259,12 +247,6 @@ export const BIOMES = {
     framing: 'panoramic',
     sceneId: 'swamp',
     poiPool: ['great_cypress', 'blight_mire', 'wisp_fen', 'merchant_train'],
-    stepLines: [
-      'Shallow dark water ripples around knobby cypress knees.',
-      'Low mist drifts between moss-draped boughs and sunken logs.',
-      'Sodden reeds lean over quiet pools of olive-brown peat.',
-      'Distant marsh water glints pale beneath a clouded sky.',
-    ],
     lookText: 'Gnarled silhouettes and mist-veiled marsh water stretch ahead.',
   },
 };

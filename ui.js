@@ -1,3 +1,4 @@
+import { footsteps } from './footsteps.js';
 import { arrival } from './narration.js';
 import { createIris, DORMANT, TUNING, ALIGNED, CROSSING } from './aperture.js';
 import { annotate, limitFor, siteName } from './journal.js';
@@ -93,7 +94,6 @@ function sceneForDisplay() {
 function restore(save, name) {
   clearLog();
   state = save?.state ?? createInitialState();
-  lastStepIndex = -1;
   const frame = getActiveFrame(state);
   syncCompassToFacing(frame?.facing ?? 'N');
   if (save) {
@@ -117,7 +117,7 @@ let targetPan = 0;
 let panAnimId = null;
 let ambientTick = 0;
 let activeTypewriter = null;
-let lastStepIndex = -1;
+let narrateStep=footsteps();
 
 const gate = createGate(dom.stageFrame, dispatchAction, prefersReducedMotion,
   () => new Set(Object.keys(state.world.regions)));
@@ -212,6 +212,7 @@ function trimLog() {
 }
 
 function clearLog() {
+  narrateStep=footsteps();
   flushActiveTypewriter();
   dom.log.textContent = '';
 }
@@ -574,7 +575,6 @@ function activateRuneDeployment(address) {
   const deployed = deployToBiome(state, address);
   state = deployed.state;
   viewer.reset({ id: 'log' });
-  lastStepIndex = -1;
   syncCompassToFacing(deployed.frame.facing);
   clearLog();
 
@@ -639,7 +639,21 @@ function activatePauseSelection() {
    Explore Mode Actions
    ========================================================================== */
 
+let hubTimer, bob;
+function footfall() {
+  const hub=document.querySelector('.compass-hub');
+  clearTimeout(hubTimer);
+  hub.classList.add('stepping');
+  hubTimer=setTimeout(()=>hub.classList.remove('stepping'),150);
+  bob?.cancel();
+  if(!prefersReducedMotion.matches) {
+    bob=dom.canvas.animate([{translate:'0 0'},{translate:'0 1px'},{translate:'0 0'}],
+      {duration:140,easing:'ease-in-out'});
+  }
+}
+
 function handleExploreForward() {
+  const previous=getActiveFrame(state);
   const result = moveForward(state);
   state = result.state;
 
@@ -662,6 +676,7 @@ function handleExploreForward() {
 
   const sceneChanged = Boolean(result.poiEntered || result.poiLeft);
   renderConsole({ transition: sceneChanged });
+  footfall();
 
   const frame = getActiveFrame(state);
   const biome = getBiome(frame.biomeId);
@@ -684,7 +699,7 @@ function handleExploreForward() {
     return;
   }
 
-  if (result.poiLeft) {
+  if (result.poiLeft && !result.featureHit) {
     appendLog({
       prefix: '>',
       segments: [
@@ -734,21 +749,10 @@ function handleExploreForward() {
     return;
   }
 
-  // Calm routine prose
-  const lines =
-    frame.kind === 'poi'
-      ? getPoi(frame.poiId)?.stepLines ?? biome.stepLines
-      : biome.stepLines;
-  let lineIdx = (result.tile.flavorIndex + frame.stepCount) % lines.length;
-  if (lineIdx === lastStepIndex && lines.length > 1) {
-    lineIdx = (lineIdx + 1) % lines.length;
-  }
-  lastStepIndex = lineIdx;
-
-  appendLog({
-    prefix: '>',
-    segments: [lines[lineIdx]],
-  });
+  const familiar=previous.visited.includes(tileKey(frame.x,frame.y));
+  const history=frame.kind==='poi' ? state.world.charts[frame.key].history : state.world.regions[frame.key];
+  const line=narrateStep(state.address,frame,history?.visits ?? 1,familiar,getPoi(frame.poiId));
+  if(line) appendLog({ prefix:'>',segments:[line] });
 }
 
 function handleExploreTurn(turnFn, dialDelta, panDelta) {
@@ -1149,6 +1153,7 @@ function syncMotion() {
   window.clearInterval(ambientTimer);
   if (prefersReducedMotion.matches) {
     stopPan();
+    bob?.cancel();
     flushActiveTypewriter();
     renderCanvas();
     return;

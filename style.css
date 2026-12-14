@@ -320,6 +320,7 @@ body {
 .compass-inner { fill: none; stroke: var(--ink-dim); stroke-width: 1.5; }
 .compass-subtick { stroke: var(--ink-dim); stroke-width: 1.5; }
 .compass-hub { fill: var(--accent); }
+.compass-hub.stepping { fill: var(--ink); stroke: var(--accent); stroke-width: 2; }
 
 .compass-cardinal-group {
   transform-box: fill-box;

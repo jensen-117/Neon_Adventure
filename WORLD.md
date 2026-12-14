@@ -2,7 +2,7 @@
 
 [Beat 0 and the three word suites](BEAT_0.md#v05--the-world) · [Ledger](LEDGER.md) · [v0.4 baseline](https://github.com/jensen-117/Neon_Adventure/tree/ee94380b8d8a703f1c02057c18b9382251487a2e)
 
-**W6.4a–b · Regional arrivals are ready for playtest.** [Open the Landscape Workshop](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp). All three rings now shape the landscape in all 2,025 regions.
+**W6.4c · Footsteps are ready for playtest.** [Open the Landscape Workshop](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp). All three rings now shape the landscape in all 2,025 regions.
 
 You remember a particular Great Cypress. Yesterday you climbed to the second tier, found the passage up, then went home. Today you can dial the same swamp, find the same tree and pick up the trail on your own chart.
 
@@ -165,7 +165,7 @@ Run `node --test tests/*.mjs`, then serve the game locally and run [the browser 
 | W6.3 | Built · A stone iris opens onto the north-facing arrival panorama. Tuning reveals no sites and records no visits. |
 | W6.4a | Built · Deterministic regional narration and a Workshop preview |
 | W6.4b | Built · First impressions and return visits across all three biomes |
-| W6.4c | Footsteps · Leave some ordinary steps silent and vary the rest |
+| W6.4c | Built · Footsteps and twelve-step practice walks |
 | W6.4d | Observation · Add local and artwork-aware details to LOOK |
 | W6.4e | Peculiarities · Give roughly one region in five a persistent quirk |
 | W6.4f | Editorial review · Check repetition, clarity, tone, compatibility and phone layout |
@@ -265,7 +265,13 @@ The samples deliberately show uncommon sights. Nine of thirteen possible detail 
 
 **Playtest.** In [Murky Humid Bayou](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp/murky/humid/bayou/narration/1), compare visits 1, 2 and 3. Try [Hushed Mossy Glade](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#forest/hushed/mossy/glade/narration/1) and [Restless Dusty Reach](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#plains/restless/dusty/reach/narration/1). Change one word while holding the visit number fixed. The Workshop faces north at the arrival tile and simulates the first six visits without touching an adventure.
 
-**Footsteps and LOOK.** Some ordinary cells deserve silence. Mix quiet stretches with short travel lines, local observations and the occasional small moment. A silent step still moves the adventurer, updates the map and changes the vista. Never suppress navigation feedback, discoveries, passages or encounters. LOOK always answers and keeps its directional information. When observing a landmark, match details such as wax, flame and fungi to its actual portrait.
+**Footsteps.** On new ground, aim for 40% quiet, 30% short travel lines, 20% local details and 10% little incidents outdoors. Indoors the mix is 25%, 35%, 30% and 10%. On previously visited squares, raise silence to 60% outdoors and 50% indoors. A repeating twenty-step pattern starts at a different position or runs in reverse according to the place and visit. It leaves at most three consecutive ordinary steps quiet. Discoveries, navigation cues and passages take priority. A successful step lights the center of the compass and gives the picture a one-pixel bob unless reduced motion is on, in which case only the compass lights up.
+
+Local details belong to a square. Passing incidents vary with the walk. Avoid repeating the last four spoken footsteps, substituting another line when needed. Clearing the log clears this short memory. Existing charts and visit counts supply everything else.
+
+**Practice walk.** Try [twelve steps in Murky Humid Bayou](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp/murky/humid/bayou/walk/surface/0/1/new). Tap New ground to retrace the route on familiar ground or Next walk to hear another visit. Dots mark silence in the Workshop. These sample coordinates use the game's narrator without consulting actual site placements or writing a save.
+
+**LOOK.** LOOK always answers and keeps its directional information. When observing a landmark, match details such as wax, flame and fungi to its actual portrait.
 
 **Peculiarities.** Aim for six to nine possibilities per biome. Derive them from the destination, independently of the traveler. They can appear in observations and inspire a nickname or a future adventure. Leave mechanical consequences for later.
 
