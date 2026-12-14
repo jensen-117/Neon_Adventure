@@ -1,6 +1,6 @@
 # Neon Adventure · Working ledger
 
-[Beat 0 design](BEAT_0.md) · Baseline [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · [The Machine](MACHINE.md) · v0.4 complete · [v0.5 The World](WORLD.md) · W6.4e Batch A review
+[Beat 0 design](BEAT_0.md) · Baseline [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · [The Machine](MACHINE.md) · v0.4 complete · [v0.5 The World](WORLD.md) · W6.4e Batch B playtest
 
 Entries start open unless marked decided or verified. Targets indicate a useful time to revisit an item. Keep IDs stable, link fixes to commits and record the check that passed. Add discoveries from play here.
 
@@ -48,7 +48,9 @@ Entries start open unless marked decided or verified. Targets indicate a useful 
 - [ ] At [Murky Humid Bayou](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp/murky/humid/bayou/look/1), LOOK three times before moving. Try [the traveling flame](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#forest/hushed/mossy/glade/old_growth/6/0/look/2) and check the rhythm on a phone.
 - [ ] Try [Old Growth](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#forest/primeval/gnarled/grove/old_growth/3/0) and [Enchanted Copse](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#forest/hushed/mossy/glade/enchanted_copse/2/0) on a phone. Check the silk against daylight and watch where the motes come to rest.
 - [x] W6.4e.1–3 · [Assignment and story checks](tests/peculiarities.mjs) pin 405 addresses, 27 stories, eligibility and quiet slots. [Mobile checks](tests/peculiarities.py) cover the Workshop, recognition on the map after walking past a hint and a second LOOK without an arrival hint.
-- [ ] Pause for Batch A review. Try Golden Parched Prairie and [read some alternate stories](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#forest/hushed/mossy/glade/peculiarities/returning_leaf/arrival). Is recognition satisfying? Do the stories leave room for an adventure? Recognition resets on reentry or load until Batch B.
+- [x] W6.4e.1–3 · Batch A approved.
+- [x] W6.4e.4–6 · [Field record checks](tests/field-records.mjs) cover the six phenomena, Gate isolation, grouped records, setting validation and older checkpoints. [Mobile checks](tests/field-records.py) compare the Workshop with the live panorama and exercise region nicknames, manual rewind and export to a second browser profile.
+- [ ] Compare the six [Workshop samples](WORLD.md#w64e--peculiarities) on a phone. In Golden Parched Prairie, LOOK after arrival, then find The Procession in MENU → Atlas → Peculiarities. Try naming the region and revisiting it.
 
 ## v0.4 play check
 
@@ -129,7 +131,7 @@ All seven v0.4 bugs verified. BUG-003 stays open for v0.5. [Integration notes](M
 
 ## v0.5 planning
 
-[W series and proposed defaults](WORLD.md) · W0 through W6.4e.3 implemented.
+[W series and proposed defaults](WORLD.md) · W0 through W6.4e.6 implemented.
 
 | Work | Ledger coverage |
 |---|---|
@@ -140,9 +142,8 @@ All seven v0.4 bugs verified. BUG-003 stays open for v0.5. [Integration notes](M
 
 ## Remaining before v0.5 closes
 
-1. W6.4e.4–6 · After Batch A review, add six visual treatments and the Atlas collection. Verify save, rewind, import, distribution and compatibility.
-2. W6.4f · Review the complete narration on a phone. Check repetition, tone, artwork agreement, cues, legacy saves and the open device checks above.
-3. Run the [closing journey](WORLD.md#the-journey-that-closes-v05), revisit TECH-002, TECH-005 and TECH-010, then decide whether the world feels worth returning to.
+1. W6.4f · Review the complete narration on a phone. Check repetition, tone, artwork agreement, cues, legacy saves and the open device checks above.
+2. Run the [closing journey](WORLD.md#the-journey-that-closes-v05), revisit TECH-002, TECH-005 and TECH-010, then decide whether the world feels worth returning to.
 
 ## Milestone exits
 

@@ -1,3 +1,4 @@
+import { recordFinding } from './field-records.js';
 import { lookCount } from './observation.js';
 import { encounter } from './peculiarities.js';
 import { footsteps, stepKind } from './footsteps.js';
@@ -106,7 +107,7 @@ function restore(save, name) {
   }
   renderConsole();
   if (frame) {
-    appendRule(state.address.name.toUpperCase());
+    appendRule((state.world.journal?.[state.address.key]?.nickname ?? state.address.name).toUpperCase());
     appendLog({ segments:[name+' · '+getFrameTitle(frame,state.world)+' · Facing '+DIRECTION_VECTORS[frame.facing].label+'.'], typewriter:false });
     regionalStory=encounter(state.address,state.world.regions[state.address.key].visits);
     observe();
@@ -594,7 +595,7 @@ function activateRuneDeployment(address) {
   const visit=state.world.regions[address.key].visits;
   regionalStory=encounter(address,visit);
   const hint=regionalStory?.arrival();
-  appendRule(address.name.toUpperCase());
+  appendRule((state.world.journal?.[address.key]?.nickname ?? address.name).toUpperCase());
   appendLog({
     prefix: '»',
     variant: 'biome',
@@ -879,7 +880,9 @@ function observe(deliberate=false) {
   // Insert the special reading without skipping either half of a local story.
   if(!found) lookIndex=(lookIndex+1)%lookCount;
   const detail=found ? found.detail : info.detail;
-  const notice=found?.first ? 'Peculiarity recognized · '+found.name : '';
+  const before=state;
+  if(found) state=recordFinding(state,found);
+  const notice=before!==state ? 'Peculiarity recognized · '+found.name+' · Atlas updated.' : '';
   chartReply([info.cue,detail,notice].filter(Boolean).join(' '));
   const tagClass =
     info.aheadStatus === 'wall'
@@ -929,7 +932,7 @@ function closeAtlas() {
 function journalEditor({key,field}) {
   const original = state.world.journal?.[key]?.[field] ?? '';
   const rename = field === 'nickname';
-  const title = rename ? 'Rename landmark' : key.includes('@') ? 'Landmark notes' : 'Field notes';
+  const title = rename ? (key.includes('@') ? 'Rename landmark' : 'Rename region') : key.includes('@') ? 'Landmark notes' : 'Field notes';
   const editor = document.createElement(rename ? 'input' : 'textarea');
   editor.maxLength = limitFor(key,field);
   editor.setAttribute('aria-label',title);
@@ -1019,7 +1022,7 @@ function atlasInput(action,index) {
       viewer.push({id:'inspect',chart,x:origin?.x ?? x,y:origin?.y ?? y});
     } else if (item.edit) return journalEditor(item.edit);
     else if (item.remove) {
-      askJournal('Remove nickname?','The original landmark name will return.','Remove',() => {
+      askJournal('Remove nickname?','The original name will return.','Remove',() => {
         state = annotate(state,item.remove,'nickname','');
       });
     } else if (item.attune && state.mode === 'rune_gate') {

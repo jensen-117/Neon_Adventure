@@ -1,3 +1,4 @@
+import { portraitSign } from './phenomena.js';
 import { cypressBend, shelfCount } from './portrait-details.js';
 import { createShelves } from './shelves.js';
 import { createGroveArt } from './grove-art.js';
@@ -352,5 +353,6 @@ export function createPortraitRenderer(setPx,dither,noise,border,glow) {
       else cypress(site,region,t);
     }
     dress(region,site,t,scene.sceneId);
+    if(scene.phenomenon) portraitSign(dot,noise,scene.phenomenon,t);
   };
 }

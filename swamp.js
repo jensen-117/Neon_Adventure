@@ -1,3 +1,4 @@
+import { counterflow } from './phenomena.js';
 // A continuous 144-pixel panorama. Draw on the cylinder before cropping the
 // player's 96-pixel window so that a turn carries trees, reflections and lights together.
 const W = 144, H = 48, shore = 27;
@@ -7,7 +8,7 @@ const round = Math.round;
 
 import { shorelines, wetlands, foreground } from './wetlands.js';
 
-export function swamp(tools,{flow,mist,effect},phase,t,{atmosphere,cell}) {
+export function swamp(tools,{flow,mist,effect},phase,t,{atmosphere,cell,phenomenon}) {
   const {dot,line,wrap,ink,hash}=tools;
   const geo=shorelines[atmosphere.geography];
   function crown(x,y,w,h,c) {
@@ -166,6 +167,7 @@ export function swamp(tools,{flow,mist,effect},phase,t,{atmosphere,cell}) {
       dot(x,y,c);
     }
   }
+  if(phenomenon==='upstream') counterflow(tools,t);
   wetlands(tools,atmosphere.geography,wind);
   life(effect,t);
   // A near bank of sedges frames the open channel.

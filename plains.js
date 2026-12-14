@@ -1,7 +1,8 @@
+import { companion } from './phenomena.js';
 const {sin,cos,round,floor,abs,PI}=Math;
 const angle=PI/72;
 
-export function plains(tools,{effect,flow},step,t,{atmosphere,cell}) {
+export function plains(tools,{effect,flow},step,t,{atmosphere,cell,phenomenon}) {
   const {dot,line,noise,wrap,offsetFrom}=tools;
   const {terrain,geography:geo}=atmosphere;
   const wide=effect==='flock', gust=effect==='gusts', hot=effect==='mirage';
@@ -34,6 +35,7 @@ export function plains(tools,{effect,flow},step,t,{atmosphere,cell}) {
       if(long && f>.7) dot(start+j,base+2,12);
     }
   }
+  if(phenomenon==='second_sun') companion(tools,sx,sy,radius,t);
   if(wide || effect==='kites') {
     for(let i=0;i<(wide ? 7 : 3);i++) {
       const x=wrap(28+i*6+floor(t*.63)), y=11+abs(i-3)*2+round(sin(t*.17+i));

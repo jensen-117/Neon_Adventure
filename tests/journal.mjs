@@ -51,7 +51,7 @@ test('reject annotations outside the discovered world and malformed imports', ()
   const s = walk(cross(),'FFF');
   assert.equal(annotate(s,tree,'nickname','x'.repeat(24)).world.journal[tree].nickname.length,24);
   for (const [id,entry] of [[tree,{nickname:'x'.repeat(25)}],[tree,{note:'a'.repeat(251)}],
-    [tree,{favorite:true}],[key,{nickname:'bad'}],[key,{note:'x'.repeat(501)}],
+    [tree,{favorite:true}],[key,{nickname:'bad\nname'}],[key,{note:'x'.repeat(501)}],
     [key+'@2,3',{note:'unseen'}],[key+'@5,4',{note:'empty'}],[defaults.forest,{favorite:true}]]) {
     const book = begin('Alden',snapshot(structuredClone(s),defaults));
     book.current.state.world.journal = {[id]:entry};

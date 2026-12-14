@@ -1,3 +1,4 @@
+import { readFinding } from './field-records.js';
 import { siteName } from './journal.js';
 // The journal is a projection of one snapshot. Never hand unexplored layout
 // entries, raw grids or the generated number of floors to the menus.
@@ -132,6 +133,37 @@ export function atlasPage(world, attune, owner, route = {}) {
   const edit = (key,field,name) => ({name,edit:{key,field},subtitle:
     field === 'note' ? entry(key).note?.replace(/\s+/g,' ').slice(0,42) : null});
 
+  const nameOf=r=>entry(r.key).nickname || r.name;
+  const collection=new Map();
+  for(const r of regions) {
+    const found=readFinding(world,r.key);
+    if(!found) continue;
+    const {id,name}=found.story;
+    if(!collection.has(id)) collection.set(id,{id,name,places:[]});
+    collection.get(id).places.push({region:r,found});
+  }
+  function indexPage() {
+    const items=[...collection.values()].sort((a,b)=>a.name.localeCompare(b.name))
+      .map(group=>row(group.name,count(group.places.length,'region'),()=>storyPage(group.id)));
+    return page('Peculiarities',count(items.length,'observation'),[...items,back],
+      'ACT read · BACK Atlas',{collection:true});
+  }
+  function storyPage(id) {
+    const group=collection.get(id);
+    const items=group.places.map(({region:r,found})=>{
+      const labels=[];
+      if(entry(r.key).nickname) labels.push(r.name);
+      if(found.siteKey) {
+        const site=landmarks(world,r.key).find(s=>s.key===found.siteKey);
+        labels.push(site.name,site.position);
+        if(found.place) labels.push(site.floors.find(f=>f.key===found.place).name);
+      }
+      labels.push(found.text);
+      return {...row(mark(r.key)+nameOf(r),labels.join(' · '),()=>regionPage(r)),bookmark:r.key};
+    });
+    return page(group.name,count(items.length,'region'),[...items,back],
+      'ACT open region · BACK return',{story:id});
+  }
   function sitePage(site) {
     const items = site.floors.map(f => ({name:f.name,subtitle:visits(f)+' · View chart',
       chart:f.key,value:f.explored}));
@@ -153,8 +185,12 @@ export function atlasPage(world, attune, owner, route = {}) {
       const type = entry(site.key).nickname ? getPoi(site.type).name+' · ' : '';
       items.push(row(mark(site.key)+site.name,type+site.progress,() => sitePage(site),site.position));
     }
+    const found=readFinding(world,key);
+    if(found) items.push(row(found.story.name,found.text,null));
+    items.push(edit(key,'nickname','Rename region'));
+    if(entry(key).nickname) items.push({name:'Remove nickname',remove:key});
     items.push(back);
-    return page(region.name,RUNE_DESTINATIONS.find(b => b.id === region.biome).name+' · '+count(region.visits,'expedition'),items,
+    return page(nameOf(region),(entry(key).nickname ? region.name : RUNE_DESTINATIONS.find(b => b.id === region.biome).name)+' · '+count(region.visits,'expedition'),items,
       count(region.visits,'expedition')+' · '+count(sites.length,'landmark'),{region:key});
   }
   function catalogPage(category,number=0) {
@@ -169,7 +205,7 @@ export function atlasPage(world, attune, owner, route = {}) {
       'Press USE on a region to add it here.' : 'Cross the Gate to begin a record.',path);
     const start = number*12;
     const items = list.slice(start,start+12).map(r => ({
-      ...row(mark(r.key)+r.name,count(r.visits,'expedition')+(r.last === null ? ' · Earlier record' : ''),
+      ...row(mark(r.key)+nameOf(r),(entry(r.key).nickname ? r.name+' · ' : '')+count(r.visits,'expedition')+(r.last === null ? ' · Earlier record' : ''),
         () => regionPage(r),r.explored),bookmark:r.key}));
     const move = offset => ({name:offset > 0 ? 'Next page' : 'Previous page',
       replace:() => catalogPage(category,number+offset)});
@@ -177,6 +213,8 @@ export function atlasPage(world, attune, owner, route = {}) {
     if (number) items.push(move(-1));
     return page(title,'Most recent first',items,(lastPage ? 'Page '+(number+1)+' · ' : '')+'USE ★ · ACT record',path);
   }
+  if (route.collection) return indexPage();
+  if (route.story) return storyPage(route.story);
   if (route.site) return sitePage(landmarks(world,route.site.split('@')[0]).find(s => s.key === route.site));
   if (route.region) return regionPage(regions.find(r => r.key === route.region));
   if (route.category) return catalogPage(route.category,route.number);
@@ -196,5 +234,6 @@ export function atlasPage(world, attune, owner, route = {}) {
     row('★ Favorites',null,() => catalogPage('favorites')),
     ...stats.biomes.map(b => row(b.name,null,() => catalogPage(b.id),b.discovery)),
     row('Statistics',null,totals),
+    ...(collection.size ? [row('Peculiarities','Field observations',indexPage,collection.size)] : []),
   ],'World discovery · '+stats.discovery);
 }

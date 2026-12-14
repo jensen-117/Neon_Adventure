@@ -302,9 +302,10 @@ test('the iris shows only the upright arrival landscape for all 2,025 addresses'
   for(const key of Object.values(catalog).flat()) {
     const address=parseAddress(key);
     const arrival=getViewportScene(cross(key));
-    const original=draw(arrival,0,0,5);
+    const original=draw(landscape(key,5,5),0,0,5);
     for(const stage of [TUNING,ALIGNED]) {
       const view=gateView(address,stage);
+      assert.equal(view.destination.phenomenon,undefined);
       assert.deepEqual(view.destination.cell,arrival.cell,key);
       assert.deepEqual(view.destination.atmosphere,arrival.atmosphere,key);
       assert.equal(view.destination.sceneId,address.biome);

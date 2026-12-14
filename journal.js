@@ -14,7 +14,7 @@ function validEntry(world,key,entry) {
   return Object.entries(entry).every(([field,value]) => {
     if (field === 'favorite') return at === undefined && typeof value === 'boolean';
     if (typeof value !== 'string' || value.length > limitFor(key,field)) return false;
-    return field === 'note' || (field === 'nickname' && at !== undefined &&
+    return field === 'note' || (field === 'nickname' &&
       value.trim() && !/[\r\n]/.test(value));
   });
 }

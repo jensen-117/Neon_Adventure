@@ -1,3 +1,4 @@
+import { readFinding } from './field-records.js';
 import { validJournal } from './journal.js';
 // One adventure is portable. Its shelf position and write token belong to this browser.
 import { VERSION } from './world.js';
@@ -108,6 +109,9 @@ function verify(save) {
       region.visits > 0 && world.charts[key]);
   }
   for (const [key, chart] of Object.entries(world.charts)) verifyChart(key,chart,world);
+  for(const [key,region] of Object.entries(world.regions)) {
+    if(region.finding!==undefined) check(readFinding(world,key));
+  }
   check(validJournal(world));
   if (!stack.length) return;
   const address = parseAddress(state.address.key);

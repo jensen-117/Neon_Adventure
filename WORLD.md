@@ -2,7 +2,7 @@
 
 [Beat 0 and the three word suites](BEAT_0.md#v05--the-world) · [Ledger](LEDGER.md) · [v0.4 baseline](https://github.com/jensen-117/Neon_Adventure/tree/ee94380b8d8a703f1c02057c18b9382251487a2e)
 
-**W6.4e · Regional peculiarities, Batch A ready for review.** [Open the Landscape Workshop](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp). All three rings now shape the landscape in all 2,025 regions.
+**W6.4e · Regional peculiarities, Batch B ready for playtest.** [Open the Landscape Workshop](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp). All three rings now shape the landscape in all 2,025 regions.
 
 You remember a particular Great Cypress. Yesterday you climbed to the second tier, found the passage up, then went home. Today you can dial the same swamp, find the same tree and pick up the trail on your own chart.
 
@@ -136,7 +136,7 @@ Run `node --test tests/*.mjs`, then serve the game locally and run [the browser 
 
 **Remote charts.** Choose View chart in a region or select a visited floor in a landmark record. The vista and compass stay with the traveler. The gold cursor moves by D-pad or tap. The arrow shows the traveler only on their actual chart. LOOK inspects the selected cell. ACT opens a discovered landmark. BACK returns to the same cursor. Browsing leaves the traveler, chart coverage and visit history alone.
 
-**Writing.** USE stars or unstars a highlighted region. Favorites has no separate limit. A pencil marks a note. Field notes allow 500 characters per region. Every discovered landmark, including a vignette, allows a 250-character note and a 24-character nickname. ACT opens the editor. Save explicitly, or BACK out and confirm discarding changes. Save an empty note to erase it. Remove nickname restores the original name after confirmation.
+**Writing.** USE stars or unstars a highlighted region. Favorites has no separate limit. A pencil marks a note. Field notes allow 500 characters per region. Each visited region accepts a 24-character nickname and keeps its rune address. Every discovered landmark, including a vignette, allows a 250-character note and a 24-character nickname. ACT opens the editor. Save explicitly, or BACK out and confirm discarding changes. Save an empty note to erase it. Remove nickname restores the original name after confirmation.
 
 **In play.** Name the Great Cypress at F3 “Old Crooked” and its second floor becomes “Old Crooked · Tier II.” The trail, map, pause menu and save descriptions adopt the name. The record retains Great Cypress. The tree at C4 and another adventurer’s F3 keep their own names. [Journal checks](tests/journal.mjs) and [mobile transfer journey](tests/journal.py) cover identity, fog, editing, rollback and import.
 
@@ -167,8 +167,8 @@ Run `node --test tests/*.mjs`, then serve the game locally and run [the browser 
 | W6.4b | Built · First impressions and return visits across all three biomes |
 | W6.4c | Built · Footsteps and twelve-step practice walks |
 | W6.4d | Built · Three layers of LOOK in the wilderness, at landmarks and in the Workshop |
-| W6.4e.1–3 | Built · Regional assignments, 27 stories, recognition and Workshop prose previews. Pause for review. |
-| W6.4e.4–6 | Six visual treatments, the Atlas collection, save compatibility and final checks |
+| W6.4e.1–3 | Built · Regional assignments, 27 stories, recognition and Workshop prose previews. Approved. |
+| W6.4e.4–6 | Built · Six visual treatments, the Atlas collection, save compatibility and final checks |
 | W6.4f | Editorial review · Check repetition, clarity, tone, compatibility and phone layout |
 | W6.5 | Compare one change per ring, repeat console and save checks and play the closing journey. |
 
@@ -290,11 +290,21 @@ Local details belong to a square. Passing incidents vary with the walk. Avoid re
 
 **Manifestation.** A hint accompanies one crossing in three. A later crossing can give a familiar greeting. A travel sign replaces an ordinary spoken footstep after 8–12 eligible ordinary steps, waiting through quiet slots. Boundaries, discoveries, passages and return cues retain priority. Three outdoor signs rotate. There are 26 compatible interior settings with two signs and a closer reading each. The Late Reflection can follow an adventurer to the pool on Cypress Tier I. The Second Sun stays outside the Warrens.
 
-**Recognition.** A sign remains available for the next deliberate LOOK on compatible ground. Lingering for two LOOKs in one place can reveal a peculiarity even without a sign. The special reading preserves the sight line and leaves the next ordinary observation waiting. The first recognition names the phenomenon. In Batch A this memory lasts only for the current crossing and resets on load. No adventure, chart, save format or Atlas field changes. The region retains its identity across games.
+**Recognition.** A sign remains available for the next deliberate LOOK on compatible ground. Lingering for two LOOKs in one place can reveal a peculiarity even without a sign. The special reading preserves the sight line and leaves the next ordinary observation waiting. The first recognition names the phenomenon. A pending sign lasts for the crossing and resets on load. Once recorded, a finding belongs to the current adventure. Earlier saves have no findings until the adventurer identifies them through LOOK.
 
-**Review pause.** Enter Golden Parched Prairie and read the arrival. Leave the rune and try LOOK. Compare [The Returning Leaf](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#forest/hushed/mossy/glade/peculiarities/returning_leaf/arrival), [The Empty Gallop](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#plains/golden/rolling/prairie/peculiarities/empty_gallop/trail) and [The Late Reflection](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp/murky/humid/bayou/peculiarities/late_reflection/inside). Workshop stories are deliberately selectable samples. They reveal no real assignments.
+**Batch A review · Approved.** Enter Golden Parched Prairie and read the arrival. Leave the rune and try LOOK. Compare [The Returning Leaf](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#forest/hushed/mossy/glade/peculiarities/returning_leaf/arrival), [The Empty Gallop](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#plains/golden/rolling/prairie/peculiarities/empty_gallop/trail) and [The Late Reflection](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp/murky/humid/bayou/peculiarities/late_reflection/inside). Workshop stories are deliberately selectable samples. They reveal no real assignments.
 
-**Batch B · Seeing and remembering.** After review, give the Second Sun, Procession, Returning Leaf, Hanging Rain, Wandering Lights and Upstream visual treatments. Add the Atlas collection after the first deliberate identification. List recorded observations and their documented locations, including personal nicknames. Follow the cartridge through save, rewind, export and import. Keep ordinary places free of empty labels. Finish with distribution, compatibility and regression checks before W6.4f.
+**W6.4e.4 · Seeing.** The effects appear after crossing. Turning carries them with the same panorama. The Gate remains a preview of the landscape alone. In the Workshop choose Peculiarities, then toggle Effect on or off to compare a single frame. Pause keeps the comparison still. Inside shows the first compatible interior as an illustration and lists all applicable readings.
+
+| Biome | Workshop samples | What to watch |
+|---|---|---|
+| Plains | [The Second Sun](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#plains/golden/rolling/prairie/peculiarities/second_sun/look) · [The Procession](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#plains/golden/parched/prairie/peculiarities/procession/trail) | A pale companion shares the main sun’s sky. Beetles file past in the foreground and cross camp or burrow floors. |
+| Forest | [The Returning Leaf](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#forest/hushed/mossy/glade/peculiarities/returning_leaf/look) · [The Hanging Rain](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#forest/hushed/mossy/glade/peculiarities/hanging_rain/inside) | A red leaf has a little hole through the blade. The suspended drops glint in place. Both can follow you into Old Growth and the Enchanted Copse. |
+| Swamp | [The Wandering Lights](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp/murky/humid/bayou/peculiarities/wandering_lights/look) · [The Upstream](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp/murky/humid/bayou/peculiarities/upstream/trail) | Two amber lights follow you into a Cypress. Floating scraps pass against water streaks and disappear behind banks. |
+
+**W6.4e.5 · Remembering.** The first deliberate identification in each region records the tale ID and its setting. Opening MENU → Atlas → Peculiarities groups those findings by name. Choose a phenomenon to read the actual observation at each documented location. ACT opens its region record. Names reflect the traveler’s current nicknames, including the landmark and floor when identified there. A region nickname leaves its original address available for attunement. The Atlas has no empty collection, missing-entry placeholders or rarity labels.
+
+**W6.4e.6 · Compatibility.** Each checkpoint owns its findings. Loading, rewinding, exporting and importing follow the snapshot. Old saves work without an upgrade. Imports reject foreign IDs, unknown locations and incompatible floors. The Workshop does not read discoveries. The published assignment check covers 405 places and 27 stories. The next pass is W6.4f, then the closing journey.
 
 ## The journey that closes v0.5
 

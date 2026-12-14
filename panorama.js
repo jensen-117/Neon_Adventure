@@ -1,3 +1,4 @@
+import { addAccents, foregroundSign } from './phenomena.js';
 // Indexed scenery wraps at four quarter turns. Crop last so every moving detail
 // follows the same horizon as the camera.
 const W=144, H=48;
@@ -18,7 +19,11 @@ export function panorama(setPx,hash,paint) {
   return (pan,step,t,scene)=>{
     const light=scene.atmosphere.light;
     paint(tools,light,scene.cell?.phase ?? step,t,scene);
-    const colors=light.sky ? light.palette.concat(light.sky) : light.palette;
+    let colors=light.sky ? light.palette.concat(light.sky) : light.palette;
+    if(scene.phenomenon) {
+      colors=addAccents(colors);
+      foregroundSign(tools,scene.phenomenon,t);
+    }
     const start=Math.round(pan);
     for (let y=0;y<H;y++) for (let x=0;x<96;x++) setPx(x,y,colors[ink[y*W+wrap(start+x)]]);
   };

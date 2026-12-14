@@ -67,6 +67,7 @@ small { color:#b1b6a9; display:block; margin-top:12px; line-height:1.5 }
 <canvas id="vista" width="96" height="48"></canvas>
 <div id="passage" aria-live="polite" hidden><strong></strong><span></span></div>
 <nav aria-label="View controls" id="controls">
+  <button id="show-sign" hidden>Effect on</button>
   <button id="familiar" hidden>New ground</button><button id="another" hidden>Next walk</button>
   <button id="crossing" hidden>Preview crossing</button><button id="sample" hidden>Variation 1</button><button id="turn">Turn · N</button><button id="motion">Pause</button><button id="step">Step</button><button id="reset" title="Return to the starting cell">F6 ↺</button>
 </nav>
@@ -84,7 +85,7 @@ small { color:#b1b6a9; display:block; margin-top:12px; line-height:1.5 }
     <button data-part="inside">Inside</button>
   </nav>
   <article aria-live="polite"></article>
-  <small>Prose sample only. This place may have a different story or none at all.</small>
+  <small>Workshop sample. The real destination may have a different story or none at all.</small>
 </div>
 <div id="walk-note" hidden></div>
 <ol id="walk" aria-label="Twelve simulated steps" hidden></ol>
@@ -97,6 +98,7 @@ small { color:#b1b6a9; display:block; margin-top:12px; line-height:1.5 }
 <small id="help"></small>
 <small>LOOK cycles through three observations. Directions and discoveries belong to the game. The Workshop never opens your adventure or reveals where landmarks are.</small>
 <script type="module">
+import {visualIds} from '../phenomena.js';
 import {tales} from '../folklore.js';
 import {observation,lookCount} from '../observation.js';
 import {sampleWalk} from '../footsteps.js';
@@ -113,10 +115,15 @@ const sample=document.querySelector('#sample');
 const passage=document.querySelector('#passage');
 const stories=document.querySelector('#stories');
 const partsOfStory=stories.querySelectorAll('[data-part]');
-let part='arrival';
+let part='arrival', showSign=true;
+const toggle=document.querySelector('#show-sign');
+toggle.onclick=()=>{ showSign=!showSign; refresh(); };
 for(const button of partsOfStory) button.onclick=()=>{ part=button.dataset.part; update(); };
 function showStory() {
   const story=tales[current.biome][level.selectedIndex];
+  toggle.hidden=!visualIds.has(story.id);
+  toggle.textContent=showSign ? 'Effect on' : 'Effect off';
+  toggle.setAttribute('aria-pressed',showSign);
   const interiors=Object.entries(story.inside);
   if(!interiors.length && part==='inside') part='arrival';
   stories.querySelector('h2').textContent=story.name;
@@ -124,6 +131,9 @@ function showStory() {
     button.hidden=button.dataset.part==='inside' && !interiors.length;
     button.setAttribute('aria-pressed',button.dataset.part===part);
   }
+  const sampleNote=stories.querySelector('small');
+  const preview=part==='inside' ? getPoi(interiors[0][0].split('/')[0]).name+' sample. ' : 'Workshop sample. ';
+  sampleNote.textContent=preview+'The real destination may have a different story or none at all.';
   const article=stories.querySelector('article');
   article.replaceChildren();
   function add(label,text) {
@@ -244,7 +254,14 @@ function position() {
   turn.textContent='Turn · '+'NESW'[facing];
   reset.textContent=String.fromCharCode(65+x)+(y+1)+' ↺';
   for(const v of active) {
-    if(scene.value==='peculiarities') v.scene=landscape(v.address.key,5,5);
+    if(scene.value==='peculiarities') {
+      if(part==='inside') {
+        const story=tales[current.biome][level.selectedIndex];
+        const [id,floor]=Object.keys(story.inside)[0].split('/');
+        v.scene=portrait(v.address.key,id,null,Number(floor)||1,0);
+      } else v.scene=landscape(v.address.key,5,5);
+      if(showSign && visualIds.has(level.value)) v.scene.phenomenon=level.value;
+    }
     else if(scene.value==='walk') {
       const {poi,page}=walkFloor();
       v.scene=poi ? portrait(v.address.key,poi.id,null,page,0) : landscape(v.address.key,5,5);
@@ -269,6 +286,7 @@ function refresh() {
   const storytelling=scene.value==='peculiarities';
   stories.hidden=!storytelling;
   document.querySelector('#views').classList.toggle('story',storytelling);
+  toggle.hidden=true;
   if(storytelling) showStory();
   const walking=scene.value==='walk';
   document.querySelector('#views').classList.toggle('walking',walking);
@@ -390,14 +408,15 @@ function showBiome() {
   if(scene.value==='narration') variant=0;
   trip=type==='walk' && Number.isSafeInteger(+parts[7]) && +parts[7]>0 ? +parts[7] : 1;
   retrace=type==='walk' && parts[8]==='familiar';
+  showSign=true;
   part=type==='peculiarities' && [...partsOfStory].some(b=>b.dataset.part===floor) ? floor : 'arrival';
   setLevels(type==='peculiarities' ? number : type==='walk' ? number+'/'+floor : type==='narration' ? Number(number)-1 : Number(floor));
   ring=0;
   refresh();
 }
-scene.onchange=()=>{ part='arrival'; setLevels(); ring=0; update(); };
+scene.onchange=()=>{ showSign=true; part='arrival'; setLevels(); ring=0; update(); };
 sample.onclick=()=>{ variant=(variant+1)%sampleCount; update(); };
-level.onchange=update;
+level.onchange=()=>{ showSign=true; update(); };
 familiar.onclick=()=>{ retrace=!retrace; update(); };
 another.onclick=()=>{ trip++; update(); };
 crossing.onclick=()=>{

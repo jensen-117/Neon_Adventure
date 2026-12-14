@@ -1,3 +1,5 @@
+import { peculiarity, setting } from './peculiarities.js';
+import { visualIds } from './phenomena.js';
 import { observation } from './observation.js';
 import { landscape, portrait, portraitTypes } from './landscape.js';
 import { atmosphere } from './atmosphere.js';
@@ -414,7 +416,7 @@ export function getCurrentTile(state) {
 export function getFrameTitle(frame, world) {
   if (!frame) return 'Haven';
   if (frame.kind === 'overworld') {
-    return getBiome(frame.biomeId).name;
+    return world?.journal?.[frame.key]?.nickname ?? getBiome(frame.biomeId).name;
   }
   const poi = getPoi(frame.poiId);
   if (!poi) return 'Interior';
@@ -450,6 +452,8 @@ export function getViewportScene(state) {
   const tile = getCurrentTile(state);
   const biome = getBiome(frame.biomeId);
 
+  const story=peculiarity(state.address);
+  const visual=visualIds.has(story?.id) ? {phenomenon:story.id} : {};
   const inside=frame.kind==='poi';
   if (inside || tile?.poiId) {
     const site=inside ? frame : tile;
@@ -459,12 +463,16 @@ export function getViewportScene(state) {
       : {sceneId:poi.sceneId,framing:poi.framing,atmosphere:atmosphere(state.address.key)};
     return {
       ...art, theme:biome.theme,
+      ...(inside && visual.phenomenon && setting(story,frame) ? visual : {}),
       title:inside ? getFrameTitle(frame,state.world) : siteName(state.world,site.siteKey,poi,true)
     };
   }
 
+  // Only the live wilderness knows its assignment. The iris and unforced
+  // Workshop scenery use landscape() alone to avoid previewing a discovery.
   return {
     ...landscape(state.address.key,frame.x,frame.y),
+    ...visual,
     framing: biome.framing,
     title: biome.name,
     theme: biome.theme,
