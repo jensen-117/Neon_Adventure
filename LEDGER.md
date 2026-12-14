@@ -1,6 +1,6 @@
 # Neon Adventure · Working ledger
 
-[Beat 0 design](BEAT_0.md) · Baseline [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · [The Machine](MACHINE.md) · v0.4 complete · [v0.5 The World](WORLD.md) · [v0.5 complete](RELEASE_0_5.md)
+[Start here](START_HERE.md) · [Design philosophy](DESIGN_PHILOSOPHY.md) · [Beat 0 design](BEAT_0.md) · Baseline [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · [The Machine](MACHINE.md) · v0.4 complete · [v0.5 The World](WORLD.md) · [v0.5 complete](RELEASE_0_5.md)
 
 Entries start open unless marked decided or verified. Targets indicate a useful time to revisit an item. Keep IDs stable, link fixes to commits and record the check that passed. Add discoveries from play here.
 
