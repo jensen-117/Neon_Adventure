@@ -43,7 +43,7 @@ small { color:#b1b6a9; display:block; margin-top:12px; line-height:1.5 }
 <h1 aria-live="polite"></h1>
 <canvas id="vista" width="96" height="48"></canvas>
 <nav aria-label="View controls" id="controls">
-  <button id="sample" hidden>Variation 1</button><button id="turn">Turn · N</button><button id="motion">Pause</button><button id="step">Step</button><button id="reset" title="Return to the starting cell">F6 ↺</button>
+  <button id="crossing" hidden>Preview crossing</button><button id="sample" hidden>Variation 1</button><button id="turn">Turn · N</button><button id="motion">Pause</button><button id="step">Step</button><button id="reset" title="Return to the starting cell">F6 ↺</button>
 </nav>
 <nav aria-label="Compare one ring" id="rings">
   <button>Character</button><button>Terrain</button><button>Geography</button>
@@ -54,6 +54,7 @@ small { color:#b1b6a9; display:block; margin-top:12px; line-height:1.5 }
 <small id="help"></small>
 <small>These are art samples. The Workshop never opens your adventure or reveals where landmarks are.</small>
 <script type="module">
+import {createIris,gateView,CROSSING} from '../aperture.js';
 import {createVistaRenderer} from '../vistas.js';
 import {landscape,portrait,portraitTypes,sampleCount} from '../landscape.js';
 import {suites,defaults,parseAddress} from '../addresses.js';
@@ -62,6 +63,9 @@ import {OVERWORLD_SIZE,getBiome,getPoi} from '../engine.js';
 const scene=document.querySelector('#scene');
 const level=document.querySelector('#level');
 const sample=document.querySelector('#sample');
+const crossing=document.querySelector('#crossing');
+const iris=createIris();
+let across=false, animation=null;
 let variant=0;
 const vista=document.querySelector('#vista');
 const motion=document.querySelector('#motion');
@@ -84,16 +88,30 @@ const views=Array.from({length:9},(_,index)=>{
   button.append(canvas,label);
   const view={button,label,paint:createVistaRenderer(canvas)};
   button.onclick=()=>{
-    if(scene.value && ring===2) variant=index;
+    if(scene.value && scene.value!=='rune_gate' && ring===2) variant=index;
     else current=view.address;
     update();
   };
   return view;
 });
 let active=[];
+function renderMain() {
+  const selected=active.find(v=>v.selected);
+  if(scene.value!=='rune_gate') {
+    iris.reset();
+    draw(selected.scene,36*facing,0,tick);
+    return;
+  }
+  const stage=across ? CROSSING : level.selectedIndex;
+  const view=iris.sample(current,stage,0,false,performance.now(),tick,!playing);
+  if(iris.moving && animation===null) {
+    animation=requestAnimationFrame(()=>{ animation=null; renderMain(); });
+  }
+  draw(across && !iris.moving ? view.destination : view,0,0,tick);
+}
 function render() {
   for(const v of active) v.paint(v.scene,36*facing,0,tick);
-  draw(active.find(v=>v.selected).scene,36*facing,0,tick);
+  renderMain();
 }
 function position() {
   const [dx,dy]=directions[facing];
@@ -101,7 +119,7 @@ function position() {
   turn.textContent='Turn · '+'NESW'[facing];
   reset.textContent=String.fromCharCode(65+x)+(y+1)+' ↺';
   for(const v of active) {
-    v.scene=scene.value
+    v.scene=scene.value==='rune_gate' ? gateView(v.address,level.selectedIndex) : scene.value
       ? portrait(v.address.key,scene.value,null,level.selectedIndex,v.variant)
       : landscape(v.address.key,x,y);
   }
@@ -112,9 +130,14 @@ function refresh() {
   for(const b of biomes) b.setAttribute('aria-pressed',b.dataset.biome===biome);
   rings.forEach((b,i)=>b.setAttribute('aria-pressed',ring===i));
   document.querySelector('h1').textContent=current.name;
-  const landmark=Boolean(scene.value);
+  const gate=scene.value==='rune_gate';
+  crossing.hidden=!gate;
+  crossing.textContent='Preview crossing';
+  if(across) iris.reset();
+  across=false;
+  const landmark=Boolean(scene.value) && !gate;
   const comparing=landmark && ring===2;
-  for(const button of [turn,step,reset]) button.hidden=landmark;
+  for(const button of [turn,step,reset]) button.hidden=landmark || gate;
   level.hidden=level.options.length===1;
   sample.hidden=!landmark;
   sample.textContent='Variation '+(variant+1)+' / '+sampleCount+' ↻';
@@ -123,7 +146,7 @@ function refresh() {
     ? '1–2 · Fungi   3 · Amber   4 · Half-lit   5 · Spent   6 · Blue flame'
     : 'Compare the same setting across six designs.';
   document.querySelector('p').textContent=comparing ? comparison : words[ring].hint;
-  document.querySelector('#help').textContent=landmark
+  document.querySelector('#help').textContent=gate ? 'Choose Dormant, Tuning or Aligned to see the iris. The view faces north at F6.' : landmark
     ? 'Choose Variations to compare designs. Geography stays outdoors. Switch to Landscape to change it.'
     : 'Turn and step to sample scenery. Tap the coordinate to return to F6.';
   const options=comparing ? Array.from({length:sampleCount}) : suites[biome][ring];
@@ -147,9 +170,14 @@ function update() {
   refresh();
 }
 function available(biome) {
-  return portraitTypes.filter(id=>getBiome(biome).poiPool.includes(id));
+  return ['rune_gate',...portraitTypes.filter(id=>getBiome(biome).poiPool.includes(id))];
 }
-function setLevels(requested=0) {
+function setLevels(requested) {
+  if(scene.value==='rune_gate') {
+    level.replaceChildren(...['Dormant','Tuning','Aligned'].map(name=>new Option(name)));
+    level.selectedIndex=[0,1,2].includes(requested) ? requested : 2;
+    return;
+  }
   const poi=getPoi(scene.value);
   const label=poi?.depthStyle==='ascent' ? 'Tier' : 'Depth';
   const floors=Array.from({length:poi?.pages ?? 0},(_,i)=>new Option(poi.depthStyle==='sector' ? 'Clearing' : label+' '+['I','II','III'][i]));
@@ -161,7 +189,7 @@ function showBiome() {
   const [id,,,,type,number,floor]=parts;
   current=parseAddress(parts.slice(0,4).join('/')) ?? parseAddress(Object.hasOwn(defaults,id) ? defaults[id] : defaults.swamp);
   const types=available(current.biome);
-  scene.replaceChildren(new Option('Landscape',''),...types.map(k=>new Option(getPoi(k).name,k)));
+  scene.replaceChildren(new Option('Landscape',''),...types.map(k=>new Option(k==='rune_gate' ? 'Rune Gate' : getPoi(k).name,k)));
   scene.value=types.includes(type) ? type : '';
   variant=Number.isInteger(+number) && +number>=1 && +number<=sampleCount ? +number-1 : 0;
   setLevels(Number(floor));
@@ -171,6 +199,12 @@ function showBiome() {
 scene.onchange=()=>{ setLevels(); ring=0; update(); };
 sample.onclick=()=>{ variant=(variant+1)%sampleCount; update(); };
 level.onchange=update;
+crossing.onclick=()=>{
+  across=!across;
+  crossing.textContent=across ? 'Back to Gate' : 'Preview crossing';
+  if(!across) iris.reset();
+  renderMain();
+};
 for(const b of biomes) b.onclick=()=>{
   const id=b.dataset.biome;
   location.hash=addressLink(defaults[id],available(id).includes(scene.value) ? scene.value : '');
@@ -179,6 +213,7 @@ rings.forEach((b,i)=>b.onclick=()=>{ ring=i; refresh(); });
 function play(on) {
   playing=on;
   motion.textContent=playing ? 'Pause' : 'Play';
+  if(iris.moving) renderMain();
 }
 turn.onclick=()=>{ facing=(facing+1)%4; position(); };
 step.onclick=()=>{ x+=directions[facing][0]; y+=directions[facing][1]; position(); };

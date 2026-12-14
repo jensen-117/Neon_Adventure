@@ -27,7 +27,7 @@ with sync_playwright() as pw:
             if site=='warrens':
                 plains=image()
                 p.tap('[data-biome=forest]')
-                p.wait_for_function("()=>location.hash.startsWith('#forest/') && document.querySelector('#scene').options.length===5")
+                p.wait_for_function("()=>location.hash.startsWith('#forest/') && document.querySelector('#scene').options.length===6")
                 assert p.input_value('#scene')==site and p.input_value('#level')=='Depth II'
                 assert image()!=plains
                 p.reload()
@@ -71,7 +71,7 @@ with sync_playwright() as pw:
             p.tap('[data-biome='+biome+']')
             p.wait_for_function("id=>document.querySelector('[data-biome='+id+']').getAttribute('aria-pressed')==='true'",arg=biome)
             assert p.input_value('#scene')=='merchant_train'
-            assert p.locator('#scene option').count()=={'swamp':5,'forest':5,'plains':4}[biome]
+            assert p.locator('#scene option').count()=={'swamp':6,'forest':6,'plains':5}[biome]
             wagons.add(image())
         assert len(wagons)==3
         for site,depth in [('blight_mire',2),('wisp_fen',3)]:

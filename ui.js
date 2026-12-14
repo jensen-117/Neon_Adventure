@@ -1,8 +1,9 @@
+import { createIris, DORMANT, TUNING, ALIGNED, CROSSING } from './aperture.js';
 import { annotate, limitFor, siteName } from './journal.js';
 import { createGate } from './gate.js';
 import { createDesk } from './desk.js';
 import { atlasPage, coordinate, coverage, discoveries, inspectChart, inspectCell } from './atlas.js';
-import { RINGS } from './addresses.js';
+import { RINGS, parseAddress } from './addresses.js';
 // Neon Adventure v0.5 · The World
 import { createVistaRenderer } from './vistas.js';
 import { selectionList, nextIndex, revealSelection, textBlock } from './components.js';
@@ -124,10 +125,25 @@ let cityNote = 'Select a destination along the avenue.';
 
 let drawVista;
 let previewVista;
+const iris=createIris();
+let crossing=null, irisFrame=null;
 function renderCanvas() {
-  const scene = previewVista ?? sceneForDisplay();
+  let scene = previewVista ?? sceneForDisplay();
   const frame = getActiveFrame(state);
-  if (scene.sceneId === 'rune_gate') scene.gateAngle = gate.angle();
+  if(scene.sceneId==='rune_gate' || crossing) {
+    const dial=viewer.active.id==='words' ? viewer.parent : viewer.active;
+    const stage=crossing ? CROSSING : dial.id!=='dial' ? DORMANT : dial.cursor===3 ? ALIGNED : TUNING;
+    const address=crossing ?? (stage ? dial.address : parseAddress(gate.choices()[scene.gateBiome]));
+    scene=iris.sample(address,stage,gate.angle(),dial.spinning,performance.now(),ambientTick,prefersReducedMotion.matches);
+    if(iris.moving && irisFrame===null) {
+      irisFrame=requestAnimationFrame(()=>{ irisFrame=null; renderCanvas(); });
+    }
+    if(crossing && !iris.moving) {
+      crossing=null;
+      iris.reset();
+      scene=sceneForDisplay();
+    }
+  } else iris.reset();
   drawVista(scene, currentPan, frame?.stepCount ?? 0, ambientTick);
 }
 
@@ -553,6 +569,7 @@ function dialInput(action, index) {
 }
 
 function activateRuneDeployment(address) {
+  crossing=prefersReducedMotion.matches ? null : address;
   const deployed = deployToBiome(state, address);
   state = deployed.state;
   viewer.reset({ id: 'log' });
@@ -560,7 +577,7 @@ function activateRuneDeployment(address) {
   syncCompassToFacing(deployed.frame.facing);
   clearLog();
 
-  renderConsole({ transition: true });
+  renderConsole();
   const { name, arriveText } = deployed.biome;
   appendRule(address.name.toUpperCase());
   const at = arriveText.indexOf(name);
@@ -1094,6 +1111,8 @@ const screens = {
 };
 
 function dispatchAction(action, index) {
+  // Travel already happened. Any input finishes the cosmetic reveal immediately.
+  if(crossing) { crossing=null; renderCanvas(); }
   window.clearTimeout(noteTimer);
   dom.deckNote.hidden = true;
   const current = viewer.active;

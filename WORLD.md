@@ -2,7 +2,7 @@
 
 [Beat 0 and the three word suites](BEAT_0.md#v05--the-world) · [Ledger](LEDGER.md) · [v0.4 baseline](https://github.com/jensen-117/Neon_Adventure/tree/ee94380b8d8a703f1c02057c18b9382251487a2e)
 
-**W6.2f · Landscape checks complete.** [Open the Landscape Workshop](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp). All three rings now shape the landscape in all 2,025 regions.
+**W6.3 · The Aperture is ready for playtest.** [Open the Landscape Workshop](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp). All three rings now shape the landscape in all 2,025 regions.
 
 You remember a particular Great Cypress. Yesterday you climbed to the second tier, found the passage up, then went home. Today you can dial the same swamp, find the same tree and pick up the trail on your own chart.
 
@@ -162,7 +162,7 @@ Run `node --test tests/*.mjs`, then serve the game locally and run [the browser 
 | W6.2e.4 | Built · Old Growth and Enchanted Copse in Forest |
 | W6.2e.5 | Reviewed all eight landmarks through Workshop previews and in-game routes |
 | W6.2f | Verified · One-ring comparisons, return visits, panoramic turns and portable saves across all 2,025 addresses |
-| W6.3 | Keep the stone wheel. Show the destination’s light and movement through its aperture as the rings turn. Reveal no sites and record no visits. |
+| W6.3 | Built · A stone iris opens onto the north-facing arrival panorama. Tuning reveals no sites and records no visits. |
 | W6.4 | Give arrival and occasional LOOK observations local character. Leave room for the log to breathe between observations. |
 | W6.5 | Compare one change per ring, repeat console and save checks and play the closing journey. |
 
@@ -241,6 +241,16 @@ The samples deliberately show uncommon sights. Nine of thirteen possible detail 
 **Workshop controls.** Select a supported scene in the biome. Compare Character, Terrain or Variations at the same level. The selector follows the site’s climb, descent or passage into a clearing and hides for single scenes. Geography remains part of the address. Switch back to Landscape to change it. The link includes the scene, sample number and level. The Workshop never queries a save or tests whether a selected landmark exists at an address. Surface and Atlas views continue to respect discovery.
 
 **Keep for later.** Visibility, movement costs, encounters, hazards and other mechanical consequences are open ideas with no scheduled milestone. Atmosphere uses no world generation rolls and writes nothing into an adventure. Keep time of day separate from these palettes.
+
+### W6.3 · The Aperture
+
+**W6.3a · Stone iris.** Keep the sky above Haven, the masonry and the six wisp stones. Choosing a biome leaves a 13-pixel pool of light. Opening the dial spreads six bevelled stone segments around a 21-pixel window. Selecting CROSS widens the view to 27 pixels, aligns the active stone at the top and pulses the stones together. Moving back to a word contracts the opening.
+
+**W6.3b · Attunement.** The opening samples an upright crop of the destination's north-facing landscape at F6. Character colours the inner rim. The scene comes from the same landscape renderer as travel, without visiting a region or consulting its map. USE clouds the window while the reels spin. Destination light returns at 270 ms, the foreground at 405 ms and the full view at 540 ms. The word list keeps the last committed choice until ACT.
+
+**W6.3c · Crossing.** Atlas attunement opens on CROSS and waits for confirmation. Travel and discovery happen immediately on activation. The destination fills the display over 330 ms. Another input finishes that reveal immediately and acts on the new location. Reduced motion skips the transitions.
+
+**W6.3d · Playtest.** Try [Golden Rolling Prairie](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#plains/golden/rolling/prairie/rune_gate/1/1), [Verdant Canopied Woods](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#forest/verdant/canopied/woods/rune_gate/1/2) and [Eerie Tangled Slough](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp/eerie/tangled/slough/rune_gate/1/2) in the Workshop. Compare Dormant, Tuning and Aligned. Preview crossing opens the full landscape without loading a save. Back to Gate returns to the chosen stage. In play, try spinning twice in quick succession, crossing while the reels turn and walking immediately.
 
 ## The journey that closes v0.5
 

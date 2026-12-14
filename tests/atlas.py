@@ -37,6 +37,8 @@ def trip(p):
     expect(p.locator("#deck-note")).to_have_text("Adventure saved.")
     keys("Escape","Enter")
     choose("PEAT SWAMPS")
+    keys("w")
+    aligned=p.eval_on_selector("#viewport-canvas","c=>c.toDataURL()")
     p.locator(".cross").tap()
     expect(p.locator("#log")).to_contain_text("New region discovered")
     keys("m","w","w","w")
@@ -77,6 +79,8 @@ def trip(p):
     choose("ATTUNE")
     expect(p.locator(".cross.selected")).to_have_text("Cross again",ignore_case=True)
     assert p.inner_text(".dial h2") == "MURKY HUMID BAYOU"
+    if p.evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches"):
+        assert p.eval_on_selector("#viewport-canvas","c=>c.toDataURL()")==aligned
     keys("Enter","m")
     assert "New region discovered" not in p.text_content("#log")
     keys("w","w","w")

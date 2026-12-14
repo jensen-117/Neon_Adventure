@@ -294,3 +294,60 @@ test('all addresses restore a west-facing view after a detour and a portable sav
   assert.ok(surfaces && sites);
   assert.equal(surfaces+sites,2025);
 });
+
+test('the iris shows only the upright arrival landscape for all 2,025 addresses',async()=>{
+  const {gateView,TUNING,ALIGNED}=await import('../aperture.js');
+  const draw=renderer();
+  const images=[new Set(),new Set()];
+  for(const key of Object.values(catalog).flat()) {
+    const address=parseAddress(key);
+    const arrival=getViewportScene(cross(key));
+    const original=draw(arrival,0,0,5);
+    for(const stage of [TUNING,ALIGNED]) {
+      const view=gateView(address,stage);
+      assert.deepEqual(view.destination.cell,arrival.cell,key);
+      assert.deepEqual(view.destination.atmosphere,arrival.atmosphere,key);
+      assert.equal(view.destination.sceneId,address.biome);
+      const gate=draw(view,0,0,5);
+      images[stage-1].add(createHash('sha256').update(gate).digest('hex'));
+      // Verify samples across the opening, independently of the rim and stones.
+      for(const [x,y] of [[0,0],[3,-8],[-4,6],[-9,1],[9,-3]]) {
+        const a=4*((27+y)*96+48+x);
+        const b=4*(Math.round(24+y*22/view.iris)*96+Math.round(48+x*22/view.iris));
+        assert.ok(gate.subarray(a,a+4).equals(original.subarray(b,b+4)),key);
+      }
+    }
+  }
+  assert.deepEqual(images.map(set=>set.size),[2025,2025]);
+});
+
+test('iris animation follows the reels, accepts interruptions and lands on the full scene',async()=>{
+  const {createIris,DORMANT,TUNING,ALIGNED,CROSSING}=await import('../aperture.js');
+  const iris=createIris(), draw=renderer(), address=parseAddress(defaults.swamp);
+  const sample=(stage,ms,angle=0,spin=false,still=false)=>iris.sample(address,stage,angle,spin,ms,5,still);
+  const shut=sample(DORMANT,0);
+  assert.equal(shut.destination,null);
+  sample(TUNING,10);
+  assert.equal(sample(TUNING,240).iris,10.5);
+  sample(TUNING,250,1,true);
+  assert.equal(sample(TUNING,520,1,true).reel,.5);
+  assert.equal(sample(TUNING,655,1,true).reel,.75);
+  assert.equal(sample(TUNING,790,1,true).reel,1);
+  sample(TUNING,800,2,true);
+  sample(ALIGNED,840,2);
+  const aligned=sample(ALIGNED,1070,2);
+  assert.equal(aligned.iris,13.5);
+  assert.equal(aligned.reel,undefined);
+  assert.equal(aligned.rotation,0);
+  sample(CROSSING,1100,2);
+  const arrival=draw(aligned.destination,0,0,5);
+  for(let t=1110;t<1430;t+=10) {
+    const frame=draw(sample(CROSSING,t,2),0,0,5);
+    assert.ok(frame.every((v,i)=>i%4!==3 || v===255));
+  }
+  assert.ok(draw(sample(CROSSING,1430,2),0,0,5).equals(arrival));
+  assert.ok(!iris.moving);
+  iris.reset();
+  assert.equal(sample(ALIGNED,1500,0,false,true).iris,13.5);
+  assert.ok(!iris.moving);
+});

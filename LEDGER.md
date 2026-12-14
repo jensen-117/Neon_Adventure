@@ -1,6 +1,6 @@
 # Neon Adventure · Working ledger
 
-[Beat 0 design](BEAT_0.md) · Baseline [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · [The Machine](MACHINE.md) · v0.4 complete · [v0.5 The World](WORLD.md) · W6.2f landscape verification complete
+[Beat 0 design](BEAT_0.md) · Baseline [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · [The Machine](MACHINE.md) · v0.4 complete · [v0.5 The World](WORLD.md) · W6.3 aperture playtest
 
 Entries start open unless marked decided or verified. Targets indicate a useful time to revisit an item. Keep IDs stable, link fixes to commits and record the check that passed. Add discoveries from play here.
 
@@ -37,7 +37,9 @@ Entries start open unless marked decided or verified. Targets indicate a useful 
 - [x] Reworked horizontal shelf marks on Great Cypress and Old Growth into tapered fungi. Across 1,487 Old Growth sites, 1,023 are wild, 97 fully lit, 111 partly lit, 134 spent and 122 carry a travelling flame. Tested wick timing and a return visit to H1 in Verdant Canopied Woods.
 - [x] Shelf fungi and the travelling blue flame approved in play.
 - [x] W6.2f · [Renderer and transfer checks](tests/atmosphere.mjs) passed for 693 one-ring groups, all four joins and fractional left turns. All 2,025 west-facing F5 views matched after a detour and a portable save, including 1,950 landscape views and 75 landmark entrances. The 24,211 generated maps match b60897a.
-- [x] W6.2f · [Phone simulation](tests/transfer.py) matched the Workshop, walk, local resume and import across two Chromium profiles in Golden Rolling Prairie. Next is W6.3, the Rune Gate aperture.
+- [x] W6.2f · [Phone simulation](tests/transfer.py) matched the Workshop, walk, local resume and import across two Chromium profiles in Golden Rolling Prairie.
+- [x] W6.3a–d · [Aperture checks](tests/atmosphere.mjs) compare both openings with F6 in all 2,025 regions at a fixed tick. [Gate](tests/gate.py) and [Atlas](tests/atlas.py) cover the Workshop, reduced motion, cancelled choices, rapid input and repeat visits. All 24,211 generated maps match aa5e624.
+- [ ] Try [Eerie Tangled Slough](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp/eerie/tangled/slough/rune_gate/1/2) on a phone. Can you read the reflection through the iris? Does the wheel settle comfortably when moving to CROSS? Next is W6.4, regional arrival and LOOK text.
 - [ ] Try [Old Growth](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#forest/primeval/gnarled/grove/old_growth/3/0) and [Enchanted Copse](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#forest/hushed/mossy/glade/enchanted_copse/2/0) on a phone. Check the silk against daylight and watch where the motes come to rest.
 
 ## v0.4 play check
@@ -119,7 +121,7 @@ All seven v0.4 bugs verified. BUG-003 stays open for v0.5. [Integration notes](M
 
 ## v0.5 planning
 
-[W series and proposed defaults](WORLD.md) · W0 through W6.2f complete.
+[W series and proposed defaults](WORLD.md) · W0 through W6.3 implemented.
 
 | Work | Ledger coverage |
 |---|---|

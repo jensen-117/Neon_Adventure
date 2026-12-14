@@ -18,6 +18,7 @@ export function createVistaRenderer(canvas, drawRidge) {
   ctx.imageSmoothingEnabled = false;
   const frameImage = ctx.createImageData(CANVAS_W, CANVAS_H);
   const pixels = frameImage.data;
+  const through = new Uint8ClampedArray(pixels.length);
 
   /* ==========================================================================
      Low-Res Pixel Canvas Primitives (Exact RGB + 4x4 Bayer Dithering)
@@ -192,17 +193,38 @@ export function createVistaRenderer(canvas, drawRidge) {
       [236, 224, 186], // Distant Holy Ground light
     ];
 
-    const cx = 48;
-    const cy = 27;
-    const activeColor = WISP_COLORS[activeIndex % WISP_COLORS.length];
-    // Slow steady wheel rotation + subtle alignment angle toward the active rune
-    const spin = tick * 0.08 + (scene.gateAngle ?? 0) - activeIndex * ((Math.PI * 2) / WISP_COLORS.length);
+    const destination=scene.destination;
+    const crossing=scene.crossing ?? 0;
+    const opening=scene.iris ?? 6.5;
+    const open=(opening-6.5)/7;
+    // Center the view before the opening reaches the top edge.
+    const cx=48, cy=27-Math.round(3*Math.min(1,crossing*5));
+    const radius=opening+crossing*43;
+    const orbit=12.5+open*3+crossing*43;
+    const activeColor=WISP_COLORS[activeIndex];
+    const spin=(scene.rotation ?? (scene.aligned ? 0 : tick*.08))-activeIndex*Math.PI/3;
+    const reel=scene.reel ?? 1;
+    const pulse=scene.aligned ? .5+.5*Math.sin(tick*.55) : 0;
+    const rim=destination?.atmosphere.light.palette[6] ?? activeColor;
+    if(destination) {
+      // Paint into the normal framebuffer first. The iris samples an upright
+      // crop of this exact F6 view, zooming out to 1:1 on the last frame.
+      SCENE_DRAWERS[destination.sceneId](0,0,tick,destination);
+      if(crossing===1) return;
+      through.set(pixels);
+    }
+    const scale=1+(1-crossing)*Math.max(0,22/radius-1);
+    function windowColor(dx,dy) {
+      const u=Math.round(cx+dx*scale), v=Math.round(24+dy*scale);
+      const i=(v*96+u)*4;
+      return through.subarray(i,i+3);
+    }
 
     const wisps = WISP_COLORS.map((col, idx) => {
       const a = spin + idx * ((Math.PI * 2) / WISP_COLORS.length) - Math.PI / 2;
       return {
-        x: cx + Math.cos(a) * 12.5,
-        y: cy + Math.sin(a) * 12.5,
+        x: cx + Math.cos(a) * orbit,
+        y: cy + Math.sin(a) * orbit,
         color: col,
         active: idx === activeIndex,
       };
@@ -234,31 +256,40 @@ export function createVistaRenderer(canvas, drawRidge) {
         const dist = Math.hypot(dx, dy);
         const ang = Math.atan2(dy, dx);
 
-        if (dist <= 18.5) {
-          if (dist > 17) {
-            rgb = WALL_DARK;
-          } else if (dist >= 9) {
-            // Outer carved stone ring with rotating spoke notches
-            const spoke = Math.abs(Math.sin((ang - spin) * 3));
-            rgb = spoke < 0.14 ? WHEEL_DARK : ditherPick(x, y, (dist - 9) / 8, WHEEL_LIGHT, WHEEL_MID);
-          } else if (dist >= 6.5) {
-            rgb = WHEEL_DARK;
-          } else {
-            // Inner rune aperture glowing softly with the tuned biome's wisp light
-            const t = dist / 6.5;
-            rgb = ditherPick(x, y, t, CORE_GLOW, activeColor);
-          }
+        if(dist<radius && destination) {
+          // The three reels stop at 270, 405 and 540 ms. First light,
+          // then nearby ground, then the whole view through the opening.
+          const haze=dist/radius+.2*Math.sin(ang*3+reel*16);
+          if(reel<.5) rgb=ditherPick(x,y,haze,CORE_GLOW,activeColor);
+          else if(reel<.75 || (reel<1 && dy<radius*.34))
+            rgb=ditherPick(x,y,haze,rim,destination.atmosphere.light.palette[2]);
+          else rgb=windowColor(dx,dy);
+        } else if(dist<radius) {
+          const cloud=.13*Math.sin(ang*3+tick*.28);
+          rgb=ditherPick(x,y,dist/radius+cloud,CORE_GLOW,activeColor);
+        } else if(dist<=18.5+crossing*43) {
+          // Six overlapping bevels slide across the stone as the pupil widens.
+          const outer=18.5+crossing*43;
+          const width=outer-radius;
+          const depth=(dist-radius)/width;
+          const joint=Math.sin((ang-spin+depth*.45+open*.65)*3);
+          if(dist>outer-1) rgb=WALL_DARK;
+          else if(dist<radius+1.1) rgb=destination ? ditherPick(x,y,.65,WHEEL_DARK,rim) : WHEEL_DARK;
+          else if(dist<radius+1.9) rgb=WHEEL_DARK;
+          else if(Math.abs(joint)<.15) rgb=WHEEL_DARK;
+          else if(joint>.92) rgb=WHEEL_LIGHT;
+          else rgb=ditherPick(x,y,depth,WHEEL_LIGHT,WHEEL_MID);
         }
 
         // Biome-colored wisp stones orbiting along the carved wheel
-        for (const w of wisps) {
+        if(dist>=radius && Math.abs(dist-orbit)<5) for (const w of wisps) {
           const wd = Math.hypot(x - w.x, y - w.y);
-          const radius = w.active ? 4.4 : 2.6;
+          const radius = (w.active ? 4.4 : 2.6)-open*.65+pulse*.65;
           if (wd < radius) {
             rgb = ditherPick(x, y, 1 - wd / radius, rgb, w.color);
           }
           if (wd < (w.active ? 1.8 : 1.1)) {
-            rgb = w.active ? CORE_GLOW : w.color;
+            rgb = w.active || (pulse>.8 && wd<.8) ? CORE_GLOW : w.color;
           }
         }
 

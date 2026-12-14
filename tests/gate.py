@@ -18,7 +18,50 @@ def exercise(page):
     def name():
         return page.text_content(".dial h2")
 
-    keys("Enter", "Enter")
+    def canvas():
+        return page.eval_on_selector("#viewport-canvas","c=>c.toDataURL()")
+
+    still=page.evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches")
+    keys("Enter")
+    dormant=canvas()
+    keys("Enter")
+    if still:
+        tuning=canvas()
+        keys("w")
+        aligned=canvas()
+        assert len({dormant,tuning,aligned})==3
+        keys("s")
+        assert canvas()==tuning
+        keys("d")
+        assert canvas()!=tuning
+        keys("a","Enter","s","Escape")
+        assert canvas()==tuning
+        workshop=page.context.new_page()
+        workshop.goto(os.getenv("GAME_URL","http://localhost:8000").rstrip("/")+
+                      "/docs/swamp.html#plains/golden/rolling/prairie/rune_gate/1/2")
+        workshop.wait_for_selector("section button")
+        def preview():
+            return workshop.eval_on_selector("#vista","c=>c.toDataURL()")
+        for i,expected in enumerate([dormant,tuning,aligned]):
+            workshop.select_option("#level",index=i)
+            assert preview()==expected
+        workshop.tap("#crossing")
+        arrival=preview()
+        assert arrival!=aligned
+        workshop.tap("#crossing")
+        assert preview()==aligned
+        workshop.select_option("#scene","")
+        assert preview()==arrival
+        workshop.select_option("#scene","rune_gate")
+        workshop.get_by_text("Geography",exact=True).tap()
+        workshop.get_by_text("Reach",exact=True).tap()
+        assert preview()!=aligned
+        assert workshop.url.endswith("/reach/rune_gate/1/2")
+        assert workshop.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        workshop.reload()
+        workshop.wait_for_selector("section button")
+        assert workshop.input_value("#level")=="Aligned"
+        workshop.close()
     assert name() == "Golden Rolling Prairie"
     keys("Escape", "s", "Enter", "a", "s", "a", "s", "a", "a", "a")
     assert name() == "Primeval Leaf-strewn Undergrowth"
@@ -67,13 +110,14 @@ def exercise(page):
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
     for w, h in [(320, 568), (390, 844)]:
-        page = browser.new_page(has_touch=True, is_mobile=True, viewport=dict(width=w, height=h),
+        context = browser.new_context(has_touch=True, is_mobile=True, viewport=dict(width=w, height=h),
                                 reduced_motion="reduce" if w == 320 else "no-preference")
+        page = context.new_page()
         page.set_default_timeout(2500)
         errors = []
         page.on("pageerror", lambda e: errors.append(e))
         page.route("https://fonts.**", lambda route: route.abort())
         exercise(page)
         assert not errors, errors
-        page.close()
+        context.close()
     print("Rune Gate checks passed")

@@ -1,3 +1,4 @@
+import { REEL_MS } from './aperture.js';
 import { RINGS, catalog, defaults, parseAddress, spin, suites, turnRing, worldSize } from './addresses.js';
 
 // The dial remembers adjustments separately from actual crossings. The engine owns history.
@@ -61,6 +62,7 @@ export function createGate(host, dispatch, reducedMotion, visitedKeys) {
   function tune(frame, address, motion) {
     const before = frame.address;
     frame.address = address;
+    frame.spinning = motion === 'spin';
     last = { ...last, [frame.biome.id]:address.key };
     if (reducedMotion.matches) return;
     angle += motion === 'spin' ? Math.PI * 0.87 : motion * Math.PI / 9;
@@ -71,7 +73,7 @@ export function createGate(host, dispatch, reducedMotion, visitedKeys) {
       const reel = motion === 'spin';
       const distance = reel ? '0, -110%' : (-motion * 100) + '%, 0';
       cap.animate([{transform:'translate('+distance+')',opacity:0.1}, {transform:'none',opacity:1}],
-        { duration:reel ? 135 : 120, iterations:reel ? i+2 : 1, easing:'ease-out' });
+        { duration:reel ? REEL_MS : 120, iterations:reel ? i+2 : 1, easing:'ease-out' });
     });
   }
 
