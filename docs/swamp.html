@@ -41,7 +41,7 @@ small { color:#b1b6a9; display:block; margin-top:12px; line-height:1.5 }
 </nav>
 <p></p>
 <section aria-label="Rune previews"></section>
-<small id="scope"></small>
+<small>Choose a ring, then tap a thumbnail to change that word. The link remembers all three words.</small>
 <small>Turn and step to sample scenery. Tap the coordinate to return to F6. This study shows the landscape only. It never opens an adventure or reveals landmarks.</small>
 <script type="module">
 import {createVistaRenderer} from '../vistas.js';
@@ -95,9 +95,6 @@ function refresh() {
   rings.forEach((b,i)=>b.setAttribute('aria-pressed',ring===i));
   document.querySelector('h1').textContent=current.name;
   document.querySelector('p').textContent=words[ring].hint;
-  document.querySelector('#scope').textContent=biome==='swamp'
-    ? 'Swamp · All three rings shape the view.'
-    : 'Character art is live. Terrain and geography art comes in '+(biome==='plains' ? 'W6.2c.' : 'W6.2d.');
   active=suites[biome][ring].map((word,i)=>{
     const v=views[i];
     v.address=parseAddress([biome,...words.map((w,j)=>j===ring ? word.id : w.id)].join('/'));

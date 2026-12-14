@@ -1,4 +1,5 @@
 import { landscape } from "../landscape.js";
+import { createHash } from 'node:crypto';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { atmosphere } from '../atmosphere.js';
@@ -73,22 +74,22 @@ test('a still mirror with moving gnats, and light carried into Great Cypress',()
   }
 });
 
-test('every Swamp combination has a distinct scene even with identical cell accents',()=>{
+test('every combination across all three biomes has a distinct scene even with identical cell accents',()=>{
   const draw=renderer(), seen=new Set();
   const {cell}=landscape(defaults.swamp,5,5);
-  for(const key of catalog.swamp) {
+  for(const key of Object.values(catalog).flat()) {
     const scene={...landscape(key,5,5),cell};
     const frame=draw(scene);
     assert.ok(frame.every((v,i)=>i%4!==3 || v===255));
-    seen.add(frame.toString('base64'));
+    seen.add(createHash('sha256').update(frame).digest('hex'));
     assert.ok(frame.equals(draw(scene,144)),key);
   }
-  assert.equal(seen.size,648);
+  assert.equal(seen.size,2025);
 });
 
-test('F5 scenery returns after backtracking, new adventures and a reload',()=>{
+for(const biome of Object.keys(defaults)) test(biome+' F5 scenery returns after backtracking, new adventures and a reload',()=>{
   const draw=renderer();
-  const start=cross(defaults.swamp);
+  const start=cross(defaults[biome]);
   const f5=moveForward(start).state;
   const picture=s=>draw(getViewportScene(s),0,s.stack.at(-1).stepCount,4);
   const forward=moveForward(f5).state;
@@ -96,7 +97,7 @@ test('F5 scenery returns after backtracking, new adventures and a reload',()=>{
   assert.notEqual(f5.stack.at(-1).stepCount,again.stack.at(-1).stepCount);
   assert.ok(picture(f5).equals(picture(again)));
   assert.ok(picture(f5).equals(picture(JSON.parse(JSON.stringify(again)))));
-  assert.ok(picture(f5).equals(picture(moveForward(cross(defaults.swamp)).state)));
+  assert.ok(picture(f5).equals(picture(moveForward(cross(defaults[biome])).state)));
   assert.ok(!picture(f5).equals(picture(start)));
   assert.ok(!picture(f5).equals(picture(forward)));
 });

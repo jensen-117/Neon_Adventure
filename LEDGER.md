@@ -1,6 +1,6 @@
 # Neon Adventure · Working ledger
 
-[Beat 0 design](BEAT_0.md) · Baseline [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · [The Machine](MACHINE.md) · v0.4 complete · [v0.5 The World](WORLD.md) · W6.2a–b built
+[Beat 0 design](BEAT_0.md) · Baseline [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · [The Machine](MACHINE.md) · v0.4 complete · [v0.5 The World](WORLD.md) · W6.2a–d built
 
 Entries start open unless marked decided or verified. Targets indicate a useful time to revisit an item. Keep IDs stable, link fixes to commits and record the check that passed. Add discoveries from play here.
 
@@ -24,7 +24,9 @@ Entries start open unless marked decided or verified. Targets indicate a useful 
 - [x] W6.1 · Check all 2,025 addresses and 27 character panoramas. Verify turn continuity, visible motion, foreground travel, preview agreement and reduced motion.
 - [x] W6.1 Plains and Forest approved in play.
 - [x] W6.2a–b · Compared all 24,211 generated surface and interior frames against W6.1 (12beccf). Identical serialized frame digest. [Renderer tests](tests/atmosphere.mjs) cover scenery on return and 648 distinct Swamp views even with identical cell accents. [Phone simulation](tests/atmosphere.py) covers the workshop rings, coordinate reset, bounds, direct links and save isolation.
-- [ ] [Swamp workshop playtest](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp) · Change one word at a time. Pause at F6, step north, turn twice, walk back and face north again. Compare details before extending Terrain and Geography to Plains and Forest.
+- [x] W6.2a–b Swamp workshop approved in play.
+- [x] W6.2c–d · [Renderer checks](tests/atmosphere.mjs) cover 2,025 distinct north-facing views with cell details held equal, full turns and backtracking in each biome. [Phone simulation](tests/atmosphere.py) checks all nine biome and ring combinations. All 24,211 generated maps and the default F6 vistas at four headings over 20 ticks matched dc1936a.
+- [ ] Try [Golden Rutted Pasture](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#plains/golden/rutted/pasture) and [Primeval Gnarled Thicket](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#forest/primeval/gnarled/thicket) on a phone before W6.2e landmark inheritance.
 
 ## v0.4 play check
 
@@ -104,7 +106,7 @@ All seven v0.4 bugs verified. BUG-003 stays open for v0.5. [Integration notes](M
 
 ## v0.5 planning
 
-[W series and proposed defaults](WORLD.md) · W0 through W6.2b implemented.
+[W series and proposed defaults](WORLD.md) · W0 through W6.2d implemented.
 
 | Work | Ledger coverage |
 |---|---|

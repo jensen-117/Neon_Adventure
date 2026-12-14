@@ -1,9 +1,12 @@
 const {sin,cos,round,floor,abs,PI}=Math;
 const angle=PI/72;
 
-export function plains({dot,line,noise,wrap}, {effect,flow}, step,t) {
+export function plains(tools,{effect,flow},step,t,{atmosphere,cell}) {
+  const {dot,line,noise,wrap}=tools;
+  const {terrain,geography:geo}=atmosphere;
   const wide=effect==='flock', gust=effect==='gusts', hot=effect==='mirage';
-  const horizon=wide ? 32 : 25;
+  const horizon=(geo==='expanse' ? 31 : geo==='heath' ? 22 : geo==='flats' ? 28 : 25)
+    +(wide ? (geo==='expanse' ? 3 : 7) : 0);
   const wind=gust ? 7*sin(t*.23)+2*sin(t*.59) : t*flow;
   const lean=gust ? 2*sin(t*.23) : flow;
   const sx=effect==='chaff' ? 55 : 62;
@@ -47,13 +50,52 @@ export function plains({dot,line,noise,wrap}, {effect,flow}, step,t) {
   for(let x=0;x<144;x++) {
     const a=x*angle;
     const shimmer=hot ? round(sin(t*.7+x*.33)*.85) : 0;
-    const ridge=horizon-4+round(sin(a*3)*2+sin(a*7)+noise(x,1)*1.5)+shimmer;
-    const far=horizon+round(1.8*sin(a*2+.6));
-    const mid=horizon+4+round(2.4*cos(a*2));
-    const field=horizon+9+round(2*sin(a*3+1));
+    let ridge=horizon-4+round(sin(a*3)*2+sin(a*7)+noise(x,1)*1.5)+shimmer;
+    let far=horizon+round(1.8*sin(a*2+.6));
+    let mid=horizon+4+round(2.4*cos(a*2));
+    let field=horizon+9+round(2*sin(a*3+1));
+    switch(geo) {
+      case 'meadow':
+        far+=round(3*sin(a*2-2.5));
+        mid=far+3;
+        field=mid+3;
+        break;
+      case 'steppe':
+        ridge=horizon-4-round(7*abs(sin(a*2))+3*cos(a*7)+noise(x,1)*2)+shimmer;
+        far=horizon-1+round(sin(a*4));
+        mid=far+5;
+        break;
+      case 'expanse':
+        ridge=horizon-1+shimmer;
+        far=horizon;
+        mid=far+2;
+        field=mid+3;
+        break;
+      case 'flats':
+        ridge=horizon+shimmer;
+        far=horizon;
+        mid=far+3;
+        field=mid+5;
+        break;
+      case 'heath':
+        ridge-=round(2+3*cos(a*3));
+        far+=round(3*sin(a*3));
+        mid=far+4;
+        field=mid+3;
+        break;
+      case 'reach':
+        far=horizon;
+        mid=far+1;
+        field=mid+7;
+        break;
+    }
     for(let y=ridge;y<48;y++) {
       const fine=noise(x,y);
       let c=13;
+      if(geo==='steppe' && y<far) {
+        if(y-ridge<2 && ridge<horizon-9) c=7;
+        else if(sin(a*4+y*.15)+fine>.75) c=2;
+      }
       if(y>=far) c=y===far ? 6 : 4;
       if(y>=mid) {
         c=y===mid ? 5 : 3;
@@ -66,10 +108,17 @@ export function plains({dot,line,noise,wrap}, {effect,flow}, step,t) {
         if(effect==='sunbreak' && sin(a*4-t*.23+y*.16)>.3) c++;
         if(gust && sin(a*3-t*.46+y*.2)<-.1) c--;
       }
+      if(geo==='flats' && y>mid) c=(y%4===0 && fine>.35) ? 5 : 3;
+      if(geo==='reach' && y>=mid) {
+        const d=y-mid;
+        const distance=abs(wrap(x-12+round(5*sin(d*.28)))%72-36);
+        if(distance>d*1.3+2) c=distance<d*1.3+4 ? 6 : y%3===0 ? 13 : 2;
+      }
       dot(x,y,c);
     }
   }
   // Small stands along the far ridge establish scale.
+  if(geo==='prairie' || geo==='pasture' || geo==='meadow')
   for (const [x,h] of [[12,3],[16,5],[21,3],[75,4],[107,3],[116,5],[120,4]]) {
     const base=horizon+4+round(2.4*cos(x*angle*2));
     for(let i=1;i<h;i++) dot(x,base-i,1);
@@ -79,7 +128,42 @@ export function plains({dot,line,noise,wrap}, {effect,flow}, step,t) {
       if(abs(j)<2) line(x+j,top+1,1,2);
     }
   }
-  for(let x=0;x<144;x++) {
+  if(geo==='meadow') {
+    for(let i=0;i<145;i++) {
+      const x=wrap(i*41), y=horizon+5+round(noise(x,5)*10+2*sin(angle*x*2-2.5));
+      dot(x,y+1,2);
+      line(x,y,i%3 ? 1 : 2,i%2 ? 8 : 6);
+    }
+  }
+  if(geo==='pasture') {
+    // Long abandoned rail fence, slumping into gaps along the hillside.
+    for(let x=0;x<144;x++) {
+      const base=horizon+9+round(3*sin(x*angle*2+.6));
+      const n=x%12;
+      const broken=x>=36 && x<60 || x>=108 && x<120;
+      if(!broken) {
+        const fall=x>=24 && x<36 ? round(n*.5) : 0;
+        dot(x,base-6+fall,1);
+        dot(x,base-5+fall,2);
+        if(x<24 || x>65) dot(x,base-2,1);
+      }
+      if(n===0 && x!==48) {
+        const h=broken ? 4 : 9;
+        for(let j=0;j<h;j++) line(x+round(j*sin(x)*.18),base-j,2,0);
+        dot(x+round((h-1)*sin(x)*.18),base-h,6);
+      }
+    }
+  }
+  if(geo==='heath') {
+    for(let i=0;i<32;i++) {
+      const x=wrap(i*37), base=horizon+6+round(3*sin(angle*x*3)+noise(x,1)*8);
+      for(let j=-5;j<=5;j++) {
+        const h=round(4-abs(j)*.65+noise(x+j,3)*2);
+        for(let k=0;k<h;k++) dot(x+j,base-k,k===h-1 ? 5 : k>1 ? 2 : 1);
+      }
+    }
+  }
+  if(terrain==='rolling') for(let x=0;x<144;x++) {
     const u=wrap(x+step*7);
     const h=round((.5+.5*sin(u*angle*4+1))*3+noise(u,2)*6);
     const bend=lean+sin(x*angle*4-t*.54)*.7;
@@ -94,6 +178,7 @@ export function plains({dot,line,noise,wrap}, {effect,flow}, step,t) {
       dot(x,y+1,6);
     }
   }
+  else ground(tools,terrain,cell,wind,lean);
   if(['seeds','dust','chaff','streamers','gusts'].includes(effect)) {
     const tuft=effect==='seeds';
     for(let i=0;i<(tuft ? 9 : 24);i++) {
@@ -101,6 +186,81 @@ export function plains({dot,line,noise,wrap}, {effect,flow}, step,t) {
       const y=19+i*7%23+round(sin(i+t*.34)*3);
       line(x,y,effect==='streamers' ? 4 : 1,8);
       if(tuft) { dot(x-1,y-1,8); dot(x+1,y-1,8); dot(x,y+1,4); }
+    }
+  }
+}
+
+// The last few rows follow the cell, leaving distant landforms in place.
+function ground({dot,line,wrap,noise},terrain,{phase,accent,anchor,height},wind,lean) {
+  for(let x=0;x<144;x++) {
+    const u=wrap(x+phase*7), a=u*angle;
+    const base=40+round(1.6*sin(a*3));
+    const grain=noise(u,3);
+    const sway=sin(4*a-wind*.43);
+    if(terrain==='sprawling') {
+      const start=round(37+5*sin(a*2)+sin(a*4));
+      for(let y=start;y<48;y++) {
+        const d=y-start;
+        dot(x,y,d===0 ? 6 : d<3 ? 4 : d<6 ? 3 : 2);
+        if(noise(u,y)>.88) dot(x,y,4);
+      }
+      continue;
+    }
+    for(let y=base;y<48;y++) dot(x,y,noise(u,y)>.8 ? 4 : 3);
+    if(terrain==='grassy' || terrain==='dry' || terrain==='tufted') {
+      const dry=terrain==='dry';
+      if(dry && grain<.65 || terrain==='tufted' && sin(a*8)+grain<.9) continue;
+      const h=round(4+grain*(terrain==='tufted' ? 6 : 10)+2*sin(a*3));
+      for(let j=0;j<h;j++) {
+        const tip=x+round((sway+lean)*j*j/65);
+        dot(tip,47-j,dry ? 5 : j>h-3 ? 4 : u%3);
+        if(dry && j>=h-3) dot(tip-1,47-j,7);
+        if(j===4) dot(tip-1,42,2);
+      }
+    }
+    if(terrain==='parched') {
+      const split=base+3+round(sin(a*6)*1.5+grain);
+      dot(x,split,1);
+      dot(x,split+1,5);
+      if(u%13===0) for(let j=0;j<6;j++) dot(x+round(j*.7),split+(u%2 ? j : -j),1);
+    }
+    if(terrain==='rutted') {
+      for(let j=0;j<13;j++) {
+        const center=44+round(4*sin(j*.36+phase*.2));
+        const distance=abs(wrap(x-center+36)%72-36);
+        const rut=abs(distance-(2+j));
+        if(rut<1+j*.12) dot(x,j+35,rut<1 ? 1 : 5);
+        else if(distance<j && noise(u,j)>.7) dot(x,j+35,2);
+      }
+    }
+    if(terrain==='dusty') {
+      const dx=x+round(wind*1.5);
+      const h=38+round(2*sin(a*5)+sin(a*9));
+      for(let j=0;j<4;j++) if(grain+sin(a*3)>.34 && (j+x)%3)
+        dot(dx,h+j,j===0 ? 7 : 5);
+    }
+  }
+  for(let i=0;i<(terrain==='arid' ? 14 : 2);i++) {
+    const x=anchor+i*(terrain==='arid' ? 31 : 72);
+    const y=46-round(noise(x,5)*4);
+    if(terrain==='arid' || accent===0) {
+      const r=2+round(noise(x,1)*3);
+      for(let j=-r;j<=r;j++) {
+        const h=round((r-abs(j))*.65+1);
+        for(let k=0;k<h;k++) dot(x+j,y-k,k===h-1 ? 6 : j<0 ? 2 : 1);
+      }
+    } else if(terrain==='rutted' && accent===1) {
+      // A snapped post, with no lettering or landmark marker.
+      for(let j=0;j<6+height;j++) line(x+round(j*.4),y-j,2,1);
+      line(x+3,y-6,4,2);
+    } else {
+      for(let j=-2;j<=2;j++) {
+        const h=round(2+noise(x+j,1)*5);
+        for(let k=0;k<h;k++) dot(x+round(j*k/3),y-k,1);
+        const dx=x+round(j*h/3);
+        if(j%2) line(dx,y-h,2,accent%2 ? 7 : 5);
+        else dot(dx,y-h,4);
+      }
     }
   }
 }

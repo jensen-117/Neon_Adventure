@@ -26,6 +26,11 @@ with sync_playwright() as pw:
         assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
         assert p.evaluate("Array.from(document.querySelectorAll('section button')).every(b=>b.scrollWidth<=b.clientWidth)")
         assert p.evaluate("new Set(Array.from(document.querySelectorAll('section canvas'),c=>c.toDataURL())).size===9")
+        for ring in ("Terrain","Geography","Character"):
+            p.get_by_text(ring,exact=True).tap()
+            count=8 if biome!="forest" and ring=="Geography" else 9
+            assert p.evaluate("new Set(Array.from(document.querySelectorAll('section canvas'),c=>c.toDataURL())).size")==count
+            assert p.evaluate("Array.from(document.querySelectorAll('section button')).every(b=>b.scrollWidth<=b.clientWidth)")
     assert frame("#vista")==murky
     p.get_by_text("Eerie", exact=True).tap()
     eerie=frame("#vista")
