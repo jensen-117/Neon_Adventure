@@ -2,7 +2,7 @@
 
 [Beat 0 and the three word suites](BEAT_0.md#v05--the-world) · [Ledger](LEDGER.md) · [v0.4 baseline](https://github.com/jensen-117/Neon_Adventure/tree/ee94380b8d8a703f1c02057c18b9382251487a2e)
 
-**W6.2e · Merchant Train and Great Cypress playtest.** [Open the Landscape Workshop](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp). All three rings now shape the landscape in all 2,025 regions.
+**W6.2e.2 · Swamp landmark playtest.** [Open the Landscape Workshop](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp). All three rings now shape the landscape in all 2,025 regions.
 
 You remember a particular Great Cypress. Yesterday you climbed to the second tier, found the passage up, then went home. Today you can dial the same swamp, find the same tree and pick up the trail on your own chart.
 
@@ -157,7 +157,7 @@ Run `node --test tests/*.mjs`, then serve the game locally and run [the browser 
 | W6.2d.1 | Built · Panoramic continuity for the Reach, ruts, Slough and forest light |
 | W6.2e.0 | Built · Shared landmark art, stable identities, Workshop scene, design and tier controls |
 | W6.2e.1 | Built · Merchant Train across Plains, Forest and Swamp |
-| W6.2e.2 | Great Cypress entrance and three tiers built. Playtest before Blight Mire and Wisp Fen. |
+| W6.2e.2 | Built · Great Cypress, Blight Mire and Wisp Fen from entrance to final level |
 | W6.2e.3 | Warrens and Wild Camp |
 | W6.2e.4 | Old Growth and Enchanted Copse |
 | W6.2e.5 | Review all eight landmarks in the Workshop and in play |
@@ -206,7 +206,11 @@ At [Restless Dusty Reach](https://neon-adventure.joseph-jensen17.workers.dev/doc
 
 **Great Cypress.** [Variation 2](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp/murky/humid/bayou/great_cypress/2/0) shows the pronounced bend of F3 in Murky Humid Bayou. Follow the same bark and fungi from its threshold to water among the roots, broad fungal shelves and filtered light beneath the crown. Nicknaming it Old Crooked is up to the adventurer. Compare C4 with [Variation 4](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp/murky/humid/bayou/great_cypress/4/0).
 
-**Workshop controls.** Select a supported scene in the biome. Compare Character, Terrain or Variations at the same tier. Geography remains part of the address. Switch back to Landscape to change it. The link includes the scene, sample number and level. The Workshop never queries a save or tests whether a selected landmark exists at an address. Surface and Atlas views continue to respect discovery.
+**Blight Mire.** A forked snag stands over two pools of bubbling pitch. A strip of peat winds between the vents at Depth I. By [Depth II](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp/noxious/peaty/mire/blight_mire/3/2) the crust has cracked around one black basin. Follow the snag and the sulfur plumes to recognize the site.
+
+**Wisp Fen.** Three lights greet you beneath a willow. Six stepping stones lead into Depth I. Only three remain at Depth II, where a pair of wisps drift together and apart. At [Depth III](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp/eerie/tangled/fen/wisp_fen/2/3) the stones are gone. Nine little lights form a crown over a single flame. Watch the reflections move with them.
+
+**Workshop controls.** Select a supported scene in the biome. Compare Character, Terrain or Variations at the same level. The selector follows the site’s climb or descent and hides for single scenes. Geography remains part of the address. Switch back to Landscape to change it. The link includes the scene, sample number and level. The Workshop never queries a save or tests whether a selected landmark exists at an address. Surface and Atlas views continue to respect discovery.
 
 **Keep for later.** Visibility, movement costs, encounters, hazards and other mechanical consequences are open ideas with no scheduled milestone. Atmosphere uses no world generation rolls and writes nothing into an adventure. Keep time of day separate from these palettes.
 

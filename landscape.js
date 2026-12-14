@@ -21,7 +21,7 @@ export function landscape(key,x,y) {
 
 // A portrait follows the surface site through its floors. Workshop samples
 // supply a fixed design number and never need a region layout or discoveries.
-export const portraitTypes=['merchant_train','great_cypress'];
+export const portraitTypes=['merchant_train','great_cypress','blight_mire','wisp_fen'];
 export const sampleCount=6;
 export function portrait(key,sceneId,siteKey,level=0,sample=null) {
   const seed=sample===null ? seedFor(siteKey,'portrait') : sample+(sample+1)*sampleCount;

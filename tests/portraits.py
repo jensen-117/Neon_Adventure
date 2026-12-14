@@ -25,9 +25,24 @@ with sync_playwright() as pw:
             p.tap('[data-biome='+biome+']')
             p.wait_for_function("id=>document.querySelector('[data-biome='+id+']').getAttribute('aria-pressed')==='true'",arg=biome)
             assert p.input_value('#scene')=='merchant_train'
-            assert p.locator('#scene option').count()==(3 if biome=='swamp' else 2)
+            assert p.locator('#scene option').count()==(5 if biome=='swamp' else 2)
             wagons.add(image())
         assert len(wagons)==3
+        for site,depth in [('blight_mire',2),('wisp_fen',3)]:
+            p.select_option('#scene',site)
+            assert p.locator('#level option').all_text_contents()==['Entrance','Depth I','Depth II','Depth III'][:depth+1]
+            assert p.input_value('#level')=='Entrance'
+            p.get_by_text('Variations',exact=True).tap()
+            shots=[]
+            for i in range(depth+1):
+                p.select_option('#level',index=i)
+                shots.append(image())
+                assert p.evaluate("new Set(Array.from(document.querySelectorAll('section canvas'),c=>c.toDataURL())).size===6")
+            assert len(set(shots))==depth+1
+            assert p.url.endswith(f'/{site}/1/{depth}'),p.url
+            p.reload()
+            p.wait_for_selector('section button')
+            assert image()==shots[-1]
         p.select_option('#scene','great_cypress')
         p.get_by_text('Variations',exact=True).tap()
         expect(p.locator('section button')).to_have_count(6)

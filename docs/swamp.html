@@ -38,9 +38,7 @@ small { color:#b1b6a9; display:block; margin-top:12px; line-height:1.5 }
 </nav>
 <div id="views">
   <select id="scene" aria-label="Scene"></select>
-  <select id="level" aria-label="Cypress level" hidden>
-    <option>Entrance</option><option>Tier I</option><option>Tier II</option><option>Tier III</option>
-  </select>
+  <select id="level" aria-label="Landmark level" hidden></select>
 </div>
 <h1 aria-live="polite"></h1>
 <canvas id="vista" width="96" height="48"></canvas>
@@ -52,7 +50,7 @@ small { color:#b1b6a9; display:block; margin-top:12px; line-height:1.5 }
 </nav>
 <p></p>
 <section aria-label="Rune previews"></section>
-<small>Choose a ring, then tap a thumbnail to change that word. The link remembers your runes, scene, variation and tier.</small>
+<small>Choose a ring, then tap a thumbnail to change that word. The link remembers your runes, scene, variation and level.</small>
 <small id="help"></small>
 <small>These are art samples. The Workshop never opens your adventure or reveals where landmarks are.</small>
 <script type="module">
@@ -117,7 +115,7 @@ function refresh() {
   const landmark=Boolean(scene.value);
   const comparing=landmark && ring===2;
   for(const button of [turn,step,reset]) button.hidden=landmark;
-  level.hidden=scene.value!=='great_cypress';
+  level.hidden=level.options.length===1;
   sample.hidden=!landmark;
   sample.textContent='Variation '+(variant+1)+' / '+sampleCount+' ↻';
   rings[2].textContent=landmark ? 'Variations' : 'Geography';
@@ -142,12 +140,18 @@ function addressLink(key,type=scene.value) {
   return '#'+key+(type ? '/'+type+'/'+(variant+1)+'/'+level.selectedIndex : '');
 }
 function update() {
-  if(scene.value!=='great_cypress') level.selectedIndex=0;
   history.replaceState(null,'',addressLink(current.key));
   refresh();
 }
 function available(biome) {
   return portraitTypes.filter(id=>getBiome(biome).poiPool.includes(id));
+}
+function setLevels(requested=0) {
+  const poi=getPoi(scene.value);
+  const label=poi?.depthStyle==='ascent' ? 'Tier' : 'Depth';
+  const floors=Array.from({length:poi?.pages ?? 0},(_,i)=>new Option(label+' '+['I','II','III'][i]));
+  level.replaceChildren(new Option('Entrance'),...floors);
+  level.selectedIndex=Number.isInteger(requested) && requested>=0 && requested<=floors.length ? requested : 0;
 }
 function showBiome() {
   const parts=location.hash.slice(1).split('/');
@@ -157,11 +161,11 @@ function showBiome() {
   scene.replaceChildren(new Option('Landscape',''),...types.map(k=>new Option(getPoi(k).name,k)));
   scene.value=types.includes(type) ? type : '';
   variant=Number.isInteger(+number) && +number>=1 && +number<=sampleCount ? +number-1 : 0;
-  level.selectedIndex=scene.value==='great_cypress' && /^[0-3]$/.test(floor) ? Number(floor) : 0;
+  setLevels(Number(floor));
   ring=0;
   refresh();
 }
-scene.onchange=()=>{ ring=0; update(); };
+scene.onchange=()=>{ setLevels(); ring=0; update(); };
 sample.onclick=()=>{ variant=(variant+1)%sampleCount; update(); };
 level.onchange=update;
 for(const b of biomes) b.onclick=()=>{

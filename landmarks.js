@@ -1,3 +1,4 @@
+import { createMarshArt } from './marsh-art.js';
 // Landmark portraits share the regional palette, but keep local materials
 // and silhouettes. All coordinates are in the 96 × 48 art window.
 const {sin,cos,round,abs,floor,hypot}=Math;
@@ -289,7 +290,7 @@ export function createPortraitRenderer(setPx,dither,noise,border) {
       if(terrain==='sunken' || terrain==='sodden') bar(x,38+i%3,4,p[4]);
     }
 
-    if(level) {
+    if(level && siteType==='great_cypress') {
       // Catch the light where the canopy opens, sheltered from the weather.
       for(let i=0;i<level*3;i++) {
         const x=36+i*11%25+round(2*sin(t*.17+i));
@@ -337,11 +338,16 @@ export function createPortraitRenderer(setPx,dither,noise,border) {
     }
   }
 
+  const marsh=createMarshArt({dot,bar,disc,strand,noise,dither});
   return (scene,t)=>{
     const {portrait:site,atmosphere:region}=scene;
-    if(!site.level) outside(region,t*region.light.flow);
-    if(scene.sceneId==='merchant_train') merchant(site,region,t);
-    else cypress(site,region,t);
+    const paint=marsh[scene.sceneId];
+    if(paint) paint(site,region,t);
+    else {
+      if(!site.level) outside(region,t*region.light.flow);
+      if(scene.sceneId==='merchant_train') merchant(site,region,t);
+      else cypress(site,region,t);
+    }
     dress(region,site,t,scene.sceneId);
   };
 }

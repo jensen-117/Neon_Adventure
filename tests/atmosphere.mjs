@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { atmosphere } from '../atmosphere.js';
 import { parseAddress, catalog, suites, defaults } from '../addresses.js';
-import { createInitialState, deployToBiome, getViewportScene, moveForward, turn180, enterPoiOrDeeper } from '../engine.js';
+import { getPoi, createInitialState, deployToBiome, getViewportScene, moveForward, turn180, enterPoiOrDeeper } from '../engine.js';
 import { createVistaRenderer } from '../vistas.js';
 
 function renderer() {
@@ -173,7 +173,7 @@ test('landmark designs and terrain render distinctly with outdoor geography excl
   const draw=renderer();
   for(const id of portraitTypes) {
     for(const biome of id==='merchant_train' ? Object.keys(suites) : ['swamp']) {
-      for(let level=0;level<=(id==='merchant_train'?0:3);level++) {
+      for(let level=0;level<=(getPoi(id).pages ?? 0);level++) {
         const paint=(key,i)=>draw(portrait(key,id,null,level,i)).toString('base64');
         const key=defaults[biome];
         const variations=Array.from({length:sampleCount},(_,i)=>paint(key,i));
@@ -185,5 +185,32 @@ test('landmark designs and terrain render distinctly with outdoor geography excl
         }
       }
     }
+  }
+});
+
+test('Mire and Fen keep their identity on descent and retreat in Murky Humid Bayou',async()=>{
+  const {turnLeft,turnRight,retreatLayer}=await import('../engine.js');
+  const actions={F:moveForward,E:enterPoiOrDeeper,L:turnLeft,R:turnRight,U:turn180,B:retreatLayer};
+  const draw=renderer();
+  for(const [id,path,steps] of [
+    ['blight_mire','FFFFFLF',['E','FFFRFFE']],
+    ['wisp_fen','UFFF',['E','FFFFE','FFFRFFE']]
+  ]) {
+    let s=cross(defaults.swamp);
+    const walk=route=>{for(const k of route) s=actions[k](s).state;};
+    walk(path);
+    const first=getViewportScene(s);
+    const frames=new Set();
+    for(const [level,route] of ['',...steps].entries()) {
+      walk(route);
+      const scene=getViewportScene(s);
+      assert.equal(scene.sceneId,id);
+      assert.deepEqual(scene.portrait,{...first.portrait,level});
+      frames.add(draw(scene).toString('base64'));
+      assert.ok(!draw(scene).equals(draw(scene,0,0,7)));
+    }
+    assert.equal(frames.size,getPoi(id).pages+1);
+    walk('B'.repeat(steps.length));
+    assert.ok(draw(first).equals(draw(getViewportScene(s))));
   }
 });
