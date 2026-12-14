@@ -1,3 +1,6 @@
+import {POIS} from './sites.js';
+import {CARDINALS,DIRECTION_VECTORS,LAYOUT,siteVersion,solid,passage,obstruction} from './passages.js';
+export {POIS,CARDINALS,DIRECTION_VECTORS,passage};
 import { peculiarity, setting } from './peculiarities.js';
 import { visualIds } from './phenomena.js';
 import { observation } from './observation.js';
@@ -7,22 +10,13 @@ import { siteName } from './journal.js';
 import { VERSION, createRng, populate, seedFor } from './world.js';
 
 /**
- * Neon Adventure — Headless Game Engine (v0.5)
+ * Neon Adventure — Headless Game Engine (v0.6)
  * Pure state machine: City Hub, Rune Gate dialing, 10x10 Master Biome expeditions,
  * 5x5 nesting-doll POI pages, and per-map fog-of-war discovery. Zero DOM access.
  */
 
 export const OVERWORLD_SIZE = 10;
 export const POI_SIZE = 5;
-export const CARDINALS = ['N', 'E', 'S', 'W'];
-
-export const DIRECTION_VECTORS = {
-  N: { dx: 0, dy: -1, label: 'North' },
-  E: { dx: 1, dy: 0, label: 'East' },
-  S: { dx: 0, dy: 1, label: 'South' },
-  W: { dx: -1, dy: 0, label: 'West' },
-};
-
 /**
  * Discrete Hub City destinations selectable from the main avenue.
  */
@@ -62,217 +56,6 @@ export const CITY_LOCATIONS = [
     stubText: 'Lanterns sway beside the inn sign, awaiting weary travelers from the wilds.',
   },
 ];
-
-/**
- * Points of Interest (shared & biome-specific).
- * kind: 'vignette' (single-cell encounter) | 'dungeon' (enterable 5x5 nesting pages).
- */
-export const POIS = {
-  wild_camp: {
-    id: 'wild_camp',
-    name: 'Wild Camp',
-    kind: 'dungeon',
-    pages: 1,
-    depthStyle: 'sector',
-    mapGlyph: '▲',
-    framing: 'cinched',
-    sceneId: 'wild_camp',
-    enterText: 'Woodsmoke curls behind sharpened stakes. You come upon a',
-    interiorIntro: 'You slip past the outer stakes into the camp clearing.',
-    stepLines: [
-      'Smoke follows you between the tents.',
-      'A guy rope hums in the wind.',
-      'You step over a tent peg.',
-      'A tin cup knocks against a saddlebag.',
-      'Your heel scuffs the packed earth.',
-      'Woodsmoke catches in your throat.',
-      'The canvas gives a little snap.',
-      'A curl of ash drifts past.',
-      'Someone has swept here.',
-      'A boot print cuts across a paw print.',
-      'Light slips through the stitching.',
-      'Warmth brushes one cheek.',
-    ],
-    lookText: 'Smoke curls between patched tents inside a ring of stakes.',
-  },
-  warrens: {
-    id: 'warrens',
-    name: 'The Warrens',
-    kind: 'dungeon',
-    pages: 2,
-    depthStyle: 'depth',
-    mapGlyph: '◎',
-    framing: 'cinched',
-    sceneId: 'warrens',
-    enterText: 'The earth slopes inward toward a dark hollow. You stand at the mouth of',
-    interiorIntro: 'You duck inside. The daylight dwindles to a sliver at your heels.',
-    stepLines: [
-      'The walls draw in. You turn sideways.',
-      'A pinch of grit slips down your neck.',
-      'Dry pebbles scatter underfoot.',
-      'The clay feels cool against your palm.',
-      'You lower your head a little.',
-      'The soil here is soft and dark.',
-      'Your heel leaves a clean edge in the clay.',
-      'A draught finds your ankles.',
-      'An elbow brushes the wall.',
-      'Your steps come back to you, muffled.',
-      'A little dust sifts down.',
-      'A stone ticks against another in the dark.',
-    ],
-    lookText: 'A dark burrow opens beneath a fringe of roots.',
-  },
-  merchant_train: {
-    id: 'merchant_train',
-    name: 'Merchant Train',
-    kind: 'vignette',
-    pages: 0,
-    mapGlyph: '◈',
-    framing: 'cinched',
-    sceneId: 'merchant_train',
-    enterText: 'Brass bells chime softly beneath a canvas awning. You meet a',
-    lookText: 'A lantern-lit wagon rests along the trail, heavy crates lashed beneath its tarp.',
-    visitText: 'The driver tips a battered hat. Every last crate is lashed down for the road.',
-  },
-  old_growth: {
-    id: 'old_growth',
-    name: 'Old Growth',
-    kind: 'dungeon',
-    pages: 2,
-    depthStyle: 'depth',
-    mapGlyph: '♣',
-    framing: 'cinched',
-    sceneId: 'old_growth',
-    enterText: 'Beyond a tangle of roots, the trees blot out the sky. You stand before the',
-    interiorIntro: 'Moss-wrapped pillars rise like a cathedral around the tangled floor.',
-    stepLines: [
-      'You lift a foot over a knobbly root.',
-      'High above, wings rustle.',
-      'Wet moss gives underfoot.',
-      'The bark is furrowed a finger deep.',
-      'You pass through a long bar of shade.',
-      'A root rises like a bent knee.',
-      'Cool air slips down the back of your neck.',
-      'Something small scurries in the leaves.',
-      'The ground smells of old rain.',
-      'A seed turns slowly as it falls.',
-      'You skirt a buttress of dark wood.',
-      'A patch of sunlight warms your hand.',
-    ],
-    lookText: 'Great mossy trunks rise from a tangle of roots.',
-  },
-  enchanted_copse: {
-    id: 'enchanted_copse',
-    name: 'Enchanted Copse',
-    kind: 'dungeon',
-    pages: 2,
-    depthStyle: 'depth',
-    mapGlyph: '✦',
-    framing: 'cinched',
-    sceneId: 'enchanted_copse',
-    enterText: 'Silver birches crowd the edge of an',
-    interiorIntro: 'A quiet chill settles as silver branches knit together overhead.',
-    stepLines: [
-      'A strip of silver bark curls away.',
-      'Ferns stir in the still air.',
-      'Silver moss swallows your footfalls.',
-      'A faint chime hangs in the air.',
-      'Your breath comes out in a little cloud.',
-      'Smooth bark chills your fingertips.',
-      'A bead of dew glints violet.',
-      'The moss glows briefly under your heel.',
-      'A frond grazes your wrist.',
-      'Two birches share a single root.',
-      'Light runs along a vein in a leaf.',
-      'The air tastes of mint.',
-    ],
-    lookText: 'Little lights drift among the silver birches.',
-    eerieWord: 'motionless',
-  },
-  great_cypress: {
-    id: 'great_cypress',
-    name: 'Great Cypress',
-    kind: 'dungeon',
-    pages: 3,
-    depthStyle: 'ascent',
-    mapGlyph: '♠',
-    framing: 'cinched',
-    sceneId: 'great_cypress',
-    enterText: 'A massive hollow trunk rises out of the black water before you:',
-    interiorIntro: 'You step between two great roots. Water laps at the foot of a winding ledge.',
-    stepLines: [
-      'You steady yourself against the bark.',
-      'A curl of wood flakes off under your hand.',
-      'A low groan runs through the trunk.',
-      'The grain twists underfoot.',
-      'A breath of damp air touches your face.',
-      'You pass a knot as wide as a wagon wheel.',
-      'The wood is warm in the cracks.',
-      'Your steps sound hollow here.',
-      'A fine dust clings to your fingers.',
-      'A thread of sap stretches and snaps.',
-      'The trunk sways a little.',
-      'A drop strikes your shoulder.',
-    ],
-    lookText: 'Roots arch like ribs around a cavernous core climbing upward into the mist.',
-  },
-  blight_mire: {
-    id: 'blight_mire',
-    name: 'Blight Mire',
-    kind: 'dungeon',
-    pages: 2,
-    depthStyle: 'depth',
-    mapGlyph: '≈',
-    framing: 'cinched',
-    sceneId: 'blight_mire',
-    enterText: 'Steam hisses from black pools at the edge of',
-    interiorIntro: 'Narrow peat ridges thread between bubbling pitch basins.',
-    stepLines: [
-      'Pitch pops close by.',
-      'A bitter tang catches in your throat.',
-      'The crust shifts beneath your weight.',
-      'You pick your way past a glossy patch.',
-      'Heat gathers around your ankles.',
-      'The air stings your eyes.',
-      'A slow hiss dies away.',
-      'Black grit crunches underfoot.',
-      'You taste sulfur.',
-      'A bubble swells and folds in on itself.',
-      'The ground gives a little sigh.',
-      'A wisp of steam curls past your ear.',
-    ],
-    lookText: 'Thick pitch bubbles slowly, venting sharp green vapor across dead reeds.',
-    eerieWord: 'acrid',
-  },
-  wisp_fen: {
-    id: 'wisp_fen',
-    name: 'Wisp Fen',
-    kind: 'dungeon',
-    pages: 3,
-    depthStyle: 'depth',
-    mapGlyph: '✧',
-    framing: 'cinched',
-    sceneId: 'wisp_fen',
-    enterText: 'Lights bob above the water at the edge of',
-    interiorIntro: 'Stepping stones vanish into dark water lit only by drifting pale flames.',
-    stepLines: [
-      'Cold light glides over your fingers.',
-      'A little wave nudges your ankle.',
-      'The water feels like melted snow.',
-      'A pale glow slips across the water.',
-      'You stir up a little silver silt.',
-      'The air smells faintly of rain.',
-      'A single ripple widens around you.',
-      'Your breath mists in the light.',
-      'A faint hum tickles your teeth.',
-      'Water beads on your shins.',
-      'The glow deepens to blue.',
-      'You feel for firm footing with one toe.',
-    ],
-    lookText: 'Three lights beneath a willow paint long streaks on the water.',
-    eerieWord: 'cold',
-  },
-};
 
 /**
  * Master Biomes dialable from the Rune Gate.
@@ -378,8 +161,9 @@ export function generateOverworldFrame(address) {
  * Generates a fresh 5x5 nesting-doll POI interior page.
  * Entry/exit sits on the south edge; if deeper pages exist, a way onward spawns near the far side.
  */
-export function generatePoiFrame(biomeId, poiId, siteKey, page = 1) {
+export function generatePoiFrame(biomeId, poiId, siteKey, page = 1, version = LAYOUT) {
   const key = siteKey + '/' + page;
+  const identity={key,poiId, ...(version===1 ? {} : {layoutVersion:version})};
   const seed = seedFor(key);
   const rng = createRng(seedFor(key, 'flavor'));
   const poi = POIS[poiId];
@@ -403,7 +187,7 @@ export function generatePoiFrame(biomeId, poiId, siteKey, page = 1) {
         feature: isExit ? 'poi_exit' : null,
         flavorIndex: Math.floor(rng() * 4),
       });
-      if (!isExit && y <= 1) {
+      if (!isExit && y <= 1 && !solid(identity,x,y)) {
         farCandidates.push({ x, y });
       }
     }
@@ -416,10 +200,9 @@ export function generatePoiFrame(biomeId, poiId, siteKey, page = 1) {
   }
 
   return {
-    key, siteKey,
+    ...identity, siteKey,
     kind: 'poi',
     biomeId,
-    poiId,
     page,
     totalPages,
     width: size,
@@ -582,6 +365,7 @@ function remember(state, frame, entering = false, site = false) {
     .filter(t => t.feature || (frame.kind === 'overworld' && t.poiId))
     .map(t => [t.x, t.y, t.poiId, t.feature]);
   const chart = { ...previous, visited: frame.visited, changes: frame.changes, layout };
+  if(frame.layoutVersion) chart.layoutVersion=frame.layoutVersion;
   let sequence = world.sequence ?? 0;
   if (entering) {
     sequence++;
@@ -655,16 +439,15 @@ export function moveForward(state) {
   if (!frame) return { state, moved: false, blocked: true };
 
   const vec = DIRECTION_VECTORS[frame.facing];
-  const nextX = frame.x + vec.dx;
-  const nextY = frame.y + vec.dy;
+  const {kind:reason,x:nextX,y:nextY}=passage(frame);
   const currentTile = getTile(frame, frame.x, frame.y);
   const targetTile = getTile(frame, nextX, nextY);
 
-  if (!targetTile) {
+  if (reason!=='clear') {
     return {
       state,
       moved: false,
-      blocked: true,
+      blocked: true, reason,
       poiEntered: null,
       poiLeft: null,
       featureHit: null,
@@ -740,7 +523,7 @@ export function enterPoiOrDeeper(state) {
   if (frame.kind === 'overworld' && tile.poiId) {
     const poi = getPoi(tile.poiId);
     if (poi && poi.kind === 'dungeon') {
-      const poiFrame = generatePoiFrame(frame.biomeId, poi.id, tile.siteKey);
+      const poiFrame = generatePoiFrame(frame.biomeId, poi.id, tile.siteKey, 1, siteVersion(state.world,tile.siteKey));
       return {
         kind: 'enter_poi',
         poi,
@@ -759,7 +542,7 @@ export function enterPoiOrDeeper(state) {
   if (frame.kind === 'poi' && tile.feature === 'poi_deeper') {
     const poi = getPoi(frame.poiId);
     const nextPage = frame.page + 1;
-    const deeperFrame = generatePoiFrame(frame.biomeId, poi.id, frame.siteKey, nextPage);
+    const deeperFrame = generatePoiFrame(frame.biomeId, poi.id, frame.siteKey, nextPage, siteVersion(state.world,frame.siteKey));
     return {
       kind: 'go_deeper',
       poi,
@@ -813,7 +596,8 @@ export function inspectSurroundings(state,index=0) {
   if(!frame || state.mode!=='explore') return null;
   const vec=DIRECTION_VECTORS[frame.facing];
   const direction=vec.label.toLowerCase();
-  const ahead=getTile(frame,frame.x+vec.dx,frame.y+vec.dy);
+  const path=passage(frame);
+  const ahead=getTile(frame,path.x,path.y);
   const scene=getViewportScene(state);
   const hereLabel=frame.kind==='overworld' && getCurrentTile(state).poiId
     ? scene.title : getFrameTitle(frame,state.world);
@@ -821,7 +605,7 @@ export function inspectSurroundings(state,index=0) {
   function reply(aheadStatus,cue) {
     return {hereLabel,aheadStatus,detail,cue,summary:detail+' '+cue};
   }
-  if(!ahead) return reply('wall',`The boundary blocks travel ${direction}.`);
+  if(path.kind!=='clear') return reply('wall',obstruction(path.kind,frame.facing));
   if(frame.kind==='overworld' && ahead.poiId) {
     const name=siteName(state.world,ahead.siteKey,getPoi(ahead.poiId),true);
     return reply('poi',`Just ${direction}, you catch sight of ${name}.`);

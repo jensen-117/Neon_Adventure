@@ -55,7 +55,7 @@ section canvas { margin-bottom:4px }
 [aria-pressed=true] { border-color:#82cbba; color:#98efda; background:#12312d }
 small { color:#b1b6a9; display:block; margin-top:12px; line-height:1.5 }
 </style>
-<header>LANDSCAPE WORKSHOP <a href="./reading.html">Read</a> <a href="../">Play game ↗</a></header>
+<header>LANDSCAPE WORKSHOP <a href="./reading.html">Read</a> <a id="floors" href="./floor.html">Walk</a> <a href="../">Play ↗</a></header>
 <nav aria-label="Biome" id="biomes">
   <button data-biome="plains">Plains</button><button data-biome="forest">Forest</button><button data-biome="swamp">Swamp</button>
 </nav>
@@ -280,6 +280,7 @@ function refresh() {
 
   document.querySelector('h1').textContent=current.name;
   document.querySelector('header a').href='./reading.html#'+current.key;
+  document.querySelector('#floors').href='./floor.html#'+current.key;
   const gate=scene.value==='rune_gate';
   crossing.hidden=!gate;
   crossing.textContent='Preview crossing';

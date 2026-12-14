@@ -215,8 +215,8 @@ test('Landmarks keep their identity through entry, descent and retreat',async()=
     ['enchanted_copse','FFF',['E','FFFE'],'forest/verdant/canopied/glade'],
     ['merchant_train','FFFRF',[],defaults.forest],
     ['wild_camp','FFLF',['E'],defaults.plains],
-    ['warrens','FFFFFLFFF',['E','FFFLFFE'],defaults.forest],
-    ['warrens','FFFF',['E','FFFFLFFE'],'plains/sunlit/grassy/prairie'],
+    ['warrens','FFFFFLFFF',['E','LFRFFFFRFFFE'],defaults.forest],
+    ['warrens','FFFF',['E','LFRFFFFE'],'plains/sunlit/grassy/prairie'],
     ['blight_mire','FFFFFLF',['E','FFFRFFE']],
     ['wisp_fen','UFFF',['E','FFFFE','FFFRFFE']]
   ]) {

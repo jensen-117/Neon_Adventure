@@ -1,3 +1,5 @@
+import {hearing,listen} from './signals.js';
+import {obstruction} from './passages.js';
 import { recordFinding } from './field-records.js';
 import { lookCount } from './observation.js';
 import { encounter } from './peculiarities.js';
@@ -13,6 +15,7 @@ export function travelLog(initial) {
   const visit=initial.world.regions[address.key].visits;
   const regionalStory=encounter(address,visit);
   const narrateStep=footsteps();
+  const hear=hearing();
   let consecutiveLooks=0, lookIndex=0;
   function resetLook() {
     lookIndex=0;
@@ -30,6 +33,11 @@ export function travelLog(initial) {
   }
   function forward(previous,result) {
     const {state}=result;
+    if(result.blocked && result.reason!=='outside') {
+      const reply=obstruction(result.reason,previous.facing);
+      return {kind:'Obstruction',source:'passages.js',reply,prefix:'!',variant:'blocked',
+        typewriter:false,segments:[reply]};
+    }
     if(result.blocked) return {
       kind:'Boundary',source:'travel-log.js',prefix:'!',variant:'blocked',typewriter:false,shake:true,
       segments:[{text:'BOUNDARY',className:'fx-danger-badge'},
@@ -39,6 +47,8 @@ export function travelLog(initial) {
     const frame = getActiveFrame(state);
     const biome = getBiome(frame.biomeId);
 
+    const priority=result.poiEntered || result.poiLeft || result.featureHit;
+    if(priority && frame.kind==='overworld') hear(previous,frame,false);
     if (result.poiEntered) {
       const poi = result.poiEntered;
       const actionCue =
@@ -111,6 +121,8 @@ export function travelLog(initial) {
     const visit=history?.visits ?? 1;
     const slot=stepKind(frame,visit,familiar);
     const sign=regionalStory?.step(frame,slot==='quiet');
+    const signal=frame.kind==='overworld' && hear(previous,frame,!sign && slot!=='quiet');
+    if(signal) return {kind:'Sound',source:'signals.js',slot,familiar,reply:signal,prefix:'>',segments:[signal]};
     const line=sign ?? narrateStep(state.address,frame,visit,familiar,getPoi(frame.poiId));
     const source=sign ? 'folklore.js' : frame.kind==='poi' ? 'footsteps.js + engine.js' : 'footsteps.js';
     return {kind:sign ? 'Sign' : line ? 'Footstep' : 'Quiet',source,slot,familiar,
@@ -146,7 +158,8 @@ export function travelLog(initial) {
     const before=state;
     if(found) state=recordFinding(state,found);
     const notice=before!==state ? 'Peculiarity recognized · '+found.name+' · Atlas updated.' : '';
-    const reply=[info.cue,detail,notice].filter(Boolean).join(' ');
+    const sound=deliberate && !found ? listen(getActiveFrame(state)) : '';
+    const reply=[info.cue,sound,detail,notice].filter(Boolean).join(' ');
     const tagClass =
       info.aheadStatus === 'wall'
         ? 'fx-danger-badge'
@@ -154,9 +167,9 @@ export function travelLog(initial) {
           ? 'fx-badge'
           : 'fx-ink-badge';
 
-    const source=found ? 'folklore.js + engine.js' : 'observation.js + engine.js';
+    const source=found ? 'folklore.js + engine.js' : 'observation.js + engine.js'+(sound?' + signals.js':'');
     return {state,entry:{kind:found ? 'Recognition' : 'LOOK',source,reply,notice,prefix:'◆',
-      segments:[{text:info.hereLabel.toUpperCase(),className:tagClass},' '+detail+' '+info.cue]}};
+      segments:[{text:info.hereLabel.toUpperCase(),className:tagClass},' '+detail+(sound?' '+sound:'')+' '+info.cue]}};
   }
   return {opening,forward,look,resetLook,transition};
 }

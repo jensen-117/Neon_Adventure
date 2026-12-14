@@ -123,7 +123,7 @@ Physical routes between regions and a walkable world around Haven can come later
 
 ## v0.6 · Wilderness & Dressing
 
-[Proposed D series and playable examples](WILDERNESS.md) · [v0.5 release](RELEASE_0_5.md)
+[D series · Batch A ready for phone review](WILDERNESS.md) · [v0.5 release](RELEASE_0_5.md)
 
 Give each location a recognizable shape. Start with 5×5 interiors and use the space deliberately.
 

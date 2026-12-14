@@ -57,7 +57,8 @@ with sync_playwright() as pw:
         keys('x')
         assert log.all_text_contents()!=start
         keys('w')
-        expect(log.last).to_contain_text(walk[1])
+        # A real approach can replace the ordinary Workshop line.
+        expect(log.last).to_contain_text('Water rushes inside something wooden')
         keys('w')
         expect(p.locator('#log')).to_contain_text('ACT to venture inside')
         expect(log.last).to_contain_text('New landmark recorded')

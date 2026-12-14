@@ -1,3 +1,4 @@
+import { capacity,progress,survey,DIRECTION_VECTORS } from './passages.js';
 import { readFinding } from './field-records.js';
 import { siteName } from './journal.js';
 // The journal is a projection of one snapshot. Never hand unexplored layout
@@ -36,7 +37,8 @@ export function landmarks(world, key) {
       const floor = world.charts[siteKey+'/'+page];
       const label = {ascent:'Tier', depth:'Depth', sector:'Sector'}[poi.depthStyle];
       floors.push({ key:siteKey+'/'+page, name:label+' '+(['I','II','III'][page-1] ?? page),
-        explored:coverage(floor.visited.length,POI_SIZE), ...floor.history });
+        explored:progress({key:siteKey+'/'+page,poiId:id,layoutVersion:floor.layoutVersion,
+          visited:floor.visited,width:POI_SIZE,height:POI_SIZE}), ...floor.history });
     }
     sites.push({ key:siteKey, type:id, name:siteName(world,siteKey,poi), position:coordinate(x,y),
       progress:floors.at(-1)?.name ?? (poi.kind === 'vignette' ? 'Visited' : 'Unentered'),
@@ -70,7 +72,7 @@ export function discoveries(before, after) {
   if (frame.visited.length === old.visited.length) return [];
   if (frame.kind === 'overworld' && frame.grid[frame.y][frame.x].poiId)
     notices.push('New landmark recorded at '+coordinate(frame.x,frame.y)+'.');
-  if (frame.visited.length === frame.width*frame.height)
+  if (frame.visited.length === capacity(frame))
     notices.push(frame.kind === 'overworld' ? 'Region fully charted!' : 'Floor fully charted!');
   return notices;
 }
@@ -101,14 +103,18 @@ export function inspectChart(world,key) {
     const site = landmarks(world,region).find(s => s.key === siteKey);
     const floor = site?.floors.find(f => f.key === key);
     if (!floor) return null;
-    Object.assign(frame,{siteKey,poiId:site.type,heading:site.name+' · '+floor.name,page:Number(tier)});
+    Object.assign(frame,{siteKey,layoutVersion:chart.layoutVersion,poiId:site.type,heading:site.name+' · '+floor.name,page:Number(tier)});
   }
   return frame;
 }
 
 export function inspectCell(world,frame,x,y,look = false) {
   const tile = frame.grid[y]?.[x];
+  const {clay,braces}=survey(frame);
+  if(clay.has(x+','+y)) return 'Packed clay. No footing here.';
   if (!tile) return 'Uncharted territory.';
+  const brace=braces.get(x+','+y);
+  const barrier=brace ? ' · Timber brace to the '+DIRECTION_VECTORS[brace].label.toLowerCase()+'.' : '';
   if (tile.siteKey) {
     const poi = getPoi(tile.poiId);
     const detail = look && poi.lookText ? ' · '+poi.lookText : '';
@@ -117,8 +123,8 @@ export function inspectCell(world,frame,x,y,look = false) {
   if (tile.feature === 'return_gate') return 'Return Rune · Passage to Haven';
   if (tile.feature === 'poi_exit') return 'Threshold · Way back';
   if (tile.feature === 'poi_deeper')
-    return getPoi(frame.poiId).depthStyle === 'ascent' ? 'Passage up' : 'Passage down';
-  return 'Charted ground.';
+    return getPoi(frame.poiId).depthStyle === 'ascent' ? 'Passage up'+barrier : 'Passage down'+barrier;
+  return 'Charted ground.'+barrier;
 }
 
 // Rebuild only a stale page on return from an edit, keeping its selection.

@@ -5,7 +5,7 @@ import { parseAddress,defaults } from '../addresses.js';
 import { createRng,seedFor } from '../world.js';
 import { coordinate,discoveries } from '../atlas.js';
 import { travelLog } from '../travel-log.js';
-import { CARDINALS,DIRECTION_VECTORS,createInitialState,deployToBiome,
+import { CARDINALS,passage,createInitialState,deployToBiome,
   enterPoiOrDeeper,getActiveFrame,getCurrentTile,getFrameTitle,getTile,
   moveForward,retreatLayer,returnToCity,tileKey,turn180,turnLeft,turnRight } from '../engine.js';
 
@@ -25,9 +25,9 @@ export function settings(input={}) {
 function direction(frame,style,random,seen) {
   const choices=[];
   for(const [i,d] of CARDINALS.entries()) {
-    const {dx,dy}=DIRECTION_VECTORS[d];
-    const tile=getTile(frame,frame.x+dx,frame.y+dy);
-    if(!tile) continue;
+    const path=passage(frame,d);
+    if(path.kind!=='clear') continue;
+    const tile=getTile(frame,path.x,path.y);
     const turn=(i-CARDINALS.indexOf(frame.facing)+4)%4;
     const fresh=!seen.has(tileKey(tile.x,tile.y));
     let score=random();

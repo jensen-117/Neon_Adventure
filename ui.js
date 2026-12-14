@@ -1,11 +1,12 @@
+import {progress,survey} from './passages.js';
 import { travelLog } from './travel-log.js';
 import { createIris, DORMANT, TUNING, ALIGNED, CROSSING } from './aperture.js';
 import { annotate, limitFor, siteName } from './journal.js';
 import { createGate } from './gate.js';
 import { createDesk } from './desk.js';
-import { atlasPage, coordinate, coverage, discoveries, inspectChart, inspectCell } from './atlas.js';
+import { atlasPage, coordinate, discoveries, inspectChart, inspectCell } from './atlas.js';
 import { RINGS, parseAddress } from './addresses.js';
-// Neon Adventure v0.5 · The World
+// Neon Adventure v0.6 · Wilderness & Dressing
 import { createVistaRenderer } from './vistas.js';
 import { selectionList, nextIndex, revealSelection, textBlock } from './components.js';
 import { bindInputs } from './input.js';
@@ -398,7 +399,8 @@ function renderMapView() {
     name.textContent = title.slice(0,-suffix.length);
     dom.mapTitle.replaceChildren(name,suffix);
   }
-  dom.mapStatus.textContent = coverage(visitedSet.size,frame.width)+' CHARTED';
+  const {clay,braces}=survey(frame);
+  dom.mapStatus.textContent = progress(frame)+' CHARTED';
   const coords = coordinate(focus.x,focus.y);
   const address = frame.address ?? state.address.name;
   dom.mapAddress.textContent = remote ? 'ATLAS · '+coords+' · '+address : address+' · '+coords;
@@ -453,6 +455,17 @@ function renderMapView() {
         cell.textContent = glyph;
       }
 
+      const at=tileKey(x,y);
+      if(clay.has(at)) {
+        cell.classList.add('map-cell--clay');
+        cell.setAttribute('aria-label','Packed clay');
+      }
+      if(braces.has(at)) {
+        const side=braces.get(at);
+        cell.dataset.brace=side;
+        const label=cell.getAttribute('aria-label') ?? (isPlayer?'You':'Ground');
+        cell.setAttribute('aria-label',label+' · Timber brace '+DIRECTION_VECTORS[side].label);
+      }
       dom.mapGrid.appendChild(cell);
     }
   }
@@ -484,7 +497,9 @@ function renderMapView() {
   } else if (curTile.feature === 'poi_exit') {
     dom.mapLegend.textContent = 'Threshold — press ACT to withdraw.';
   } else {
-    dom.mapLegend.textContent = 'LOOK to scout · MAP or BACK for the log.';
+    dom.mapLegend.textContent = frame.poiId==='warrens' && frame.layoutVersion===2
+      ? 'Hatching · clay   /   Gold bar · timber brace. LOOK ahead.'
+      : 'LOOK to scout · MAP or BACK for the log.';
   }
 }
 

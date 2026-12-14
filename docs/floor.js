@@ -1,0 +1,149 @@
+import {parseAddress,defaults} from '../addresses.js';
+import {coordinate,discoveries} from '../atlas.js';
+import {CARDINALS,DIRECTION_VECTORS,createInitialState,deployToBiome,enterPoiOrDeeper,
+  getActiveFrame,getFrameTitle,getPoi,getViewportScene,moveForward,
+  turnLeft,turnRight,turn180} from '../engine.js';
+import {capacity,progress,routes,solid,survey} from '../passages.js';
+import {travelLog} from '../travel-log.js';
+import {createVistaRenderer} from '../vistas.js';
+
+const $=id=>document.getElementById(id);
+const trips={
+  prairie:'plains/sunlit/grassy/prairie@5,1/1',
+  woods:defaults.forest+'@2,0/1',
+  bayou:defaults.swamp,
+};
+const arrows={N:'▲',E:'▶',S:'▼',W:'◀'};
+const paint=createVistaRenderer(document.querySelector('canvas'));
+const frame=()=>getActiveFrame(state);
+let state,narrator,origin;
+const text=entry=>entry.segments.map(s=>s.text??s).join('');
+
+// Take a legitimate route to the selected starting floor using only a scratch
+// adventure. A restart can never open a real cartridge or mark a real chart.
+function reach(tile) {
+  for(const dir of routes(frame()).get(tile.x+','+tile.y)) {
+    const turn=(CARDINALS.indexOf(dir)-CARDINALS.indexOf(frame().facing)+4)%4;
+    if(turn) state=[null,turnRight,turn180,turnLeft][turn](state).state;
+    state=moveForward(state).state;
+  }
+  state=enterPoiOrDeeper(state).state;
+}
+function start(value) {
+  const address=parseAddress(value.split('@')[0])??parseAddress(trips.prairie.split('@')[0]);
+  state=deployToBiome(createInitialState(),address).state;
+  narrator=travelLog(state);
+  const arrival=narrator.opening();
+  const sites=frame().grid.flat().filter(t=>t.poiId && getPoi(t.poiId).pages);
+  const select=$('start');
+  select.replaceChildren(new Option('Surface · '+address.name,address.key));
+  for(const t of sites) {
+    const poi=getPoi(t.poiId);
+    for(let i=1;i<=poi.pages;i++) {
+      select.add(new Option(coordinate(t.x,t.y)+' · '+poi.name+' '+['I','II','III'][i-1],t.siteKey+'/'+i));
+    }
+  }
+  select.value=value;
+  origin=select.value||address.key;
+  select.value=origin;
+  history.replaceState(null,'','#'+origin);
+  $('workshop').href='./swamp.html#'+address.key;
+  for(const btn of document.querySelectorAll('[data-trip]')) {
+    btn.setAttribute('aria-pressed',trips[btn.dataset.trip]===origin);
+  }
+  const site=sites.find(t=>origin.startsWith(t.siteKey+'/'));
+  if(site) {
+    reach(site);
+    while(frame().page<Number(origin.at(-1))) reach(frame().grid.flat().find(t=>t.feature==='poi_deeper'));
+  }
+  $('reveal').checked=false;
+  message(site ? 'You stand on the threshold. LOOK ahead, or step into the dark.' : text(arrival));
+  render();
+}
+function message(line) {
+  $('message').textContent=line;
+  $('message').scrollTop=0;
+}
+function render() {
+  const f=frame(),inside=f.kind==='poi',board=$('board'),all=$('reveal').checked;
+  const visited=new Set(f.visited),{clay,braces}=survey(f);
+  const full=all?survey({...f,visited:f.grid.flat().filter(t=>!solid(f,t.x,t.y)).map(t=>t.x+','+t.y)}):null;
+  document.querySelector('h1').textContent=inside?getFrameTitle(f,state.world):state.address.name;
+  const root=state.stack[0];
+  $('place').textContent=inside?state.address.name+' · '+coordinate(root.x,root.y):'Surface · '+getFrameTitle(f,state.world);
+  $('position').textContent=coordinate(f.x,f.y)+' · '+DIRECTION_VECTORS[f.facing].label;
+  $('percent').textContent=progress(f)+' charted';
+  $('numbers').textContent=all?routes(f).size+' reachable / '+capacity(f):f.stepCount+' steps';
+  paint(getViewportScene(state),36*CARDINALS.indexOf(f.facing),f.stepCount,0);
+  board.classList.toggle('surface',!inside);
+  board.style.gridTemplateColumns='repeat('+f.width+',1fr)';
+  board.style.gridTemplateRows='repeat('+f.height+',1fr)';
+  board.setAttribute('aria-label',$('position').textContent+' · '+$('percent').textContent);
+  board.replaceChildren();
+  for(const t of f.grid.flat()) {
+    const cell=document.createElement('div'),key=t.x+','+t.y;
+    const known=visited.has(key),brace=(full?.braces??braces).get(key);
+    cell.className='cell';
+    if(clay.has(key)||(all&&solid(f,t.x,t.y))) cell.classList.add('clay');
+    else if(!known&&!all) cell.classList.add('fog');
+    else {
+      if(known) cell.classList.add('seen');
+      const symbol={poi_exit:'◁',poi_deeper:getPoi(f.poiId)?.depthStyle==='ascent'?'↑':'↓',return_gate:'❂'}[t.feature]
+        ?? (!inside && t.poiId ? getPoi(t.poiId).mapGlyph : null);
+      if(symbol) cell.classList.add('mark');
+      cell.textContent=symbol??(known?'·':'');
+      if(brace) cell.dataset.brace=brace;
+      if(f.x===t.x&&f.y===t.y) {
+        cell.className='cell here';
+        cell.textContent=arrows[f.facing];
+      }
+    }
+    board.append(cell);
+  }
+  $('legend').innerHTML=f.poiId==='warrens'
+    ? '<i class="clay"></i> Clay <i class="bar"></i> Brace　◁ Back　↓ Deeper'
+    : inside?'◁ Threshold　↑ ↓ Passage':'❂ Return rune　·　◇ Landmark';
+}
+function act(key) {
+  const before=state;
+  let line;
+  const turn={left:turnLeft,right:turnRight,back:turn180}[key];
+  if(turn) {
+    state=turn(state).state;
+    narrator.resetLook();
+    line='Facing '+DIRECTION_VECTORS[frame().facing].label.toLowerCase()+'.';
+  } else if(key==='walk') {
+    const result=moveForward(state);
+    state=result.state;
+    line=text(narrator.forward(getActiveFrame(before),result))||'·';
+  } else {
+    const result=key==='act' && enterPoiOrDeeper(state);
+    if(result?.kind==='return_city') {
+      start(state.address.key);
+      return;
+    }
+    if(result) {
+      state=result.state;
+      line=text(narrator.transition(result));
+    } else {
+      const reading=narrator.look(state,key==='look');
+      state=reading.state;
+      line=reading.entry.reply;
+    }
+  }
+  message([line,...discoveries(before,state)].join(' '));
+  render();
+}
+for(const button of document.querySelectorAll('.pad button')) button.onclick=()=>act(button.id);
+for(const button of document.querySelectorAll('[data-trip]')) button.onclick=()=>start(trips[button.dataset.trip]);
+$('start').onchange=e=>start(e.target.value);
+$('reset').onclick=()=>start(origin);
+$('reveal').onchange=render;
+window.addEventListener('keydown',e=>{
+  if((e.key==='Enter'&&e.target.matches('button,input'))||e.target.matches('select')||e.altKey||e.metaKey||e.ctrlKey) return;
+  const key={ArrowUp:'walk',ArrowDown:'back',ArrowLeft:'left',ArrowRight:'right',Enter:'act',x:'look',X:'look'}[e.key];
+  if(key) {e.preventDefault();act(key);}
+});
+const load=()=>start(location.hash.slice(1)||trips.prairie);
+window.addEventListener('hashchange',load);
+load();

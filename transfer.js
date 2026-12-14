@@ -1,6 +1,6 @@
 // File version is independent of cartridge and terrain versions.
 // CRC-32 detects accidental corruption. Always validate the contents too.
-import { FORMAT, validate } from './cartridge.js';
+import { supported, validate } from './cartridge.js';
 import { VERSION } from './world.js';
 
 const kind = 'Neon Adventure';
@@ -35,7 +35,7 @@ export async function unpack(file) {
   catch { throw new Error('Cannot read this file. Choose an exported JSON file.'); }
   if (data?.kind !== kind || !data.adventure) throw new Error('Choose a Neon Adventure export.');
   const book = data.adventure;
-  if (data.fileVersion !== fileVersion || book.format !== FORMAT ||
+  if (data.fileVersion !== fileVersion || !supported(book.format) ||
       book.current?.state?.world?.version !== VERSION)
     throw new Error('Incompatible adventure version. Keep the original file.');
   try {

@@ -4,6 +4,13 @@
 
 Entries start open unless marked decided or verified. Targets indicate a useful time to revisit an item. Keep IDs stable, link fixes to commits and record the check that passed. Add discoveries from play here.
 
+## v0.6 · [Wilderness & Dressing](WILDERNESS.md)
+
+- **D0 · Verified.** The isolated [Floor Walker](docs/floor.html) follows real routes. The v0.5 export from 6d5b7ca loads inside the old F2 burrow. Both depths stay legacy while H6 adopts the new shape. New progress uses cartridge format 2. Keep a format 1 export for v0.5 rollback.
+- **D1 · Verified.** [Route tests](tests/digging.mjs) cover 4,960 floors across 2,025 addresses, including both sides of each brace. MAP and Atlas count traversable ground. Straight-line proof walks now take the tunnel.
+- **D2 · Verified.** [Mobile checks](tests/digging.py) cover the Bayou water and bells. A nearer quiet source masks a more distant one on the same approach. Identical lines share a cooldown across wagons.
+- **Open · Phone review.** Can you read a brace and find the way around? Can you follow a sound without MAP? Hold The Thirsty Tree for Batch B.
+
 ## v0.5 play check
 
 The player approved the feel after several trips. Unchecked device items below are optional field checks. Browser simulation used fallback fonts. A physical run with downloaded fonts is still useful.

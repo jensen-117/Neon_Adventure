@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Floor walker · Landscape Workshop</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;padding:12px;max-width:780px;background:#0b100e;color:#f1ecd9;font:14px/1.4 ui-monospace,monospace;--mint:#86d8c0;--gold:#f0c87f}
+header,nav,.row{display:flex;gap:7px;justify-content:space-between;align-items:center}
+header{color:var(--mint);font-size:12px;border-bottom:1px solid #36443d;padding:3px 0 12px;letter-spacing:.06em}
+a{color:inherit;text-underline-offset:4px}
+h1{font:normal clamp(21px,5vw,30px)/1.16 Georgia,serif;margin:0 0 6px}
+#place{font-size:11px;letter-spacing:.07em;color:var(--gold);text-transform:uppercase}
+button,select{color:inherit;font:inherit;background:#141c19;border:1px solid #475950;border-radius:3px;min-height:43px;min-width:0;padding:5px;cursor:pointer;touch-action:manipulation}
+nav{margin:12px 0 7px}
+nav button,select{flex:1}
+button:hover,button[aria-pressed=true]{color:var(--mint);border-color:var(--mint);background:#153329}
+button:active{transform:translateY(1px)}
+:focus-visible{outline:2px solid var(--gold)}
+#reset{padding-inline:11px}
+main{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:14px}
+section{min-width:0}
+.heading{display:grid;grid-template-columns:1fr 30%;align-items:center;gap:8px}
+canvas{width:100%;image-rendering:pixelated;border:3px double #b9b8a5}
+#status{font-size:12px;color:var(--mint);display:flex;justify-content:space-between;padding:8px 0}
+#board{display:grid;aspect-ratio:1;gap:2px;background:#090d0b;border:3px double #969b84;padding:5px;margin:auto;width:min(100%,39vh,340px);font-size:20px}
+#board.surface{font-size:14px}
+.cell{display:grid;place-items:center;position:relative;border:1px solid #2e3833;background:#111613;color:#807d6b;line-height:1}
+.clay{background:repeating-linear-gradient(135deg,#30251f 0 3px,#835e41 3px 5px);border-color:#765438}
+.seen{background:#263a32;color:#eff1d7;border-color:#6e8579}
+.fog{background:radial-gradient(#323f38 1px,transparent 1px) 0 0/5px 5px}
+.mark{color:var(--gold);border-color:var(--gold)}
+.here{background:var(--mint);color:#10271f;border-color:#eafff6}
+.cell[data-brace]::after{content:'';position:absolute;top:4%;height:92%;width:4px;background:var(--gold);outline:1px solid #362408;z-index:1}
+[data-brace=E]::after{right:-4px}
+[data-brace=W]::after{left:-4px}
+.legend{font-size:12px;color:#bcc7ba;display:flex;align-items:center;gap:6px;justify-content:center;padding:6px 0}
+i{display:inline-block;width:13px;height:13px}
+.bar{width:4px;background:var(--gold)}
+#message{background:#121c18;border-left:2px solid var(--mint);padding:9px 11px;font:17px/1.28 Georgia,serif;height:108px;overflow:auto}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.pad button{min-height:48px}
+#walk{background:var(--mint);color:#0b1913;font-weight:bold}
+#act{color:var(--gold);border-color:var(--gold)}
+small{display:block;color:#a5b6aa;margin-top:10px;font-size:12px}
+#numbers{font-size:12px;color:var(--mint);text-align:right}
+label{display:flex;gap:5px;align-items:center;min-height:40px}
+input{accent-color:var(--mint);width:17px;height:17px}
+@media(max-width:600px){main{display:block;margin-top:10px}body{max-width:440px;padding:9px 12px}nav{margin-top:8px}#message{font-size:16px;min-height:64px}.pad{margin:7px 0}.pad button{min-height:43px}header{padding-bottom:8px}}
+@media(max-height:680px) and (max-width:600px){#board{width: min(100%,31vh);font-size:16px}#board.surface{font-size:11px;gap:1px}#status,.legend{padding:4px 0}nav button,select,#reset{min-height:36px}h1{font-size:19px}#message{max-height:86px;overflow:auto}}
+</style>
+<header>✦ FLOOR WALKER <a id="workshop" href="./swamp.html">Workshop</a><a href="../">Play ↗</a></header>
+<nav aria-label="Sample walks"><button data-trip="prairie">Prairie</button><button data-trip="woods">Woods</button><button data-trip="bayou">Bayou</button></nav>
+<div class="row"><select id="start" aria-label="Start a walk"></select><button id="reset">Restart</button></div>
+<main>
+<section>
+<div class="heading"><div><h1></h1><div id="place"></div></div><canvas width="96" height="48" aria-label="Current scene"></canvas></div>
+<div id="status"><span id="position"></span><span id="percent"></span></div>
+<div id="board" role="img"></div>
+<div class="legend" id="legend"></div>
+</section>
+<section>
+<div id="message" role="status"></div>
+<div class="pad">
+<button id="left">↶ Left</button><button id="walk">▲ Step</button><button id="right">Right ↷</button>
+<button id="look">LOOK</button><button id="back">↻ About</button><button id="act">ACT</button>
+</div>
+<div class="row"><label><input type="checkbox" id="reveal">Show layout</label><span id="numbers"></span></div>
+<small>Tap ACT on a stair or threshold. Turn and LOOK to listen outdoors. Use ↑ ← → ↓, X and Enter on a keyboard.</small>
+<small>Developer preview · Real sites, disposable history. Restart clears this walk. Use the Workshop to choose another address.</small>
+</section></main>
+<script type="module" src="./floor.js"></script>
+</html>

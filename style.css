@@ -1319,3 +1319,16 @@ textarea.journal-input { flex: 1 1 auto; min-height: 60px; }
 .map-title:has(span) { display: flex; white-space: pre; }
 .map-title span { overflow: hidden; text-overflow: ellipsis; }
 [data-page='atlas'] .menu-item-sub, .map-legend { overflow-wrap: anywhere; }
+
+/* Surveyed clay stays distinct from the dotted fog. Braces lie on the seam. */
+.map-cell--clay {
+  border-color:#74523a;
+  background:repeating-linear-gradient(135deg,#30251f 0 3px,#906744 3px 5px);
+}
+.map-cell[data-brace] {position:relative}
+.map-cell[data-brace]::after {
+  content:''; position:absolute; background:#ffd175; width:4px; height:92%;
+  top:4%; outline:1px solid #201807; z-index:1;
+}
+.map-cell[data-brace="E"]::after {right:-4px}
+.map-cell[data-brace="W"]::after {left:-4px}

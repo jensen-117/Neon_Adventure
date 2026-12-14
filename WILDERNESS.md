@@ -1,6 +1,6 @@
 # v0.6 · Wilderness & Dressing
 
-**Proposed D series** · [Beat 0](BEAT_0.md#v06--wilderness--dressing) · [The World](RELEASE_0_5.md) · [Working ledger](LEDGER.md)
+**Batch A built · phone review pending** · [Beat 0](BEAT_0.md#v06--wilderness--dressing) · [The World](RELEASE_0_5.md) · [Working ledger](LEDGER.md)
 
 A little bell sounds in the reeds. LOOK catches a wheel creaking to the west. The driver has patched a hole in the canvas with a piece of bark.
 
@@ -61,22 +61,22 @@ Start with the beetles. Leave the stranger ending for a place where The Uninvite
 
 D5 order proposed for review — finish the Warrens and Camp first, then the two Forest sites, then the Mire and Fen. Reuse a few operations such as inspect, open, redirect and reveal. Write the consequences for the particular place.
 
-## Engineering decisions to make before D0
+## Engineering decisions · D0–D2
 
 ### Old charts deserve a way home
 
-**Recommended default.** Retain v0.5 generation for already charted interiors. Give a new interior a layout version when first entered. Bind all floors of that site to the same version so a saved staircase always has a landing. A previously discovered but unentered tree can receive the new layout. Keep surface coordinates and site identities unchanged. This means two adventurers on different layout versions can share the same surface and find different interiors.
+**Pin on first entry.** Retain v0.5 generation for already charted interiors. Give a new interior a layout version when first entered. Bind all floors of that site to the same version so a saved staircase always has a landing. A previously discovered but unentered tree can receive the new layout. Keep surface coordinates and site identities unchanged. This means two adventurers on different layout versions can share the same surface and find different interiors.
 
 - Read v0.5 charts without a layout version as legacy. Check the active stack, historical checkpoints, journal, findings and stored layout before traversal. Never place a wall under a returning player. If the old layout cannot support an interaction, give that site its original visit.
 - Keep the old generator available for replay. New geometry, scenery, signals and authored choices each get independent deterministic seeds. A text edit must never move the stairs.
 - Validate every checkpoint on import. Version the format before writing state that an older build would silently misread. Retain a pre-upgrade export fixture. Exercise a mixed adventure with one legacy tree and one newly generated tree.
-- The alternative is to keep an entire old adventure on legacy geometry. Decide this before D0 writes any new saves. The first prototype can live in the Workshop without touching storage.
+- The [v0.5 fixture](tests/fixtures/v05-warrens.json) stands on future clay in F2. H6 was discovered but never entered. Reading format 1 is lossless. New progress writes format 2, so keep an old export for rollback.
 
 ### One answer to “Can I go that way?”
 
-Start at [engine.js](engine.js). The current forward move treats a missing tile as a boundary and LOOK checks the neighbor separately. Add one passage query taking the frame, origin, direction and local changes. Return a destination and a reason such as clear, outside, occupied or closed edge. Use it for movement, LOOK, discovery, chart symbols, the [Reading Room walker](docs/expedition.js) and route tests.
+[Passage rules](passages.js) return clear, outside, occupied or closed-edge alongside the destination. Movement, LOOK, MAP, the Atlas, the [Reading Room walker](docs/expedition.js) and the route tests use the same geometry. A bump costs no step. A brace blocks the same connection from either side. Hatching shows clay beside visited ground. A gold seam marks a surveyed brace while the far square stays hidden.
 
-A solid root fills a square. A sluice closes a connection between two otherwise usable squares. Store each connection once with its endpoints in stable order. A closed edge reads the same from both sides. MAP can show only observed sides and surveyed cells. Keep reachable-floor percentages meaningful when a solid square can never be visited. Decide whether to count traversable cells or surveyed obstructions before adding walls.
+**Exploration counts distinct visited squares divided by all traversable squares on that floor.** Exclude permanent solids. Include usable squares beyond closed edges from the start so opening a shortcut cannot lower the percentage. Surface charts still count 100 squares and old interiors count 25. Each chart celebrates completion once per timeline. Keep totals in the Workshop and percentages in the game.
 
 Use [world.js](world.js) for independent seeds and [engine.js](engine.js) for persistent identities and changes. Build a connected skeleton from the existing entry to the onward square first. Add branches, then dress them. Reserve the entry, onward square and every scripted interaction position before decoration. If placement fails, use a verified simple layout for that site type.
 
@@ -95,6 +95,20 @@ Use [world.js](world.js) for independent seeds and [engine.js](engine.js) for pe
 4. Repeat the phone proof with long names, noisy scenes and no sound. Compare a guided trip with the same walk in silence. Ask whether the cue helped the player choose a direction.
 5. Keep the [v0.5 checks](RELEASE_0_5.md#repeat-the-checks) running. A test for every new rune should catch missing art, narration, walking details and observations before the player finds a blank screen.
 
-## First discussion
+## Batch A · phone walk
 
-Start with one question. Would you rather find the mouth of a burrow by following a draft, or work out why the big tree is running water? My proposed order uses the Warrens to prove the geometry, then the Cypress to give it a story. Either way, the first Workshop visit should let us walk a single floor before we build a world’s worth of them.
+1. [Walk the Warrens](docs/floor.html). Start blind in Sunlit Grassy Prairie F2. Step once, turn left and LOOK. Find a detour. Try Show layout to compare your guess with the floor. Restart clears the disposable walk. The selector also lets you compare two Cypress trees in the Bayou. The tool never opens the shelf.
+2. [Listen in the Bayou](docs/floor.html#swamp/murky/humid/bayou). LOOK north, turn west and LOOK again. Try following a sound with MAP closed in the game. Only reaching a landmark charts it.
+3. Try an unfamiliar burrow. Does the squeeze read clearly? Is five squares across enough? Pause before D3 for the answers.
+
+[Landmark text](sites.js) lives separately from generation. [Sound cues](signals.js) are prose. The bells carry four steps and the water five, counting cardinal steps. Within two steps they sound close. LOOK favors sources ahead, then distance, then row order. A spontaneous cue needs an approach and an ordinary speaking step. Allow three steps between cues and twelve before repeating a line. Leave the outer band by more than one step to reset a source. Quiet steps, signs and arrival prompts keep priority.
+
+Run `node --test tests/digging.mjs` for both depths of every Warrens, legacy and mixed saves, charting and sound. Serve the repo locally and run `python tests/digging.py` with Playwright for the phone walk.
+
+## After Batch C · three trips before Beat 1
+
+- **Cartographer.** Cross into a fresh region and find a way home. Note the first place you wanted to name.
+- **Naturalist.** Follow a peculiarity and invent a reason for it.
+- **Adventurer.** Give yourself an objective. When a missing action matters, pause, build the smallest useful version and resume the same trip.
+
+After each trip decide what belongs where. A memory stays with that adventurer and rewinds with their save. Anchor canon to a specific address and site. Let a reusable story pattern appear elsewhere with local details. Promote a rule into a shared mechanic when another situation needs it.

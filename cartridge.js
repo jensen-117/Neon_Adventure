@@ -1,3 +1,4 @@
+import { LAYOUT, solid } from './passages.js';
 import { readFinding } from './field-records.js';
 import { validJournal } from './journal.js';
 // One adventure is portable. Its shelf position and write token belong to this browser.
@@ -5,7 +6,10 @@ import { VERSION } from './world.js';
 import { parseAddress, defaults } from './addresses.js';
 import { deployToBiome, enterPoiOrDeeper, getBiome, getFrameTitle, getActiveFrame, getPoi, CARDINALS, CITY_LOCATIONS, RUNE_DESTINATIONS } from './engine.js';
 
-export const FORMAT = 1;
+// v1 charts without an interior version are the original open squares.
+// Reading an old cartridge is lossless. New progress uses the new format.
+export const FORMAT = 2;
+export const supported = format => format===1 || format===FORMAT;
 export const SLOT_COUNT = 3;
 
 export function locationOf(save) {
@@ -27,9 +31,9 @@ export function begin(name, current) {
 export function advance(book, current) {
   const before = book.current.state.stack.length;
   const after = current.state.stack.length;
-  if (before === after) return { ...book, current };
+  if (before === after) return { ...book, format:FORMAT, current };
   const event = !after ? 'Returned' : !before ? 'Crossed' : after > before ? 'Entered' : 'Withdrew';
-  return { ...book, current, autos:[{ ...current, event }, ...book.autos.slice(0,2)] };
+  return { ...book, format:FORMAT, current, autos:[{ ...current, event }, ...book.autos.slice(0,2)] };
 }
 
 function check(condition) {
@@ -45,10 +49,12 @@ function verifyHistory(entry, sequence) {
   check(entry.visits === null || (Number.isSafeInteger(entry.visits) && entry.visits > 0));
 }
 
-function verifyChart(key, chart, world) {
+function verifyChart(key, chart, world, format) {
+  check(record(chart));
   const [region, site, extra] = key.split('@');
   check(extra === undefined && Object.hasOwn(world.regions,region));
   const inside = site !== undefined;
+  check(chart.layoutVersion===undefined || (inside && format===FORMAT && chart.layoutVersion===LAYOUT));
   const size = inside ? 5 : 10;
   const entry = inside ? '2,4' : '5,5';
   const pool = getBiome(region.split('/')[0]).poiPool;
@@ -61,12 +67,15 @@ function verifyChart(key, chart, world) {
     type = parent.layout.find(([x,y]) => x+','+y === at)?.[2];
     check(pool.includes(type) && Number(tier) <= getPoi(type).pages);
     if (tier > 1) check(world.charts[region+'@'+at+'/'+(tier-1)]);
+    check(chart.layoutVersion===world.charts[region+'@'+at+'/1'].layoutVersion);
     onward = tier < getPoi(type).pages;
   }
   const { visited, layout, changes } = chart;
   check(record(changes) && Array.isArray(visited) && visited.includes(entry));
   check(visited.length <= size*size && new Set(visited).size === visited.length);
   check(visited.every(c => typeof c === 'string' && /^\d,\d$/.test(c) && c[0] < size && c[2] < size));
+  const identity={key,poiId:type,layoutVersion:chart.layoutVersion};
+  if(inside) for(const cell of visited) check(!solid(identity,...cell.split(',').map(Number)));
   check(Array.isArray(layout) && layout.length <= size*size);
   if (inside) check(layout.length === (onward ? 2 : 1));
   const used = new Set();
@@ -76,7 +85,7 @@ function verifyChart(key, chart, world) {
     const cell = x+','+y;
     check(validIndex(x,size) && validIndex(y,size) && !used.has(cell));
     used.add(cell);
-    if (inside) check(poi === type && feature === (cell === entry ? 'poi_exit' : 'poi_deeper'));
+    if (inside) check(!solid(identity,x,y) && poi === type && feature === (cell === entry ? 'poi_exit' : 'poi_deeper'));
     else if (cell === entry) check(poi === null && feature === 'return_gate');
     else check(pool.includes(poi) && feature === null);
   }
@@ -94,7 +103,7 @@ function verifyChart(key, chart, world) {
   }
 }
 
-function verify(save) {
+function verify(save,format) {
   const { state, rings, time } = save;
   const { world, stack, mode, cityCursor, runeCursor } = state;
   check(Number.isSafeInteger(time) && time >= 0 && time <= 8640000000000000 && world.version === VERSION);
@@ -108,7 +117,7 @@ function verify(save) {
     check(parseAddress(key) && region.version === VERSION && Number.isSafeInteger(region.visits) &&
       region.visits > 0 && world.charts[key]);
   }
-  for (const [key, chart] of Object.entries(world.charts)) verifyChart(key,chart,world);
+  for (const [key, chart] of Object.entries(world.charts)) verifyChart(key,chart,world,format);
   for(const [key,region] of Object.entries(world.regions)) {
     if(region.finding!==undefined) check(readFinding(world,key));
   }
@@ -122,7 +131,7 @@ function verify(save) {
     if (i) trail = enterPoiOrDeeper(trail)?.state;
     check(trail?.stack.length === i+1);
     const expected = getActiveFrame(trail);
-    for (const k of ['kind','biomeId','key','siteKey','poiId','width','height','page','totalPages'])
+    for (const k of ['kind','layoutVersion','biomeId','key','siteKey','poiId','width','height','page','totalPages'])
       check(frame[k] === expected[k]);
     const { x,y,width,height,grid } = frame;
     check(validIndex(x,width) && validIndex(y,height) && CARDINALS.includes(frame.facing));
@@ -141,14 +150,14 @@ function verify(save) {
 }
 
 export function validate(book) {
-  check(book.format === FORMAT && typeof book.id === 'string' && book.id.length > 0 && !book.locked);
+  check(supported(book.format) && typeof book.id === 'string' && book.id.length > 0 && !book.locked);
   check(typeof book.name === 'string' && book.name.trim() && book.name.length <= 20);
   check(Array.isArray(book.autos) && book.autos.length <= 3);
-  verify(book.current);
-  for (const save of [book.manual, book.quick]) if (save !== null) verify(save);
+  verify(book.current,book.format);
+  for (const save of [book.manual, book.quick]) if (save !== null) verify(save,book.format);
   for (const save of book.autos) {
     check(['Returned','Crossed','Entered','Withdrew'].includes(save.event));
-    verify(save);
+    verify(save,book.format);
   }
   return book;
 }
