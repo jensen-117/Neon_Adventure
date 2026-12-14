@@ -2,6 +2,8 @@
 
 [Start here](START_HERE.md) · [Design philosophy](DESIGN_PHILOSOPHY.md) · **Starting point** · [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · [v0.4 The Machine](MACHINE.md) · [Working ledger](LEDGER.md)
 
+> **Mixed.** The pitch, Haven and the Beat 1 seed are current. The milestone plans record how v0.4–v0.6 began. For the current state, see [START_HERE](START_HERE.md).
+
 Imagine finding a little handheld with a cartridge already in it. You can learn the controls in a minute. A week later you're still finding places you had no idea existed.
 
 We're building a stage for stories we can invent while playing. Write enough rules to surprise ourselves, take a walk, and let the interesting discoveries tell us what to build next. Keep the everyday world warm, funny and comfortable. Leave room for a very strange afternoon.

@@ -1,6 +1,6 @@
 # Neon Adventure · Start here
 
-[Play](https://neon-adventure.joseph-jensen17.workers.dev/) · [Preview cartridge](https://neon-adventure.joseph-jensen17.workers.dev/?preview=machine) · [Design philosophy](DESIGN_PHILOSOPHY.md) · [Working ledger](LEDGER.md)
+[Play](https://neon-adventure.joseph-jensen17.workers.dev/) · [Agent guide](CLAUDE.md) · [Preview cartridge](https://neon-adventure.joseph-jensen17.workers.dev/?preview=machine) · [Design philosophy](DESIGN_PHILOSOPHY.md) · [Working ledger](LEDGER.md)
 
 Neon Adventure is a portrait handheld RPG for the browser. We go somewhere together, see what catches our interest and build the missing part of the adventure as we play. A good addition gives the next traveler something to discover too.
 

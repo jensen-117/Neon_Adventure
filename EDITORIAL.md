@@ -2,6 +2,8 @@
 
 [Read a Bayou expedition](https://neon-adventure.joseph-jensen17.workers.dev/docs/reading#swamp/murky/humid/bayou) · [Voice guide](VOICE.md) · [Landscape Workshop](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp)
 
+> **Historical record** of the W6.4f editorial pass, now complete. Its rules still hold. For the current state, see [START_HERE](START_HERE.md) and the code.
+
 **Developer preview.** Real landmark positions and regional stories appear here. Each reading starts in memory, with no access to your adventures. A future Atlas chronicle could use this format. Nothing is recorded in the player's journal by this page.
 
 ## Read the same walk twice

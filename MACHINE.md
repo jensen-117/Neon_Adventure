@@ -2,6 +2,8 @@
 
 [Beat 0](BEAT_0.md) · [Ledger](LEDGER.md) · **M0–M5 complete · Next milestone is v0.5 The World**
 
+> **Historical record** of v0.4 The Machine, now complete. Its rules still hold. For the current state, see [START_HERE](START_HERE.md) and the code.
+
 Keep the vista and compass in their upper slots. The art can change with the scene. Everything from the exploration log to a merchant's quantity prompt lives inside the contextual viewer. Keep the same physical buttons throughout.
 
 ## Passes

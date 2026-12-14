@@ -2,6 +2,8 @@
 
 [Play](https://neon-adventure.joseph-jensen17.workers.dev/) · [Design](WORLD.md) · [Ledger](LEDGER.md) · [Reading Room](https://neon-adventure.joseph-jensen17.workers.dev/docs/reading)
 
+> **Historical record** of the v0.5 release, now complete. Its rules still hold. For the current state, see [START_HERE](START_HERE.md) and the code.
+
 The world remembers which tree you climbed. A fresh adventurer can find the same tree and still have the whole climb ahead of them.
 
 ## What shipped
