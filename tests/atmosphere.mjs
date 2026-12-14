@@ -220,3 +220,30 @@ test('Landmarks keep their identity through entry, descent and retreat',async()=
     assert.ok(draw(first).equals(draw(getViewportScene(s))));
   }
 });
+
+test('Old Growth brackets keep their wax and repeat the travelling light',async()=>{
+  const {candleStyle,wickLit}=await import('../shelves.js');
+  const {portrait}=await import('../landscape.js');
+  const samples=Array.from({length:6},(_,i)=>portrait(defaults.forest,'old_growth',null,0,i));
+  assert.deepEqual(samples.map(s=>candleStyle(s.portrait.detail)),['wild','wild','lit','partial','spent','relay']);
+  for(let t=0;t<42;t++) {
+    const on=style=>[0,1,2].filter(i=>wickLit(style,i,t));
+    assert.deepEqual(on('relay'),[Math.floor(t/7)%3]);
+    assert.deepEqual(on('lit'),[0,1,2]);
+    assert.deepEqual(on('partial'),[0]);
+    assert.deepEqual(on('spent'),[]);
+  }
+  // H1 in Verdant Canopied Woods. Revisit after walking off the site.
+  const {turnRight}=await import('../engine.js');
+  const draw=renderer();
+  let s=cross(defaults.forest);
+  for(const action of [moveForward,moveForward,moveForward,moveForward,moveForward,turnRight,moveForward,moveForward])
+    s=action(s).state;
+  const first=getViewportScene(s);
+  assert.equal(first.sceneId,'old_growth');
+  assert.equal(candleStyle(first.portrait.detail),'relay');
+  const inside=getViewportScene(enterPoiOrDeeper(s).state);
+  assert.deepEqual(inside.portrait,{...first.portrait,level:1});
+  const again=getViewportScene(moveForward(turn180(moveForward(s).state).state).state);
+  for(const t of [0,7,14]) assert.ok(draw(first,0,0,t).equals(draw(again,0,0,t)));
+});

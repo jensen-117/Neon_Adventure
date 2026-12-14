@@ -47,6 +47,19 @@ with sync_playwright() as pw:
                     p.reload()
                     p.wait_for_selector('section button')
                     assert image()==frame
+                    if site=='old_growth':
+                        p.get_by_text('Variations',exact=True).tap()
+                        expect(p.locator('p')).to_contain_text('Blue flame')
+                        p.get_by_text('No. 6',exact=True).tap()
+                        assert p.url.endswith('/old_growth/6/2')
+                        assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+                        blue=image()
+                        assert blue!=frame
+                        p.reload()
+                        p.wait_for_selector('section button')
+                        assert image()==blue
+                        p.get_by_text('Variations',exact=True).tap()
+                        p.get_by_text('No. 1',exact=True).tap()
                 assert len(scenes)==6
                 p.tap('[data-biome=swamp]')
                 p.wait_for_function("()=>document.querySelector('#scene').value===''")

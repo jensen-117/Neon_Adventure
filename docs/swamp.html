@@ -119,7 +119,10 @@ function refresh() {
   sample.hidden=!landmark;
   sample.textContent='Variation '+(variant+1)+' / '+sampleCount+' ↻';
   rings[2].textContent=landmark ? 'Variations' : 'Geography';
-  document.querySelector('p').textContent=comparing ? 'Compare the same setting across six designs.' : words[ring].hint;
+  const comparison=scene.value==='old_growth'
+    ? '1–2 · Fungi   3 · Amber   4 · Half-lit   5 · Spent   6 · Blue flame'
+    : 'Compare the same setting across six designs.';
+  document.querySelector('p').textContent=comparing ? comparison : words[ring].hint;
   document.querySelector('#help').textContent=landmark
     ? 'Choose Variations to compare designs. Geography stays outdoors. Switch to Landscape to change it.'
     : 'Turn and step to sample scenery. Tap the coordinate to return to F6.';

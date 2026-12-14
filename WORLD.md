@@ -2,7 +2,7 @@
 
 [Beat 0 and the three word suites](BEAT_0.md#v05--the-world) · [Ledger](LEDGER.md) · [v0.4 baseline](https://github.com/jensen-117/Neon_Adventure/tree/ee94380b8d8a703f1c02057c18b9382251487a2e)
 
-**W6.2e.5 · All eight landmarks ready for playtest.** [Open the Landscape Workshop](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp). All three rings now shape the landscape in all 2,025 regions.
+**W6.2e · Shelf fungi and candlelight playtest.** [Open the Landscape Workshop](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp). All three rings now shape the landscape in all 2,025 regions.
 
 You remember a particular Great Cypress. Yesterday you climbed to the second tier, found the passage up, then went home. Today you can dial the same swamp, find the same tree and pick up the trail on your own chart.
 
@@ -215,6 +215,20 @@ At [Restless Dusty Reach](https://neon-adventure.joseph-jensen17.workers.dev/doc
 **Wild Camp.** Follow the smoke past the stakes of [Golden Rolling Prairie](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#plains/golden/rolling/prairie/wild_camp/3/0). Look for the same pennant and patched canvas in the clearing. The fire comes closer, the crates come into view and the sky stays open. The scene leaves the occupants to the imagination.
 
 **Old Growth.** Look up between the mossy pillars of [Primeval Gnarled Grove](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#forest/primeval/gnarled/grove/old_growth/3/0). The same shelf fungi mark one side of the passage on both depths. At Depth I light runs along a silk thread. At Depth II a hollow trunk supports a little stand of ferns.
+
+**Shelf fungi and candlelight.** Old Growth and Great Cypress share rust-coloured caps with a pale, tapered underside. Cypress stays wild. In Old Growth, some trees have an iron candle bracket across the clearing from the fungi. No one in Haven has offered an explanation.
+
+Compare the same light in Hushed Mossy Glade using the Workshop’s Variations tab.
+
+| Sample | What to look for |
+|---|---|
+| [1](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#forest/hushed/mossy/glade/old_growth/1/0) and [2](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#forest/hushed/mossy/glade/old_growth/2/0) | Two or three fungi attached directly to the bark |
+| [3](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#forest/hushed/mossy/glade/old_growth/3/0) | Three uneven candles with independently flickering amber flames |
+| [4](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#forest/hushed/mossy/glade/old_growth/4/0) | Two candles, one still burning |
+| [5](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#forest/hushed/mossy/glade/old_growth/5/0) | A cold wax stub on a short bracket |
+| [6](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#forest/hushed/mossy/glade/old_growth/6/0) | One blue flame changes wicks every 1.4 seconds |
+
+The samples deliberately show uncommon sights. Nine of thirteen possible detail values leave a tree wild. Each other value selects one candle treatment. The original surface seed fixes the arrangement through both depths. Animation follows the ambient clock. The lights reveal nothing on the map and have no gameplay effect.
 
 **Enchanted Copse.** In [Hushed Mossy Glade](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#forest/hushed/mossy/glade/enchanted_copse/2/0), follow the lights between the silver birches. The branches meet overhead at Depth I. At Depth II the lights stop drifting and a star pulses in their midst. Their number and colour belong to the site. The ferns keep swaying.
 

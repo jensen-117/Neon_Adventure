@@ -525,7 +525,17 @@ export function createVistaRenderer(canvas, drawRidge) {
     }
   }
 
-  const drawPortrait=createPortraitRenderer(setPx,ditherPick,hash2d,applyCinchedBorder);
+  // Add light to the painted bark without obscuring its grain.
+  function glow(cx,cy,color,radius) {
+    const r=Math.ceil(radius);
+    for(let y=cy-r;y<=cy+r;y++) for(let x=cx-r;x<=cx+r;x++) {
+      const falloff=1-Math.hypot(x-cx,y-cy)/radius;
+      if(falloff<=0 || x<0 || y<0 || x>=CANVAS_W || y>=CANVAS_H) continue;
+      const offset=(y*CANVAS_W+x)*4;
+      for(let c=0;c<3;c++) pixels[offset+c]+=color[c]*falloff*falloff*.7;
+    }
+  }
+  const drawPortrait=createPortraitRenderer(setPx,ditherPick,hash2d,applyCinchedBorder,glow);
   const SCENE_DRAWERS = {
     twilight,
     city: drawCity,

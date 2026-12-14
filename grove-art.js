@@ -1,3 +1,4 @@
+import { candleStyle } from './shelves.js';
 // The same tree lean, bark markings and arrangement of lights follow a site.
 const {sin,cos,abs,round,floor,hypot,PI}=Math;
 const ink=[8,12,21], shade=[22,25,32], bark=[53,35,32], ridge=[94,58,38];
@@ -5,7 +6,7 @@ const silver=[[23,24,51],[52,53,86],[97,105,139],[163,184,196],[220,239,228]];
 const frost=[249,255,246], dew=[173,247,234];
 const glows=[[94,217,192],[119,188,255],[199,152,255],[255,197,131],[174,238,149],[255,167,213]];
 
-export function createGroveArt({dot,bar,disc,dither,noise}) {
+export function createGroveArt({dot,bar,disc,dither,noise,fungus,candles}) {
   function clearing({level,side,detail},region,t,magic) {
     const p=region.light.palette;
     for(let x=0;x<96;x++) {
@@ -66,11 +67,6 @@ export function createGroveArt({dot,bar,disc,dither,noise}) {
           dot(x+i,y,c);
         }
       }
-      // Shelf fungi grow on the same pillar at every depth.
-      if(d===side) for(let j=0;j<2+design%3;j++) {
-        const x=base-d*(width+j%2*3),y=17+j*4;
-        bar(x-3,y,7,bark); bar(x-2,y-1,5,[218,152,77]); bar(x-1,y-2,3,ridge);
-      }
       for(let root=0;root<3;root++) {
         const length=15+root*5;
         for(let i=0;i<length;i++) {
@@ -98,6 +94,15 @@ export function createGroveArt({dot,bar,disc,dither,noise}) {
       disc(end,36,6,shade); disc(end,36,5,ridge); disc(end,36,4,ink);
       for(let i=0;i<5;i++) fern(end-side*(8+i*4),31-i,side,5+i%3,t,p[4],p[5]);
     }
+    // The brackets face the clearing. Leave the opposite pillar wild.
+    const style=candleStyle(detail);
+    const mount=d=>48+d*(26-level*2+(d===side ? design%3 : 0)-6);
+    const tree=style==='wild' ? side : -side;
+    for(let i=0;i<2+design%2;i++) {
+      const y=13+detail%3+i*7;
+      fungus(mount(tree)+tree*(i%2)*3,y,-tree,7+(detail+i*3)%5);
+    }
+    if(style!=='wild') candles(mount(side)+side*5,22+design%4,-side,style,design,t);
     for(let i=0;i<7;i++) {
       const age=(i*13+floor(t*.55))%26;
       if(sin(t*.35+i)>0) dot(48+round(9*sin(i*5+t*.12)),6+age,p[7]);

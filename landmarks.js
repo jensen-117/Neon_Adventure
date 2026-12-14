@@ -1,3 +1,4 @@
+import { createShelves } from './shelves.js';
 import { createGroveArt } from './grove-art.js';
 import { createFieldArt } from './field-art.js';
 import { createMarshArt } from './marsh-art.js';
@@ -8,10 +9,11 @@ const wood=[[19,14,22],[39,25,25],[67,39,27],[98,55,32],[137,82,44],[184,122,68]
 const lamp=[255,222,125], flame=[255,248,196];
 const cloth=[[235,206,150],[178,202,183],[228,150,108],[181,163,211],[206,210,123],[223,172,163]];
 
-export function createPortraitRenderer(setPx,dither,noise,border) {
+export function createPortraitRenderer(setPx,dither,noise,border,glow) {
   function dot(x,y,c) {
     if(x>=0 && x<96 && y>=0 && y<48) setPx(x,y,border(x,y,c));
   }
+  const {fungus,candles}=createShelves(dot,glow);
   function bar(x,y,w,c) {
     for(let j=0;j<w;j++) dot(x+j,y,c);
   }
@@ -168,9 +170,9 @@ export function createPortraitRenderer(setPx,dither,noise,border) {
     } else {
       // Follow the same bend up a ribbed shaft. Pools give way to shelves
       // and, finally, a bright opening in the crown.
+      const gapAt=y=>level===1 ? 6+y*.28 : level===2 ? 12+sin(y*.29)*4 : 24-y*.4;
       for(let y=0;y<48;y++) {
-        const c=axis(y);
-        const gap=level===1 ? 6+y*.28 : level===2 ? 12+sin(y*.29)*4 : 24-y*.4;
+        const c=axis(y), gap=gapAt(y);
         for(let x=0;x<96;x++) {
           const d=abs(x-c);
           let color=bark(x-c,y);
@@ -191,26 +193,21 @@ export function createPortraitRenderer(setPx,dither,noise,border) {
         const x=11+round(noise(i,detail)*73);
         if(abs(x-axis(6))>11) strand(x,4,6+round(noise(x,3)*15),p[2],time*.3);
       }
-      for(let j=0;j<(level===2 ? 7 : 4);j++) {
-        const y=(level===1 ? 32 : 40)-j*(level===2 ? 5 : 7);
-        const d=j%2 ? side : -side, x=axis(y)+d*(level===3 ? 18 : 14);
-        const w=(level===2 ? 9 : 5)+round(noise(j,detail)*4);
-        for(let k=-w;k<=w;k++) {
-          const row=y+round(2*(k/w)**2);
-          dot(x+k,row,wood[5]);
-          dot(x+k,row+1,wood[3]);
-          if(abs(k)<w-2) dot(x+k,row+2,wood[1]);
-        }
+      const count=level===2 ? 6 : 3;
+      for(let j=0;j<count;j++) {
+        const y=(level===1 ? 29 : 36)-j*(level===2 ? 5 : 10);
+        const d=j%2 ? side : -side;
+        const x=axis(y)+d*(round(gapAt(y))+3);
+        fungus(x,y,-d,(level===2 ? 11 : 7)+(j+detail)%4);
       }
       if(level===3) for(let i=0;i<12;i++) {
         const x=axis(5)-18+i*3;
         strand(x,4,3+round(noise(x,detail)*10),p[3],time);
       }
     }
-    // The same bracket fungi follow the same wall on each tier.
-    for(let i=0;i<3+design%3;i++) {
-      const y=19+(i*5+detail)%16, x=axis(y)+side*(girth-2+i%3);
-      bar(x-3,y,7,wood[4]); bar(x-2,y-1,5,wood[6]); bar(x-1,y+1,3,wood[2]);
+    if(!level) for(let i=0;i<2+design%2;i++) {
+      const y=13+i*7+detail%3;
+      fungus(axis(y)+side*(girth-4),y,side,7+(detail+i*3)%5);
     }
   }
 
@@ -340,7 +337,7 @@ export function createPortraitRenderer(setPx,dither,noise,border) {
     }
   }
 
-  const tools={dot,bar,disc,strand,noise,dither};
+  const tools={dot,bar,disc,strand,noise,dither,fungus,candles};
   const fullScene={...createMarshArt(tools),...createGroveArt(tools)};
   const field=createFieldArt({dot,bar,disc,noise,dither,wood,cloth});
   return (scene,t)=>{
