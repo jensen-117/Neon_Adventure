@@ -9,7 +9,10 @@ Entries start open unless marked decided or verified. Targets indicate a useful 
 - **D0 · Verified.** The isolated [Floor Walker](docs/floor.html) follows real routes. The v0.5 export from 6d5b7ca loads inside the old F2 burrow. Both depths stay legacy while H6 adopts the new shape. New progress uses cartridge format 2. Keep a format 1 export for v0.5 rollback.
 - **D1 · Verified.** [Route tests](tests/digging.mjs) cover 4,960 floors across 2,025 addresses, including both sides of each brace. MAP and Atlas count traversable ground. Straight-line proof walks now take the tunnel.
 - **D2 · Verified.** [Mobile checks](tests/digging.py) cover the Bayou water and bells. A nearer quiet source masks a more distant one on the same approach. Identical lines share a cooldown across wagons.
-- **Open · Phone review.** Can you read a brace and find the way around? Can you follow a sound without MAP? Hold The Thirsty Tree for Batch B.
+- **Batch A approved** at [009e892](https://github.com/jensen-117/Neon_Adventure/commit/009e892df3e06079d7b22ad30ff4806a25d02e4c).
+- **D3 · Verified.** ACT, cancel, repeat, refill, rewind and export pass [state tests](tests/cypress.mjs). Format 3 accepts both previous formats. A Batch A save stays on its original layout. Retain old exports for rollback.
+- **D4 · Verified.** Route checks cover 1,117 trees and 3,351 tiers. The [phone-sized journey](tests/cypress.py) asks a driver, rescues a minnow, opens the shortcut, refills the pool, reloads at the landing and reaches the crown.
+- **Open · Batch B phone review.** [Climb a tree](docs/floor.html#swamp/murky/humid/bayou@5,2/1). Can you find the ladder without revealing the layout? Does a return visit feel good? Hold D5–D6 until review.
 
 ## v0.5 play check
 

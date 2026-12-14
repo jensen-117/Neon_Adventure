@@ -1,3 +1,4 @@
+import {interact} from "../engine.js";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { begin, snapshot, advance, validate } from '../cartridge.js';
@@ -17,7 +18,10 @@ test('serialized adventure restores separate checkpoints and rejects broken path
   for (let i=0; i<3; i++) next(moveForward(state).state);
   next(enterPoiOrDeeper(state).state);
   b = { ...b, quick:b.current };
-  for (let i=0; i<4; i++) next(moveForward(state).state);
+  for (let i=0; i<4; i++) {
+    if(i===2) next(interact(state,'drain').state);
+    next(moveForward(state).state);
+  }
   next(enterPoiOrDeeper(state).state);
   const tier = b.current;
   next(returnToCity(state));

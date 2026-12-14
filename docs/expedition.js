@@ -6,7 +6,7 @@ import { createRng,seedFor } from '../world.js';
 import { coordinate,discoveries } from '../atlas.js';
 import { travelLog } from '../travel-log.js';
 import { CARDINALS,passage,createInitialState,deployToBiome,
-  enterPoiOrDeeper,getActiveFrame,getCurrentTile,getFrameTitle,getTile,
+  interact,enterPoiOrDeeper,getActiveFrame,getCurrentTile,getFrameTitle,getTile,
   moveForward,retreatLayer,returnToCity,tileKey,turn180,turnLeft,turnRight } from '../engine.js';
 
 export function settings(input={}) {
@@ -108,6 +108,12 @@ export function rehearse(input) {
         entered.add(tile.siteKey);
         change(enterPoiOrDeeper(state));
       } else if(frame.kind==='poi') {
+        const lift=interact(state,'drain');
+        if(lift.line) {
+          state=lift.state;
+          narrator.resetLook();
+          log({kind:'Interaction',source:'engine.js',segments:[lift.line]},'Lift the board');
+        }
         if(tile.feature==='poi_deeper' && !entered.has(frame.key)) {
           entered.add(frame.key);
           change(enterPoiOrDeeper(state));

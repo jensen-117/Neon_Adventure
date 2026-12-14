@@ -1,3 +1,4 @@
+import {isTree,objectAt,submerged} from './cypress.js';
 import { capacity,progress,survey,DIRECTION_VECTORS } from './passages.js';
 import { readFinding } from './field-records.js';
 import { siteName } from './journal.js';
@@ -103,7 +104,7 @@ export function inspectChart(world,key) {
     const site = landmarks(world,region).find(s => s.key === siteKey);
     const floor = site?.floors.find(f => f.key === key);
     if (!floor) return null;
-    Object.assign(frame,{siteKey,layoutVersion:chart.layoutVersion,poiId:site.type,heading:site.name+' · '+floor.name,page:Number(tier)});
+    Object.assign(frame,{siteKey,changes:chart.changes,layoutVersion:chart.layoutVersion,poiId:site.type,heading:site.name+' · '+floor.name,page:Number(tier)});
   }
   return frame;
 }
@@ -111,8 +112,11 @@ export function inspectChart(world,key) {
 export function inspectCell(world,frame,x,y,look = false) {
   const tile = frame.grid[y]?.[x];
   const {clay,braces}=survey(frame);
-  if(clay.has(x+','+y)) return 'Packed clay. No footing here.';
+  if(clay.has(x+','+y)) return isTree(frame)?'Solid heartwood.':'Packed clay. No footing here.';
   if (!tile) return 'Uncharted territory.';
+  if(submerged(frame,x,y)) return 'Under water. Lower the pool at the sluice.';
+  const obj=objectAt(world,frame,x,y);
+  if(obj) return obj.name+(look?' · '+obj.hint:'');
   const brace=braces.get(x+','+y);
   const barrier=brace ? ' · Timber brace to the '+DIRECTION_VECTORS[brace].label.toLowerCase()+'.' : '';
   if (tile.siteKey) {

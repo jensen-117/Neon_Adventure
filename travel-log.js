@@ -1,3 +1,4 @@
+import {isTree,objectAt,rumor,treeState} from './cypress.js';
 import {hearing,listen} from './signals.js';
 import {obstruction} from './passages.js';
 import { recordFinding } from './field-records.js';
@@ -34,7 +35,7 @@ export function travelLog(initial) {
   function forward(previous,result) {
     const {state}=result;
     if(result.blocked && result.reason!=='outside') {
-      const reply=obstruction(result.reason,previous.facing);
+      const reply=obstruction(result.reason,previous.facing,previous,result.water);
       return {kind:'Obstruction',source:'passages.js',reply,prefix:'!',variant:'blocked',
         typewriter:false,segments:[reply]};
     }
@@ -76,6 +77,8 @@ export function travelLog(initial) {
       };
     }
 
+    const local=objectAt(state.world,frame);
+    if(local) return {kind:'Object',source:'cypress.js',prefix:'◆',reply:local.hint,segments:[local.hint]};
     if (result.featureHit === 'return_gate') {
       return {
         kind:'Return rune',source:'travel-log.js',
@@ -130,6 +133,8 @@ export function travelLog(initial) {
   }
   function transition(result,withdraw=false) {
     const {state,kind,poi}=result;
+    const tip=kind==='visit_vignette' && rumor(state);
+    if(tip) return {kind:'Visit',source:'cypress.js',prefix:'◆',variant:'poi',reply:tip,segments:[tip]};
     if(kind==='visit_vignette') return {
       kind:'Visit',source:'engine.js',prefix:'◆',variant:'poi',reply:poi.visitText,
       segments:[{text:siteName(state.world,getCurrentTile(state).siteKey,poi,true).toUpperCase(),
@@ -138,6 +143,15 @@ export function travelLog(initial) {
     resetLook();
     const title=getFrameTitle(getActiveFrame(state),state.world);
     const label={rule:title.toUpperCase(),prefix:'»',source:'travel-log.js'};
+    const f=getActiveFrame(state);
+    if(isTree(f)) {
+      const {drained,ladder}=treeState(state.world,f.siteKey);
+      const line=f.page===3?'Daylight at last. A pool glints beyond the great knot. Follow either rim.':
+        f.page===2?'The shelves fork above you. A crooked line of nail heads runs west.':
+        f.y===4?(ladder?'A ladder sways here. ACT to climb or leave.':drained?'The root pool is low. The north stair stands clear.':'The path runs north to a wooden sluice. A pool laps at its boards.'):
+        'Passage onward · ACT to climb. The sluice is south.';
+      return {...label,kind:kind==='go_deeper'?'Floor':kind==='enter_poi'?'Entrance':'Retreat',source:'cypress.js',reply:line,segments:[line]};
+    }
     if(kind==='enter_poi') return {...label,kind:'Entrance',variant:'poi',source:'engine.js',segments:[poi.interiorIntro]};
     if(kind==='go_deeper') {
       const verb=poi.depthStyle==='ascent' ? 'climb higher' : 'press deeper';
@@ -148,7 +162,9 @@ export function travelLog(initial) {
     throw new Error('Expected a trail transition');
   }
   function look(state,deliberate=false) {
-    const info = inspectSurroundings(state,lookIndex);
+    const frame=getActiveFrame(state);
+    const pool=objectAt(state.world,frame)?.id==='crown';
+    const info = inspectSurroundings(state,pool ? Number(deliberate && consecutiveLooks>0) : lookIndex);
     if (!info) return;
     consecutiveLooks=deliberate ? consecutiveLooks+1 : 0;
     const found=deliberate && regionalStory?.investigate(getActiveFrame(state),consecutiveLooks>=2);

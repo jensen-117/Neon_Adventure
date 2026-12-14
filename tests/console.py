@@ -67,7 +67,10 @@ def check(page):
             elif title == "Peat Swamps":
                 keys("w", "w", "w", "Enter")  # Murky Humid Bayou, Cypress (5,2)
             if title != "Sunlit Plains":
-                keys("w", "w", "w", "w", "d", "w")
+                keys("w", "w")
+                if title=="Peat Swamps" and page.locator('#map-legend').inner_text().startswith('Water pours'):
+                    keys("Enter", "Enter")
+                keys("w", "w", "d", "w")
                 up = title == "Peat Swamps"
                 passage = page.locator('[aria-label="Passage %s"]' % ("up" if up else "down"))
                 assert passage.count() == 1 and passage.inner_text() == ("↑" if up else "↓")

@@ -1,3 +1,4 @@
+import {interact} from '../engine.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createInitialState, deployToBiome, enterPoiOrDeeper, moveForward, retreatLayer,
@@ -12,7 +13,7 @@ const key = defaults.swamp;
 const tree = key+'@5,2';
 const cross = () => deployToBiome(createInitialState(),parseAddress(key)).state;
 const walk = (s,route) => [...route].reduce((a,step) =>
-  ({F:moveForward,L:turnLeft,E:enterPoiOrDeeper,B:retreatLayer}[step](a).state),s);
+  ({D:s=>interact(s,'drain'),F:moveForward,L:turnLeft,E:enterPoiOrDeeper,B:retreatLayer}[step](a).state),s);
 
 test('remote charts omit unseen landmarks, passages and floors', () => {
   const s = walk(cross(),'FFFE');
@@ -28,7 +29,7 @@ test('remote charts omit unseen landmarks, passages and floors', () => {
 });
 
 test('annotations follow the individual tree, adventurer and checkpoint through export',async () => {
-  const s = walk(cross(),'FFFEFFFFE');
+  const s = walk(cross(),'FFFEFFDFFE');
   const before = snapshot(s,defaults);
   let a = annotate(s,tree,'nickname','Old Crooked');
   assert.match(getFrameTitle(getActiveFrame(a),a.world),/Old Crooked · Tier II/);

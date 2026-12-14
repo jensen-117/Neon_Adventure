@@ -58,6 +58,8 @@ test('a long walk rests scenery and movement and spends incidents once across fl
 test('the Bayou beetle yields once and both passage instructions survive',()=>{
   const {rows}=rehearse({});
   assert.equal(rows.filter(r=>r.text.includes('beetle backs down')).length,1);
-  assert.equal(rows.filter(r=>r.kind==='Passage' && r.text.includes('Press ACT')).length,2);
+  const passages=rows.filter(r=>r.kind==='Passage');
+  assert.equal(new Set(passages.map(r=>r.frame)).size,2);
+  assert.ok(passages.every(r=>r.text.includes('Press ACT')));
   assert.equal(rows.filter(r=>r.kind==='Footstep' && r.repeat!==undefined).length,0);
 });

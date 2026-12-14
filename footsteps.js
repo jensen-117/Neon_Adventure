@@ -254,6 +254,8 @@ export function stepKind(frame,visit,familiar) {
 
 export function localDetail(address,frame) {
   const seed=seedFor(frame.key,'detail/'+frame.x+','+frame.y);
+  if(frame.poiId==='great_cypress' && frame.page===1 && frame.changes?.drained)
+    return ['A bead of water rolls down the exposed stair.','Wet roots shine like polished bone.'][seed%2];
   if(frame.kind==='poi') return floors[frame.poiId][frame.page-1][seed%2];
   return regions[address.biome][address.words[seed%3].id];
 }

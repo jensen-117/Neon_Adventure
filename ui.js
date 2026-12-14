@@ -1,3 +1,4 @@
+import {objectAt,submerged,isTree} from './cypress.js';
 import {progress,survey} from './passages.js';
 import { travelLog } from './travel-log.js';
 import { createIris, DORMANT, TUNING, ALIGNED, CROSSING } from './aperture.js';
@@ -16,7 +17,7 @@ import {
   createInitialState,
   deployToBiome,
   DIRECTION_VECTORS,
-  enterPoiOrDeeper,
+  enterPoiOrDeeper, interaction, interact,
   getActiveFrame,
   getCurrentTile,
   getFrameTitle,
@@ -327,6 +328,7 @@ function getPauseMenuItems() {
 
 function menuModel() {
   switch (viewer.active.id) {
+    case 'interaction':
     case 'atlas':
     case 'desk': return viewer.active;
     case 'city':
@@ -434,7 +436,13 @@ function renderMapView() {
         let glyph = '·';
         let landmark = false;
 
-        if (tile.feature === 'return_gate') {
+        const obj=objectAt(state.world,frame,x,y);
+        if(submerged(frame,x,y)||obj) {
+          const wet=submerged(frame,x,y);
+          glyph=wet?'≈':obj.glyph;
+          cell.setAttribute('aria-label',wet?'Under water':obj.name);
+          landmark=true;
+        } else if (tile.feature === 'return_gate') {
           glyph = '❂';
           landmark = true;
         } else if (tile.feature === 'poi_deeper') {
@@ -458,7 +466,7 @@ function renderMapView() {
       const at=tileKey(x,y);
       if(clay.has(at)) {
         cell.classList.add('map-cell--clay');
-        cell.setAttribute('aria-label','Packed clay');
+        cell.setAttribute('aria-label',isTree(frame)?'Heartwood':'Packed clay');
       }
       if(braces.has(at)) {
         const side=braces.get(at);
@@ -481,6 +489,8 @@ function renderMapView() {
     dom.mapLegend.textContent = viewer.active.reply;
     return;
   }
+  const object=objectAt(state.world,frame);
+  if(object) { dom.mapLegend.textContent=object.hint; return; }
   // Contextual legend line for whatever sits beneath the player's boots
   if (frame.kind === 'overworld' && curTile.poiId) {
     const poi = getPoi(curTile.poiId);
@@ -523,7 +533,7 @@ function renderConsole({ transition = false } = {}) {
 
   const id = viewer.active.id;
   gate.render(viewer.active);
-  const activeStageMode = id === 'inspect' ? 'map' : ['atlas', 'desk', 'city', 'rune_gate', 'words'].includes(id) ? 'menu' : id;
+  const activeStageMode = id === 'inspect' ? 'map' : ['interaction','atlas', 'desk', 'city', 'rune_gate', 'words'].includes(id) ? 'menu' : id;
   dom.stageFrame.dataset.stageMode = activeStageMode;
   dom.stage.hidden = activeStageMode !== 'log';
   dom.mapView.hidden = activeStageMode !== 'map';
@@ -692,8 +702,34 @@ function handleExploreTurn(turnFn, dialDelta, panDelta) {
   }
 }
 
+function interactionInput(action,index) {
+  const page=viewer.active;
+  if(steps[action]) {
+    page.cursor=nextIndex(page.items,page.cursor,steps[action]);
+    return renderConsole();
+  }
+  if(action!=='confirm' && action!=='back') return;
+  viewer.pop();
+  const id=action==='back'?'cancel':page.items[index??page.cursor]?.id;
+  const result=interact(state,id);
+  if(result.kind) return finishTransition(result);
+  const moved=state.stack.length!==result.state.stack.length;
+  state=result.state;
+  if(moved) syncCompassToFacing(getActiveFrame(state).facing);
+  renderConsole({transition:moved});
+  if(result.line) {
+    narrator.resetLook();
+    if(moved) appendRule(getFrameTitle(getActiveFrame(state),state.world).toUpperCase());
+    present({prefix:'◆',reply:result.line,segments:[result.line]});
+  }
+}
+
 function handleExploreConfirm() {
-  const transition = enterPoiOrDeeper(state);
+  const page=interaction(state);
+  if(page) {viewer.push(page); return renderConsole();}
+  return finishTransition(enterPoiOrDeeper(state));
+}
+function finishTransition(transition) {
   if(!transition) return observe();
   state=transition.state;
   if(transition.kind==='return_city') {
@@ -968,7 +1004,7 @@ function travelInput(action) {
 
 const screens = {
   city: menuInput, rune_gate: menuInput, pause: menuInput, words: menuInput, dial: dialInput,
-  log: travelInput, map: travelInput, atlas: atlasInput, inspect: inspectInput,
+  interaction:interactionInput, log: travelInput, map: travelInput, atlas: atlasInput, inspect: inspectInput,
 };
 
 function dispatchAction(action, index) {

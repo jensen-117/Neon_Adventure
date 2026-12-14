@@ -1,3 +1,4 @@
+import {interact} from '../engine.js';
 import { landscape } from "../landscape.js";
 import { createHash } from 'node:crypto';
 import test from 'node:test';
@@ -164,7 +165,7 @@ test('Cypress identity survives naming, ascent, export and withdrawal',async()=>
   const {begin,snapshot}=await import('../cartridge.js');
   const {pack,unpack}=await import('../transfer.js');
   const walk=(state,path)=>[...path].reduce((s,k)=>
-    ({F:moveForward,E:enterPoiOrDeeper,L:turnLeft,B:retreatLayer}[k](s).state),state);
+    ({D:s=>interact(s,'drain'),F:moveForward,E:enterPoiOrDeeper,L:turnLeft,B:retreatLayer}[k](s).state),state);
   const f3=walk(cross(defaults.swamp),'FFF');
   const c4=walk(f3,'LFFFLF');
   const draw=renderer(), first=getViewportScene(f3);
@@ -174,7 +175,7 @@ test('Cypress identity survives naming, ascent, export and withdrawal',async()=>
   assert.ok(!draw(first).equals(draw(getViewportScene(c4))));
   const views=new Set();
   let s=named;
-  for(const [level,route] of ['','E','FFFFE','FFFE'].entries()) {
+  for(const [level,route] of ['','E','FFDFFE','FFFE'].entries()) {
     s=walk(s,route);
     const art=getViewportScene(s);
     assert.deepEqual(art.portrait,{...first.portrait,level});

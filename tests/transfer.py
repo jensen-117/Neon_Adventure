@@ -73,7 +73,7 @@ with TemporaryDirectory() as folder, sync_playwright() as pw:
     expect(p.locator("#deck-note")).to_contain_text("Adventure saved")
     keys("Escape","Enter","w","w","Enter","w","Enter","w","w","w","Enter","p","y")
     expect(p.locator("#deck-note")).to_contain_text("Quick save complete")
-    keys("Escape","w","w","w","w","Enter","w","d","p")
+    keys("Escape","w","w","Enter","Enter","w","w","Enter","w","d","p")
     with p.expect_download() as export:
         choose("EXPORT ADVENTURE")
     file = Path(folder)/export.value.suggested_filename
@@ -105,7 +105,7 @@ with TemporaryDirectory() as folder, sync_playwright() as pw:
     expect(p.locator("#log")).to_contain_text("Facing East")
     assert read() == original
     keys("m")
-    expect(p.locator("#map-status")).to_have_text("8% CHARTED")
+    expect(p.locator("#map-status")).to_have_text("15% CHARTED")
     title()
     new("Tiffany")
     title()

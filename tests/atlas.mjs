@@ -1,3 +1,4 @@
+import {interact} from '../engine.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createInitialState, deployToBiome, enterPoiOrDeeper, moveForward, retreatLayer,
@@ -10,7 +11,7 @@ import { pack, unpack } from '../transfer.js';
 const key = defaults.swamp;
 const cross = (s,k=key) => deployToBiome(s,parseAddress(k)).state;
 const walk = (s,route) => [...route].reduce((a,step) =>
-  ({F:moveForward, R:turnRight, L:turnLeft, U:turn180, E:enterPoiOrDeeper, B:retreatLayer}[step](a).state),s);
+  ({D:s=>interact(s,'drain'),F:moveForward, R:turnRight, L:turnLeft, U:turn180, E:enterPoiOrDeeper, B:retreatLayer}[step](a).state),s);
 
 test('first visits, chronology, distinct trees, no hidden floors, one-shot notices', () => {
   assert.deepEqual([coordinate(0,0),coordinate(9,9),coordinate(4,4)],['A1','J10','E5']);
@@ -25,13 +26,13 @@ test('first visits, chronology, distinct trees, no hidden floors, one-shot notic
   assert.equal(landmarks(again.world,key)[0].visits,2);
   assert.equal(landmarks(north.world,key)[0].visits,1);
   const tier1 = walk(north,'E');
-  const tier2 = walk(tier1,'FFFFE');
+  const tier2 = walk(tier1,'FFDFFE');
   assert.equal(landmarks(tier1.world,key)[0].floors.length,1);
   const second = walk(tier2,'BBLFFFLF');
   const sites = landmarks(second.world,key);
   assert.deepEqual(sites.map(s=>s.position),['F3','C4']);
   assert.deepEqual(sites.map(s=>s.progress),['Tier II','Unentered']);
-  assert.deepEqual(sites[0].floors.map(f=>f.explored),['20%','4%']);
+  assert.deepEqual(sites[0].floors.map(f=>f.explored),['38%','8%']);
   assert.deepEqual(sites.map(s=>s.first),[2,5]);
   assert.equal(statistics(second.world).sites,2);
   assert.equal(statistics(second.world).floors,2);
@@ -47,7 +48,7 @@ test('first visits, chronology, distinct trees, no hidden floors, one-shot notic
 test('old histories project discoveries without fabricated dates or counts and rewind independently',async () => {
   const start = createInitialState();
   const before = snapshot(start,defaults);
-  const legacy = walk(cross(start),'FFFEFFFFE');
+  const legacy = walk(cross(start),'FFFEFFDFFE');
   delete legacy.world.sequence;
   delete legacy.world.regions[key].first;
   delete legacy.world.regions[key].last;

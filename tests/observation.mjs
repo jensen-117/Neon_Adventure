@@ -1,3 +1,4 @@
+import {interact} from "../engine.js";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {catalog,defaults,parseAddress} from '../addresses.js';
@@ -85,6 +86,9 @@ test('LOOK keeps the adjacent cue on every layer without charting, moving or rec
   check(/south.*way back/);
   state=turn180(state).state;
   go(); go();
+  check(/north lies under water/);
+  state=interact(state,'drain').state;
+  go();
   check(/north.*climbs higher/);
 });
 

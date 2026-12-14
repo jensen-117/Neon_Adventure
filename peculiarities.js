@@ -21,6 +21,7 @@ export function peculiarity(address,overrides=canon) {
 
 export function setting(story,frame) {
   if(frame.kind!=='poi') return story;
+  if(frame.poiId==='great_cypress' && frame.page===1 && frame.changes?.drained) return null;
   const lines=story.inside[frame.poiId+'/'+frame.page] ?? story.inside[frame.poiId];
   return lines ? {steps:lines.slice(0,2),look:lines[2]} : null;
 }

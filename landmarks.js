@@ -133,7 +133,7 @@ export function createPortraitRenderer(setPx,dither,noise,border,glow) {
     bar(61,34,15,wood[2]);
   }
 
-  function cypress({design,side,detail,level},region,t) {
+  function cypress({design,side,detail,level},region,t,tree) {
     const p=region.light.palette;
     const bend=cypressBend({design,side});
     const girth=[15,13,19,17,13,16][design];
@@ -187,7 +187,11 @@ export function createPortraitRenderer(setPx,dither,noise,border,glow) {
             const rib=round(2*sin(y*.25+x*.1))+d;
             color=wood[rib%9<2 ? 0 : rib%9===2 ? 2 : 1];
           }
-          if(level===1 && y>=35) color=p[sin(x*.25+y*2+time*.2)>.6 ? 4 : 1];
+          if(level===1 && tree?.drained && y>=35 && y<43) {
+            color=noise(x,y)>.72 ? wood[3] : wood[1];
+            if(y===35) color=wood[4];
+          }
+          if(level===1 && y>=(tree?.drained?43:35)) color=p[sin(x*.25+y*2+time*.2)>.6 ? 4 : 1];
           dot(x,y,color);
         }
       }
@@ -201,6 +205,31 @@ export function createPortraitRenderer(setPx,dither,noise,border,glow) {
         const d=j%2 ? side : -side;
         const x=axis(y)+d*(round(gapAt(y))+3);
         fungus(x,y,-d,(level===2 ? 11 : 7)+(j+detail)%4);
+      }
+      if(level===1 && tree?.drained) {
+        // Five wet treads widening out of the dark. Leave a ribbon of water.
+        for(let i=0;i<5;i++) {
+          const y=28+i*3,w=5+2*i,x=axis(y)-w;
+          bar(x-1,y,2*w+2,wood[0]);
+          bar(x,y,2*w,wood[5]);
+          bar(x,y+1,2*w,wood[3]);
+          bar(x,y+2,2*w,wood[1]);
+          bar(x+2+i,y,3,p[6]);
+        }
+      }
+      if(level<3 && tree?.ladder) {
+        const x=side===1?22:65;
+        for(let y=4;y<44;y++) {
+          for(const dx of [0,9]) {
+            bar(x+dx-1,y,3,wood[1]);
+            dot(x+dx,y,wood[5]);
+          }
+          if(y%5===2) {
+            bar(x,y+1,10,wood[2]);
+            bar(x,y,10,wood[6]);
+            for(const dx of [0,9]) dot(x+dx,y,wood[3]);
+          }
+        }
       }
       if(level===3) for(let i=0;i<12;i++) {
         const x=axis(5)-18+i*3;
@@ -350,7 +379,7 @@ export function createPortraitRenderer(setPx,dither,noise,border,glow) {
       if(!site.level || scene.sceneId==='wild_camp') outside(region,t*region.light.flow);
       if(field[scene.sceneId]) field[scene.sceneId](site,region,t);
       else if(scene.sceneId==='merchant_train') merchant(site,region,t);
-      else cypress(site,region,t);
+      else cypress(site,region,t,scene.tree);
     }
     dress(region,site,t,scene.sceneId);
     if(scene.phenomenon) portraitSign(dot,noise,scene.phenomenon,t);

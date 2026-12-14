@@ -245,7 +245,7 @@ export function createDesk({ viewer, render, restore, note, field, status, setti
     ];
     if (!shelf) items.unshift(row('Retry storage',() => location.reload()));
     const hint = shelf?.rows.some(b => b?.locked) ? 'Unreadable saves are protected.' : 'ACT select · ↑ ↓ choose';
-    viewer.reset(screen('title','Neon Adventure',items,hint,'Wilderness  ·  v0.6 A'));
+    viewer.reset(screen('title','Neon Adventure',items,hint,'Wilderness  ·  v0.6 B'));
     restore(null);
   }
   async function init() {

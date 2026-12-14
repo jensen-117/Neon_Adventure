@@ -68,9 +68,9 @@ with TemporaryDirectory() as profile, sync_playwright() as pw:
     expect(p.locator("#deck-note")).to_have_text("Adventure saved.")
     keys("Escape", "Enter", "w", "w", "Enter", "w", "Enter", "w", "w", "w", "Enter", "p", "y")
     expect(p.locator("#deck-note")).to_have_text("Quick save complete.")
-    keys("Escape", "w", "w", "w", "w", "Enter", "w", "d", "m")
+    keys("Escape", "w", "w", "Enter", "Enter", "w", "w", "Enter", "w", "d", "m")
     board = p.inner_text("#map-grid")
-    expect(p.locator("#map-status")).to_have_text("8% CHARTED")
+    expect(p.locator("#map-status")).to_have_text("15% CHARTED")
     p.wait_for_function("""async () => {
         const {openShelf} = await import('./cartridge.js');
         return (await openShelf()).rows[0]?.current?.state.stack.at(-1)?.facing === 'E';
@@ -108,7 +108,7 @@ with TemporaryDirectory() as profile, sync_playwright() as pw:
     choose("LOAD SAVE")
     expect(p.locator("#log")).to_contain_text("Tier I")
     keys("m")
-    expect(p.locator("#map-status")).to_have_text("4% CHARTED")
+    expect(p.locator("#map-status")).to_have_text("8% CHARTED")
     keys("p")
     choose("LOAD ADVENTURE")
     choose("MANUAL SAVE")

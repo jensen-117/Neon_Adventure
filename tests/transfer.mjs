@@ -1,3 +1,4 @@
+import {interact} from "../engine.js";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { begin, snapshot, validate } from '../cartridge.js';
@@ -13,7 +14,10 @@ function fixture() {
   for (let n=0; n<3; n++) state = moveForward(state).state;
   state = enterPoiOrDeeper(state).state;
   const quick = snapshot(state,defaults);
-  for (let n=0; n<4; n++) state = moveForward(state).state;
+  for (let n=0; n<4; n++) {
+    if(n===2) state=interact(state,'drain').state;
+    state = moveForward(state).state;
+  }
   state = enterPoiOrDeeper(state).state;
   const second = snapshot(state,defaults);
   const current = snapshot(moveForward(state).state,defaults);

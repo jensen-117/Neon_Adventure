@@ -14,6 +14,12 @@ h1{font:normal clamp(21px,5vw,30px)/1.16 Georgia,serif;margin:0 0 6px}
 button,select{color:inherit;font:inherit;background:#141c19;border:1px solid #475950;border-radius:3px;min-height:43px;min-width:0;padding:5px;cursor:pointer;touch-action:manipulation}
 nav{margin:12px 0 7px}
 nav button,select{flex:1}
+#choices{display:flex;gap:6px;flex-wrap:wrap}
+#choices button{flex:auto;color:var(--gold);border-color:var(--gold)}
+#choices:not(:empty){margin-top:8px}
+details{margin:6px 0;border-top:1px solid #36443d;font-size:13px}
+summary{padding:10px 0;color:var(--mint);cursor:pointer}
+#objects{white-space:pre-line;line-height:1.65}
 button:hover,button[aria-pressed=true]{color:var(--mint);border-color:var(--mint);background:#153329}
 button:active{transform:translateY(1px)}
 :focus-visible{outline:2px solid var(--gold)}
@@ -50,7 +56,7 @@ input{accent-color:var(--mint);width:17px;height:17px}
 @media(max-height:680px) and (max-width:600px){#board{width: min(100%,31vh);font-size:16px}#board.surface{font-size:11px;gap:1px}#status,.legend{padding:4px 0}nav button,select,#reset{min-height:36px}h1{font-size:19px}#message{max-height:86px;overflow:auto}}
 </style>
 <header>✦ FLOOR WALKER <a id="workshop" href="./swamp.html">Workshop</a><a href="../">Play ↗</a></header>
-<nav aria-label="Sample walks"><button data-trip="prairie">Prairie</button><button data-trip="woods">Woods</button><button data-trip="bayou">Bayou</button></nav>
+<nav aria-label="Sample walks"><button data-trip="prairie">Prairie</button><button data-trip="woods">Woods</button><button data-trip="bayou">Bayou</button><button data-trip="tree">Cypress</button></nav>
 <div class="row"><select id="start" aria-label="Start a walk"></select><button id="reset">Restart</button></div>
 <main>
 <section>
@@ -61,11 +67,13 @@ input{accent-color:var(--mint);width:17px;height:17px}
 </section>
 <section>
 <div id="message" role="status"></div>
+<div id="choices"></div>
 <div class="pad">
 <button id="left">↶ Left</button><button id="walk">▲ Step</button><button id="right">Right ↷</button>
 <button id="look">LOOK</button><button id="back">↻ About</button><button id="act">ACT</button>
 </div>
 <div class="row"><label><input type="checkbox" id="reveal">Show layout</label><span id="numbers"></span></div>
+<details><summary>Interaction inspector</summary><div id="objects"></div></details>
 <small>Tap ACT on a stair or threshold. Turn and LOOK to listen outdoors. Use ↑ ← → ↓, X and Enter on a keyboard.</small>
 <small>Developer preview · Real sites, disposable history. Restart clears this walk. Use the Workshop to choose another address.</small>
 </section></main>

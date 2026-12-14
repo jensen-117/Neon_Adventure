@@ -1,6 +1,7 @@
+import {isTree,objectAt,submerged,treeState} from '../cypress.js';
 import {parseAddress,defaults} from '../addresses.js';
 import {coordinate,discoveries} from '../atlas.js';
-import {CARDINALS,DIRECTION_VECTORS,createInitialState,deployToBiome,enterPoiOrDeeper,
+import {interaction,interact,CARDINALS,DIRECTION_VECTORS,createInitialState,deployToBiome,enterPoiOrDeeper,
   getActiveFrame,getFrameTitle,getPoi,getViewportScene,moveForward,
   turnLeft,turnRight,turn180} from '../engine.js';
 import {capacity,progress,routes,solid,survey} from '../passages.js';
@@ -12,11 +13,17 @@ const trips={
   prairie:'plains/sunlit/grassy/prairie@5,1/1',
   woods:defaults.forest+'@2,0/1',
   bayou:defaults.swamp,
+  tree:defaults.swamp+'@5,2/1',
 };
 const arrows={N:'▲',E:'▶',S:'▼',W:'◀'};
 const paint=createVistaRenderer(document.querySelector('canvas'));
 const frame=()=>getActiveFrame(state);
-let state,narrator,origin;
+let state,narrator,origin,choice;
+function closeChoice() {
+  choice=null;
+  $('choices').replaceChildren();
+  for(const b of document.querySelectorAll('.pad button')) b.disabled=false;
+}
 const text=entry=>entry.segments.map(s=>s.text??s).join('');
 
 // Take a legitimate route to the selected starting floor using only a scratch
@@ -30,6 +37,7 @@ function reach(tile) {
   state=enterPoiOrDeeper(state).state;
 }
 function start(value) {
+  closeChoice();
   const address=parseAddress(value.split('@')[0])??parseAddress(trips.prairie.split('@')[0]);
   state=deployToBiome(createInitialState(),address).state;
   narrator=travelLog(state);
@@ -54,10 +62,17 @@ function start(value) {
   const site=sites.find(t=>origin.startsWith(t.siteKey+'/'));
   if(site) {
     reach(site);
-    while(frame().page<Number(origin.at(-1))) reach(frame().grid.flat().find(t=>t.feature==='poi_deeper'));
+    while(frame().page<Number(origin.at(-1))) {
+      if(isTree(frame()) && frame().page===1) {
+        state=moveForward(moveForward(state).state).state;
+        state=interact(state,'drain').state;
+      }
+      reach(frame().grid.flat().find(t=>t.feature==='poi_deeper'));
+    }
   }
   $('reveal').checked=false;
-  message(site ? 'You stand on the threshold. LOOK ahead, or step into the dark.' : text(arrival));
+  const intro=site?'You stand on the threshold. LOOK ahead, or step into the dark.':text(arrival);
+  message(isTree(frame())?text(narrator.transition({state,kind:'enter_poi'})):intro);
   render();
 }
 function message(line) {
@@ -88,7 +103,8 @@ function render() {
     else if(!known&&!all) cell.classList.add('fog');
     else {
       if(known) cell.classList.add('seen');
-      const symbol={poi_exit:'◁',poi_deeper:getPoi(f.poiId)?.depthStyle==='ascent'?'↑':'↓',return_gate:'❂'}[t.feature]
+      const item=objectAt(state.world,f,t.x,t.y);
+      const symbol=submerged(f,t.x,t.y)?'≈':item?.glyph??{poi_exit:'◁',poi_deeper:getPoi(f.poiId)?.depthStyle==='ascent'?'↑':'↓',return_gate:'❂'}[t.feature]
         ?? (!inside && t.poiId ? getPoi(t.poiId).mapGlyph : null);
       if(symbol) cell.classList.add('mark');
       cell.textContent=symbol??(known?'·':'');
@@ -100,11 +116,41 @@ function render() {
     }
     board.append(cell);
   }
-  $('legend').innerHTML=f.poiId==='warrens'
+  const item=objectAt(state.world,f);
+  const flags=treeState(state.world,f.siteKey);
+  $('objects').textContent=isTree(f)?[
+    'Here · '+(item?.name??'No object'),
+    'Pool · '+(flags.drained?'Low':'High'),
+    'Minnow · '+(flags.rescued?'Rescued':flags.drained?'Stranded':'Swimming'),
+    'Ladder · '+(flags.ladder?'Lowered':'Folded'),
+    'Restart clears this entire walk.'
+  ].join('\n'):'Choose Cypress to inspect the tree.';
+  $('legend').innerHTML=isTree(f)?'<i class="clay"></i> Wood　≈ Water　◁ Back　↑ Climb':f.poiId==='warrens'
     ? '<i class="clay"></i> Clay <i class="bar"></i> Brace　◁ Back　↓ Deeper'
     : inside?'◁ Threshold　↑ ↓ Passage':'❂ Return rune　·　◇ Landmark';
 }
+function commit(id) {
+  const result=interact(state,id);
+  closeChoice();
+  state=result.state;
+  if(id!=='cancel') narrator.resetLook();
+  message(result.line??(result.kind?text(narrator.transition(result)):'You leave it be.'));
+  render();
+}
 function act(key) {
+  if(key==='act' && (choice=interaction(state))) {
+    message(choice.note);
+    for(const b of document.querySelectorAll('.pad button')) b.disabled=true;
+    for(const {name,id} of choice.items) {
+      const button=document.createElement('button');
+      button.textContent=name;
+      button.dataset.verb=id;
+      button.onclick=()=>commit(id);
+      $('choices').append(button);
+    }
+    $('choices').firstChild.focus();
+    return;
+  }
   const before=state;
   let line;
   const turn={left:turnLeft,right:turnRight,back:turn180}[key];
@@ -140,6 +186,10 @@ $('start').onchange=e=>start(e.target.value);
 $('reset').onclick=()=>start(origin);
 $('reveal').onchange=render;
 window.addEventListener('keydown',e=>{
+  if(choice) {
+    if(e.key==='Escape') commit('cancel');
+    return;
+  }
   if((e.key==='Enter'&&e.target.matches('button,input'))||e.target.matches('select')||e.altKey||e.metaKey||e.ctrlKey) return;
   const key={ArrowUp:'walk',ArrowDown:'back',ArrowLeft:'left',ArrowRight:'right',Enter:'act',x:'look',X:'look'}[e.key];
   if(key) {e.preventDefault();act(key);}

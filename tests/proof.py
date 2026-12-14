@@ -46,7 +46,7 @@ with sync_playwright() as pw:
             }"""),width
         check_log()
         p.emulate_media(reduced_motion='no-preference')
-        keys('wwwEwwwwEwxm')
+        keys('wwwEwwEEwwEwxm')
         layout(p,'map')
         board=p.locator('#map-grid').bounding_box()
         keys('xxx')

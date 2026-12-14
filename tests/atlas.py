@@ -43,7 +43,7 @@ def trip(p):
     expect(p.locator("#log")).to_contain_text("New region discovered")
     keys("m","w","w","w")
     assert "F3" in trail()[2] and "New landmark" in trail()[1]
-    keys("Enter","w","w","w","w","Enter","w","d")
+    keys("Enter","w","w","Enter","Enter","w","w","Enter","w","d")
     saved = trail()
     journal()
     choose("RECENT VISITS")
@@ -53,7 +53,7 @@ def trip(p):
     assert "ATTUNE" not in rows.inner_text() and "F3" in rows.inner_text()
     choose("GREAT CYPRESS")
     assert "TIER II" in rows.inner_text() and "TIER III" not in rows.inner_text()
-    assert "8%" in rows.inner_text()
+    assert "15%" in rows.inner_text()
     keys("p","Escape")
     assert trail() == saved
     keys("p")
@@ -86,7 +86,7 @@ def trip(p):
     keys("w","w","w")
     assert "New landmark" not in trail()[1]
     keys("Enter","w","w","w","w","Enter")
-    assert p.inner_text("#map-status") == "8% CHARTED"
+    assert p.inner_text("#map-status") == "15% CHARTED"
     keys("p")
     choose("LOAD ADVENTURE")
     choose("MANUAL SAVE")

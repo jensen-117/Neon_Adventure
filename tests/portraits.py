@@ -117,7 +117,7 @@ with sync_playwright() as pw:
         keys('Enter','Enter','Enter')
         expect(p.locator('#menu-title')).to_have_text('HAVEN AVENUE')
         keys('Enter','w','w','Enter','w','Enter','w','w','w')
-        for i,route in enumerate([[],['Enter'],['w']*4+['Enter'],['w']*3+['Enter']]):
+        for i,route in enumerate([[],['Enter'],['w']*2+['Enter']*2+['w']*2+['Enter'],['w']*3+['Enter']]):
             keys(*route)
             assert image('#viewport-canvas')==levels[i],i
         keys('p')

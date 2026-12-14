@@ -68,16 +68,16 @@ def exercise(page, touch):
     assert page.inner_text("#map-title") == "PEAT SWAMPS"
     press("Enter", "x", "y", "i", "c", "p", "Escape")
     assert "TIER I" in page.inner_text("#map-title")
-    press("w", "w", "w", "w", "Enter", "w")
+    press("w", "w", "Enter", "Enter", "w", "w", "Enter", "w")
     assert "TIER II" in page.inner_text("#map-title")
-    assert page.inner_text("#map-status") == "8% CHARTED"
+    assert page.inner_text("#map-status") == "15% CHARTED"
     press("p", "s", "s", "Enter")  # Recall from inside the second tier.
     press("Enter", "Enter", "w", "Enter", "m")
     assert page.inner_text("#map-status") == "5% CHARTED"
     press("w", "w", "w", "Enter")
-    assert page.inner_text("#map-status") == "20% CHARTED"
+    assert page.inner_text("#map-status") == "38% CHARTED"
     press("w", "w", "w", "w", "Enter")
-    assert page.inner_text("#map-status") == "8% CHARTED"
+    assert page.inner_text("#map-status") == "15% CHARTED"
     press("p", "s", "Enter")
     assert "TIER I" in page.inner_text("#map-title")
     press("p", "s", "Enter")

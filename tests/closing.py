@@ -50,7 +50,7 @@ with TemporaryDirectory() as profile, sync_playwright() as pw:
     assert not saved('city')['world']['regions']
     keys('EwwEwE')
     expect(p.locator('#log')).to_contain_text('unimpressed')
-    keys('mwwwEwwwwEwd')
+    keys('mwwwEwwEEwwEwd')
     first = quick()
     assert first['stack'][-1]['page']==2
     keys('psEpsEawwwawE')

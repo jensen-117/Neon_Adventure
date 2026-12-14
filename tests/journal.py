@@ -34,7 +34,7 @@ with TemporaryDirectory() as folder, sync_playwright() as pw:
     choose("SAVE ADVENTURE")
     expect(p.locator("#deck-note")).to_contain_text("Adventure saved")
     keys("Escape","Enter","w","w","Enter","w","Enter","m","w","w","w")
-    keys("Enter","w","w","w","w","Enter","p")
+    keys("Enter","w","w","Enter","Enter","w","w","Enter","p")
     vista = p.get_attribute("#viewport-canvas","aria-label")
     choose("ATLAS")
     keys("Enter","y","Enter")

@@ -1,3 +1,4 @@
+import {interact} from '../engine.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { catalog, defaults, parseAddress } from '../addresses.js';
@@ -47,7 +48,7 @@ test('survey every region, site and floor', () => {
 const cross = (s, biome='swamp') => deployToBiome(s, parseAddress(defaults[biome])).state;
 const enter = s => enterPoiOrDeeper(s).state;
 const walk = (s, steps) => [...steps].reduce((state, key) => {
-  const result = {L:turnLeft, R:turnRight, F:moveForward}[key](state);
+  const result = key==='D'?interact(state,'drain'):{L:turnLeft, R:turnRight, F:moveForward}[key](state);
   assert(!result.blocked);
   return result.state;
 }, s);
@@ -56,7 +57,7 @@ test('Cypresses keep independent tiers through retreat, recall and a detour', ()
   const bayou = cross(createInitialState());
   const root = walk(bayou,'FFF');
   const first = enter(root);
-  const stairs = walk(first,'FFFFR');
+  const stairs = walk(first,'FFDFFR');
   const secondTier = enter(stairs);
   const marked = recordChange(walk(secondTier,'FF'), 'test-chest', 'open');
   assert.deepEqual(getActiveFrame(secondTier).changes, {});
@@ -73,13 +74,13 @@ test('Cypresses keep independent tiers through retreat, recall and a detour', ()
   assert.deepEqual(getActiveFrame(back).visited, getActiveFrame(retreatLayer(other).state).visited);
   const again = enter(walk(back,'FFF'));
   assert.deepEqual(getActiveFrame(again).visited, getActiveFrame(stairs).visited);
-  assert.deepEqual(getActiveFrame(again).changes, {});
+  assert.deepEqual(getActiveFrame(again).changes, {drained:true});
   const tier = getActiveFrame(enter(walk(again,'FFFF')));
   assert.equal(tier.changes['test-chest'], 'open');
   assert.deepEqual(tier.visited, getActiveFrame(marked).visited);
   assert.equal(tier.y,4);
   const fresh = cross(returnToCity(cross(createInitialState(),'forest')));
   assert.deepEqual(getActiveFrame(fresh), getActiveFrame(bayou));
-  const pristine = enter(walk(enter(walk(fresh,'FFF')),'FFFF'));
+  const pristine = enter(walk(enter(walk(fresh,'FFF')),'FFDFF'));
   assert.deepEqual(getActiveFrame(pristine), getActiveFrame(secondTier));
 });

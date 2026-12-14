@@ -42,7 +42,7 @@ with sync_playwright() as pw:
         for k in 'EwwEwE':
             p.keyboard.press('Enter' if k=='E' else k)
         expect(p.locator('#log')).to_contain_text('unimpressed')
-        for k in 'wwwEwwxwwEwwwxEww':
+        for k in 'wwwEwwxEEwwEwwwxEawdw':
             p.keyboard.press('Enter' if k=='E' else k)
         actual=p.locator('#log .log-entry').evaluate_all('rows=>rows.map(r=>r.lastElementChild.textContent)')
         assert actual==baseline,(actual,baseline)

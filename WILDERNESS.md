@@ -1,6 +1,6 @@
 # v0.6 · Wilderness & Dressing
 
-**Batch A built · phone review pending** · [Beat 0](BEAT_0.md#v06--wilderness--dressing) · [The World](RELEASE_0_5.md) · [Working ledger](LEDGER.md)
+**Batch A approved · Batch B built · phone review pending** · [Beat 0](BEAT_0.md#v06--wilderness--dressing) · [The World](RELEASE_0_5.md) · [Working ledger](LEDGER.md)
 
 A little bell sounds in the reeds. LOOK catches a wheel creaking to the west. The driver has patched a hole in the canvas with a piece of bark.
 
@@ -30,21 +30,34 @@ Keep the fixed console, 10 × 10 surfaces, 5 × 5 interiors, shared addresses, p
 | D5 · Dress the world | Adapt the working interactions to the other sites in small groups. Keep some places simple. | Recognize a landmark from how it plays. Every terminal floor offers an observation, choice or payoff. |
 | D6 · Take a walk | Survey routes and old adventures, compare quiet and crowded walks, then put the tools away. | Try a fresh address in each biome. Tell the story of one trip without naming a seed. Record what was confusing, delightful or worth revisiting. |
 
-**A · D0–D2.** Pause after one shaped Warrens and a trip guided by sound. Decide whether five squares across give enough room. Try a better shape before enlarging a floor.
+**A · D0–D2.** Approved at [009e892](https://github.com/jensen-117/Neon_Adventure/commit/009e892df3e06079d7b22ad30ff4806a25d02e4c). Keep five squares across for the climb.
 
 **B · D3–D4.** Pause at the top of the first working Cypress. If the puzzle is a chore on a second visit, change it before spreading the pattern.
 
 **C · D5–D6.** Review each group on the phone. Stop when different places invite different decisions. Keep generic keys, boss doors and elaborate economies on the corkboard.
 
-## First playable proposal · The thirsty tree
+## Batch B · The Thirsty Tree
 
-1. **Tier I, the roots.** A high pool covers a side ledge. A wooden sluice is reachable on dry ground. LOOK sees the old tide mark and hears water beyond the boards. ACT offers “Lift the board” and “Leave it be.” Lowering the pool exposes a carved stair and leaves a stranded minnow in a cup of bark. The minnow is an optional moment.
-2. **Tier II, the shelves.** The stair leads to a fork. One shelf winds up to daylight. The other reaches a folded ladder. Drop it to open a permanent shortcut to the foot of the climb. The ladder never blocks the ordinary route.
-3. **Tier III, the crown.** A little rain pool reflects a patch of sky wider than the opening above it. LOOK a second time. Something on the other side is leaning over to look back. Reserve this scene for a compatible regional story, or use the quiet alternative below.
+[Start at the roots](docs/floor.html#swamp/murky/humid/bayou@5,2/1) · [Start by the rune](docs/floor.html#swamp/murky/humid/bayou)
 
-> A flotilla of seed husks circles the pool. Each carries one very dry beetle.
+Try the first climb with Show layout off and the inspector folded. In the game, cross into Murky Humid Bayou. A wagon stands one step west of the rune. Ask the driver or follow the water on your own. For an older adventure, pick a tree you have never entered.
 
-Start with the beetles. Leave the stranger ending for a place where The Uninvited is genuinely present and the story supports the crown. The future Nutrient Water quest can supply a motive later.
+### What we decided
+
+1. **The minnow.** Lift the board in Tier I and look west. ACT can float a stranded fish to safety in a bark cup. Leave it alone and the next flood lets it swim free. Rescue it and that tree remembers, even through later floods. Something silver will take an interest in you at the crown.
+2. **The sluice.** Work it from dry ground. Two passages flood or drain together. The portrait, movement, LOOK, MAP, walking prose and Atlas reflect that choice. High water covers the northern stair and the western ledge. Refill whenever you like. A surveyed square remains charted under water.
+3. **The ladder.** Follow the fork on Tier II. Lowering the ladder permanently connects its landing to the threshold of this tree. ACT at the threshold offers the ladder and the way outside. Climb straight to the shelves even after refilling the pool. A separate action sends you down. The ordinary stair works without touching the ladder.
+4. **The crown.** Follow either side of the knot on Tier III. LOOK twice at the pool or use ACT. The site chooses one of three beetle scenes. A real assignment of *The Uninvited* changes the reflection. [An unusual tree for testing](docs/floor.html#swamp/noxious/peaty/morass@6,5/1). The future Nutrient Water quest can supply a motive later.
+5. **The driver.** ACT at a Merchant Train points to the nearest actual Cypress within six cardinal steps, breaking ties in map order. Give directions from the wagon. Use its personal nickname if known. Respect old interiors and lowered ladders. No suitable tree means the ordinary vignette. No automatic discovery.
+6. **The Workshop.** The Floor Walker uses the same choices. The interaction inspector shows the object underfoot, water, fish and ladder. Restart discards the whole rehearsal. Selecting an upper tier walks a fresh route and opens the sluice. In the Reading Room the rehearsal walker can lift the board.
+
+### How a choice survives
+
+[The engine](engine.js) offers an interaction for the current square. The menu lives only in the viewport. BACK and Leave it be change nothing. Check that an action is still available before committing it. [Cypress rules](cypress.js) read Tier I's water and rescue flags and Tier II's ladder flag by site key. Save those changes with the existing charts. Keep ordinary exits and the fixed controls. No carried item, quest flag or fight is required.
+
+Newly entered Cypresses use layout 3. Each tier has its own authored footprint, shared across new trees. Existing version 1 and 2 trees keep their original open floors, including later tiers. Other new interiors still use layout 2. New progress writes cartridge format 3, which reads both earlier formats. Keep an export from before playing if you need to return to an older build.
+
+Run `node --test tests/cypress.mjs` for route coverage, both endings, re-entry, mixed versions, rewind and transfer. Serve locally and run `python tests/cypress.py` with Playwright to check the Workshop and climb through a reload. Pause for phone review before D5.
 
 ## Give each place its own verb
 
@@ -70,7 +83,7 @@ D5 order proposed for review — finish the Warrens and Camp first, then the two
 - Read v0.5 charts without a layout version as legacy. Check the active stack, historical checkpoints, journal, findings and stored layout before traversal. Never place a wall under a returning player. If the old layout cannot support an interaction, give that site its original visit.
 - Keep the old generator available for replay. New geometry, scenery, signals and authored choices each get independent deterministic seeds. A text edit must never move the stairs.
 - Validate every checkpoint on import. Version the format before writing state that an older build would silently misread. Retain a pre-upgrade export fixture. Exercise a mixed adventure with one legacy tree and one newly generated tree.
-- The [v0.5 fixture](tests/fixtures/v05-warrens.json) stands on future clay in F2. H6 was discovered but never entered. Reading format 1 is lossless. New progress writes format 2, so keep an old export for rollback.
+- The [v0.5 fixture](tests/fixtures/v05-warrens.json) stands on future clay in F2. H6 was discovered but never entered. Batch A wrote format 2. The [second fixture](tests/fixtures/batch-a-cypress.json) keeps its old open tree while a neighboring tree receives layout 3.
 
 ### One answer to “Can I go that way?”
 

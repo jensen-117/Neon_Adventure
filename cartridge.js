@@ -1,15 +1,16 @@
-import { LAYOUT, solid } from './passages.js';
+import {isTree,stairRow,submerged} from './cypress.js';
+import { solid } from './passages.js';
 import { readFinding } from './field-records.js';
 import { validJournal } from './journal.js';
 // One adventure is portable. Its shelf position and write token belong to this browser.
 import { VERSION } from './world.js';
 import { parseAddress, defaults } from './addresses.js';
-import { deployToBiome, enterPoiOrDeeper, getBiome, getFrameTitle, getActiveFrame, getPoi, CARDINALS, CITY_LOCATIONS, RUNE_DESTINATIONS } from './engine.js';
+import { interact, deployToBiome, enterPoiOrDeeper, getBiome, getFrameTitle, getActiveFrame, getPoi, CARDINALS, CITY_LOCATIONS, RUNE_DESTINATIONS } from './engine.js';
 
 // v1 charts without an interior version are the original open squares.
 // Reading an old cartridge is lossless. New progress uses the new format.
-export const FORMAT = 2;
-export const supported = format => format===1 || format===FORMAT;
+export const FORMAT = 3;
+export const supported = format => format===1 || format===2 || format===FORMAT;
 export const SLOT_COUNT = 3;
 
 export function locationOf(save) {
@@ -54,7 +55,7 @@ function verifyChart(key, chart, world, format) {
   const [region, site, extra] = key.split('@');
   check(extra === undefined && Object.hasOwn(world.regions,region));
   const inside = site !== undefined;
-  check(chart.layoutVersion===undefined || (inside && format===FORMAT && chart.layoutVersion===LAYOUT));
+  check(chart.layoutVersion===undefined || (inside && format>=2 && (chart.layoutVersion===2 || (format===3 && chart.layoutVersion===3))));
   const size = inside ? 5 : 10;
   const entry = inside ? '2,4' : '5,5';
   const pool = getBiome(region.split('/')[0]).poiPool;
@@ -74,7 +75,17 @@ function verifyChart(key, chart, world, format) {
   check(record(changes) && Array.isArray(visited) && visited.includes(entry));
   check(visited.length <= size*size && new Set(visited).size === visited.length);
   check(visited.every(c => typeof c === 'string' && /^\d,\d$/.test(c) && c[0] < size && c[2] < size));
-  const identity={key,poiId:type,layoutVersion:chart.layoutVersion};
+  const identity={key,poiId:type,layoutVersion:chart.layoutVersion,changes};
+  if(chart.layoutVersion===3) {
+    check(isTree(identity));
+    const page=Number(key.at(-1));
+    const allowed=[[],['drained','rescued'],['ladder'],[]][page];
+    check(Object.keys(changes).every(k=>allowed.includes(k) && typeof changes[k]==='boolean'));
+    if('drained' in changes) check(visited.includes('2,2'));
+    if('rescued' in changes) check(changes.rescued && visited.includes('1,2'));
+    if('ladder' in changes) check(changes.ladder && visited.includes('0,2'));
+    if(page>1) check(world.charts[key.slice(0,-1)+(page-1)].visited.includes('2,'+(page-2)));
+  }
   if(inside) for(const cell of visited) check(!solid(identity,...cell.split(',').map(Number)));
   check(Array.isArray(layout) && layout.length <= size*size);
   if (inside) check(layout.length === (onward ? 2 : 1));
@@ -85,6 +96,7 @@ function verifyChart(key, chart, world, format) {
     const cell = x+','+y;
     check(validIndex(x,size) && validIndex(y,size) && !used.has(cell));
     used.add(cell);
+    if(isTree(identity) && feature==='poi_deeper') check(x===2 && y===stairRow(identity));
     if (inside) check(!solid(identity,x,y) && poi === type && feature === (cell === entry ? 'poi_exit' : 'poi_deeper'));
     else if (cell === entry) check(poi === null && feature === 'return_gate');
     else check(pool.includes(poi) && feature === null);
@@ -128,12 +140,17 @@ function verify(save,format) {
   // Rebuild only the active path from the saved layouts. No gameplay writes.
   let trail = deployToBiome(state,address).state;
   for (const [i, frame] of stack.entries()) {
-    if (i) trail = enterPoiOrDeeper(trail)?.state;
+    if (i) {
+      const parent=getActiveFrame(trail);
+      const shortcut=isTree(parent)&&parent.page===1&&parent.x===2&&parent.y===4;
+      trail=shortcut?interact(trail,'up').state:enterPoiOrDeeper(trail)?.state;
+    }
     check(trail?.stack.length === i+1);
     const expected = getActiveFrame(trail);
     for (const k of ['kind','layoutVersion','biomeId','key','siteKey','poiId','width','height','page','totalPages'])
       check(frame[k] === expected[k]);
     const { x,y,width,height,grid } = frame;
+    check(!submerged(expected,x,y));
     check(validIndex(x,width) && validIndex(y,height) && CARDINALS.includes(frame.facing));
     check(Number.isSafeInteger(frame.stepCount) && frame.stepCount >= 0);
     check(Array.isArray(frame.visited) && expected.visited.includes(x+','+y));
