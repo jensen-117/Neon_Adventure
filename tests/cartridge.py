@@ -138,6 +138,8 @@ with TemporaryDirectory() as profile, sync_playwright() as pw:
     expect(p.locator("#save-warning")).to_contain_text("Another tab")
     assert read(1)["current"]["state"]["cityCursor"] == 0
     # Exercise a failed transaction, an incompatible format and unavailable storage.
+    # Newer Chromium ignores taps on a background tab, so return to the first one.
+    p.bring_to_front()
     p.reload()
     title()
     history("Gregory")
