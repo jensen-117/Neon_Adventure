@@ -36,7 +36,13 @@ with sync_playwright() as pw:
         assert p.evaluate('async()=>!localStorage.length && !sessionStorage.length && !(await indexedDB.databases()).length')
         p.goto(url)
         p.wait_for_selector('[data-page=title]')
-        for k in 'EEE EwwEwE wwwEwwxwwEwwwxEww'.replace(' ',''):
+        for _ in range(3):
+            p.keyboard.press('Enter')
+        expect(p.locator('#menu-title')).to_have_text('HAVEN AVENUE')
+        for k in 'EwwEwE':
+            p.keyboard.press('Enter' if k=='E' else k)
+        expect(p.locator('#log')).to_contain_text('unimpressed')
+        for k in 'wwwEwwxwwEwwwxEww':
             p.keyboard.press('Enter' if k=='E' else k)
         actual=p.locator('#log .log-entry').evaluate_all('rows=>rows.map(r=>r.lastElementChild.textContent)')
         assert actual==baseline,(actual,baseline)

@@ -6,13 +6,24 @@ const plains={
     'Grass brushes your boots.', 'The ground rises a little.', 'A few loose stones shift underfoot.',
     'You cross a stretch of bare earth.', 'A stalk brushes your knee.', 'You step over a shallow dip.',
     'The breeze picks up.', 'Your boots press a narrow trail through the grass.',
+    'Wind tugs at your hair.',
+    'A seed catches behind your knee.',
+    'You step around a stone.',
+    'Dry earth crumbles under your heel.',
+    'A fine stem tickles your wrist.',
+    'You pass a low mound.',
+    'The grass thins for a few paces.',
+    'A little grit works its way under your heel.',
   ],
   moments:[
     'A little brown bird keeps landing three paces ahead of you. Your guide, apparently.',
     'A grasshopper attempts to clear your shoulder. A very respectable effort.',
     'Two hares sit up to watch you pass. One has an ear folded inside out.',
     'A beetle rolls a seed uphill with considerable ceremony.',
-    'A small whirlwind briefly gives you a second shadow.',
+    'A little dust devil tries to climb a stalk of grass.',
+    'A burr takes up residence at your ankle.',
+    'A field mouse stands up to its full height. Now you can see its ears.',
+    'A seed sails past on a tuft of silk. A tiny passenger waves six legs.',
   ],
   sunlit:'The sun shines straight through the wings of a passing moth.',
   golden:'Each blade of grass has a bright gold edge.',
@@ -20,7 +31,7 @@ const plains={
   vast:'High overhead a flock of birds dwindles to a single stitch.',
   cloudless:'The blue runs all the way down to the ground.',
   shimmering:'A little of the horizon floats free in the heat.',
-  windswept:'The grass bows in a long, low salute.',
+  windswept:'The wind parts the grass in long green seams.',
   whistling:'A hollow stalk whistles two notes as you pass.',
   restless:'The wind tugs at one sleeve, then the other.',
   grassy:'The taller blades leave green streaks on your boots.',
@@ -37,7 +48,7 @@ const plains={
   pasture:'An old fence post leans well past the point of usefulness.',
   steppe:'Short grass clings to a ledge of flat stone.',
   expanse:'The horizon makes a clean cut across the sky.',
-  flats:'A distant stone throws a surprisingly long shadow across the flats.',
+  flats:'A single stone breaks the level sweep of the flats.',
   heath:'Tough little shrubs grow close to the ground.',
   reach:'Water glints on both sides of the narrow land.',
 };
@@ -46,14 +57,25 @@ const forest={
   short:[
     'You duck beneath a bough.', 'A twig gives underfoot.', 'You slip between two trunks.',
     'The ground softens.', 'A branch brushes your shoulder.', 'You step over a root.',
-    'The trail bends a little.', 'The air cools against your face.',
+    'You ease past a spray of leaves.', 'The air cools against your face.',
+    'A cool leaf brushes your cheek.',
+    'You thread your way through saplings.',
+    'The earth smells sweet here.',
+    'A twig springs back behind you.',
+    'You step across a seam of moss.',
+    'A cone rolls under your heel.',
+    'Your fingers come away sticky with sap.',
+    'Light flickers across your eyelids.',
   ],
   moments:[
     'A squirrel leans so far out to see you that it has to catch itself.',
     'A moth settles on your sleeve and folds itself into a dead leaf.',
-    'A long procession of ants has the right of way.',
+    'A family of shrews crosses nose to tail. The last is all nose.',
     'A leaf lands on your shoulder. It has six legs.',
+    'A small green spider drops to the tip of your nose. It goes straight back up.',
     'For several paces a robin accompanies you at eye level.',
+    'A toadstool lifts its cap. A beetle leaves by the side door.',
+    'A jay gives a passable imitation of a sneeze.',
   ],
   verdant:'A fresh green shoot unfurls in a crook of old bark.',
   shaded:'A cool pocket of shade gathers between the trunks.',
@@ -81,7 +103,7 @@ const forest={
   undergrowth:'Fern tips curl into tight green fists.',
   hollow:'Cool air settles in the dip between the trees.',
   weald:'Beyond the nearest ridge rises another line of treetops.',
-  woods:'A narrow trail winds out of sight among the trunks.',
+  woods:'Between two trunks, a hundred more.',
 };
 
 const swamp={
@@ -89,13 +111,24 @@ const swamp={
     'Water laps at your boots.', 'The ground firms a little.', 'You push through the reeds.',
     'Mud pulls at your heels.', 'A thin film of water parts.', 'You skirt a shallow pool.',
     'Your boot sinks to the ankle.', 'A ripple spreads from your toe.',
+    'Cool mud squeezes up beside your foot.',
+    'The bank trembles.',
+    'You step across a trickle of water.',
+    'A reed flicks your ear.',
+    'Bubbles trail your heels.',
+    'A gnat whines past.',
+    'Water slips over a low root.',
+    'You shift your weight onto firmer ground.',
   ],
   moments:[
     'A dragonfly lands on your sleeve. It rides for several paces.',
-    'A frog leaps neatly over your boot. The next one takes the long way round.',
+    'A frog tries to swallow a damselfly. The wings take some arranging.',
     'A snail on a floating leaf overtakes you.',
-    'A tiny fish inspects your reflection and darts off.',
+    'A tiny fish tries to nibble a freckle off a stone.',
     'A heron lifts one foot. After some thought, it puts it back.',
+    'A brown leaf sets off under its own steam. Two little feet paddle beneath it.',
+    'A marsh hen hurries past with a flotilla of black fluff.',
+    'The mud gives up your foot with a noise best left undescribed.',
   ],
   murky:'A pale shape slips beneath the dark water.',
   stagnant:'A cloud of gnats hangs over a perfectly still pool.',
@@ -129,7 +162,7 @@ const regions={plains,forest,swamp};
 // Each floor contributes its own details alongside the site's existing lines.
 const floors={
   wild_camp:[
-    ['A gap between two tents funnels the smoke your way.', 'The fire settles into a bed of red coals.'],
+    ['A gap between two tents funnels the smoke your way.', 'Red coals tumble out from under a burning log.'],
   ],
   warrens:[
     ['A thin blade of daylight still reaches the clay.', 'Loose soil trickles from a hanging root.'],
@@ -145,28 +178,63 @@ const floors={
   ],
   great_cypress:[
     ['Cold water laps against the hollow roots.', 'A drop hits the pool with a surprisingly deep note.'],
-    ['A shelf of fungus yields beneath your boot.', 'Pale undersides gleam above the next broad shelf.'],
+    ['A broad shelf of fungus gives a little underfoot.', 'Fine white gills run overhead in parallel lines.'],
     ['Sunlight catches a cloud of golden spores.', 'A breath of open air slips through the crown.'],
   ],
   blight_mire:[
     ['A narrow rib of peat winds between two vents.', 'Pitch heaves on either side of the ridge.'],
-    ['Green vapor seeps through the broken crust.', 'The black basin exhales in a dozen places at once.'],
+    ['A yellow glow shows through the broken crust.', 'The black basin exhales in a dozen places at once.'],
   ],
   wisp_fen:[
     ['The stones make a broken line across the pool.', 'A wisp dips low enough to kiss its reflection.'],
     ['Two lights drift apart as you approach.', 'Wide gaps of dark water separate the last few stones.'],
-    ['A crown of little lights hangs above the water.', 'The great flame pulses. Its reflection follows a shade too late.'],
+    ['A crown of little lights hangs above the water.', 'The great flame swells. Gold spills across the water.'],
   ],
 };
 
 const incidents={
-  wild_camp:'A gust lifts a tent flap. A very small nose withdraws.',
-  warrens:'Your boot sends a pebble rolling. Something sends one back.',
-  old_growth:'A woodpecker tries three trunks before settling on a fourth.',
-  enchanted_copse:'A fern bows as you pass. Its neighbors follow suit.',
-  great_cypress:'A beetle backs down the bark to let you pass.',
-  blight_mire:'A bubble bursts with a sound remarkably like a hiccup.',
-  wisp_fen:'For a moment, your reflection has company.',
+  wild_camp:[
+    'A gust lifts a tent flap. A very small nose withdraws.',
+    'A kettle begins to whistle. Someone farther off takes up the tune.',
+    'A sparrow tugs at a loose thread. The tent holds.',
+    'A dog barks once in its sleep. Its tail keeps going.',
+  ],
+  warrens:[
+    'Your boot sends a pebble rolling. Something sends one back.',
+    'A tiny snout breaks through the clay, sniffs twice and disappears.',
+    'A pale worm slips out of the wall and ties itself in a knot.',
+    'Two pinpricks of light blink out. One comes back for another look.',
+  ],
+  old_growth:[
+    'A woodpecker tries three trunks before settling on a fourth.',
+    'A mushroom is growing out of a much larger mushroom.',
+    'A red squirrel hangs by its toes to get a better look at you.',
+    'A centipede negotiates a fork in a root. For a while it goes both ways.',
+  ],
+  enchanted_copse:[
+    'A fern bows as you pass. Its neighbors follow suit.',
+    'A moth unfolds its wings. For a moment you can see stars through them.',
+    'A silver leaf falls edge first and rings like a coin.',
+    'A snail leaves a trail of tiny green sparks.',
+  ],
+  great_cypress:[
+    'A beetle backs down the bark to let you pass.',
+    'A little puff of pollen escapes a knot in the wood. Somewhere inside, a sneeze.',
+    'A tree frog calls from a crack scarcely wide enough for its voice.',
+    'Two ants carry a seed around a knot. A third rides on the seed.',
+  ],
+  blight_mire:[
+    'A bubble bursts with a sound remarkably like a hiccup.',
+    'A black crust splits. A perfectly clean white moth climbs out.',
+    'A little jet of steam whistles through a hollow bone.',
+    'An orange lizard sprawls on the hottest patch of ground, toes spread wide.',
+  ],
+  wisp_fen:[
+    'A wisp settles on a water strider. Six golden dimples skim away.',
+    'A minnow swims through a patch of light. You can count every rib.',
+    'A moth circles a light so closely that its wings turn blue.',
+    'A wisp sinks into the water. For a moment the whole pool shines.',
+  ],
 };
 
 // Twenty ordinary steps. Dots are quiet, lower-case slots go quiet on
@@ -190,28 +258,45 @@ export function localDetail(address,frame) {
   return regions[address.biome][address.words[seed%3].id];
 }
 
-// The short memory belongs to the displayed log, never to the save or map.
+// Local details belong to a square. Give them a longer rest than routine
+// movement. A performance gets one appearance per log, even across floors.
+// The map is bounded by the written vocabulary, never the length of a walk.
 export function footsteps() {
-  const recent=[];
+  const last=new Map();
+  let spoken=0;
+  function say(line) {
+    last.set(line,++spoken);
+    return line;
+  }
+  function unused(lines,seed) {
+    for(let i=0;i<lines.length;i++) {
+      const line=lines[(seed+i)%lines.length];
+      if(!last.has(line)) return line;
+    }
+  }
   return function narrate(address,frame,visit,familiar,poi) {
     const kind=stepKind(frame,visit,familiar);
     if(kind==='quiet') return null;
     const terrain=regions[address.biome];
     const seed=seedFor(frame.key,'walk/'+visit+'/'+frame.stepCount);
-    const detail=localDetail(address,frame);
-    const simple=poi ? poi.stepLines : terrain.short;
-    const moments=poi ? [incidents[poi.id]] : terrain.moments;
-    const choices=kind==='local' ? [detail] : kind==='moment' ? moments : simple;
-    for(const lines of [choices,simple,[detail],moments]) {
-      for(let i=0;i<lines.length;i++) {
-        const text=lines[(seed+i)%lines.length];
-        if(recent.includes(text)) continue;
-        recent.push(text);
-        if(recent.length>4) recent.shift();
-        return text;
-      }
+    if(kind==='moment') {
+      const bank=poi ? incidents[poi.id] : terrain.moments;
+      // Rotate the opening incident on return visits.
+      const start=poi ? seedFor(address.key,'moments/'+poi.id)+visit-1 : seed;
+      const incident=unused(bank,start);
+      if(incident) return say(incident);
     }
-    return null;
+    if(kind==='local') {
+      const detail=localDetail(address,frame);
+      if(!last.has(detail) || spoken-last.get(detail)>=16) return say(detail);
+    }
+    // Spent incidents and recent scenery yield to ordinary movement.
+    const bank=poi ? poi.stepLines : terrain.short;
+    const fresh=unused(bank,seed);
+    if(fresh) return say(fresh);
+    // Every routine bank has at least twelve lines. Vary their order on long walks.
+    const rested=bank.filter(line=>spoken-last.get(line)>=10);
+    return say(rested[seed%rested.length]);
   };
 }
 

@@ -2,7 +2,7 @@
 
 [Beat 0 and the three word suites](BEAT_0.md#v05--the-world) · [Ledger](LEDGER.md) · [v0.4 baseline](https://github.com/jensen-117/Neon_Adventure/tree/ee94380b8d8a703f1c02057c18b9382251487a2e)
 
-**W6.4f · [The Editor’s Desk](EDITORIAL.md) ready to read.** [Open the Landscape Workshop](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp). All three rings now shape the landscape in all 2,025 regions.
+**W6.4f · [The Red Pen](EDITORIAL.md#batch-b--the-red-pen) ready to read.** [Open the Landscape Workshop](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp). All three rings now shape the landscape in all 2,025 regions.
 
 You remember a particular Great Cypress. Yesterday you climbed to the second tier, found the passage up, then went home. Today you can dial the same swamp, find the same tree and pick up the trail on your own chart.
 
@@ -169,8 +169,8 @@ Run `node --test tests/*.mjs`, then serve the game locally and run [the browser 
 | W6.4d | Built · Three layers of LOOK in the wilderness, at landmarks and in the Workshop |
 | W6.4e.1–3 | Built · Regional assignments, 27 stories, recognition and Workshop prose previews. Approved. |
 | W6.4e.4–6 | Built · Six visual treatments, the Atlas collection, save compatibility and final checks |
-| W6.4f A · F1 | Built · [Reading Room](https://neon-adventure.joseph-jensen17.workers.dev/docs/reading), [manuscript baseline](EDITORIAL.md) and [voice guide](VOICE.md). Pause for review. |
-| W6.4f B · F2–4 | The Red Pen · Voice, continuity, reading rhythm |
+| W6.4f A · F1 | Built · [Reading Room](https://neon-adventure.joseph-jensen17.workers.dev/docs/reading), [manuscript baseline](EDITORIAL.md) and [voice guide](VOICE.md). Approved. |
+| W6.4f B · F2–4 | Built · The Red Pen · Voice, continuity, reading rhythm. Ready for review. |
 | W6.4f C · F5–6 | The Final Proof · Phone layout, compatibility, regression checks and ledger |
 | W6.5 | Compare one change per ring, repeat console and save checks and play the closing journey. |
 
@@ -270,7 +270,7 @@ The samples deliberately show uncommon sights. Nine of thirteen possible detail 
 
 **Footsteps.** On new ground, aim for 40% quiet, 30% short travel lines, 20% local details and 10% little incidents outdoors. Indoors the mix is 25%, 35%, 30% and 10%. On previously visited squares, raise silence to 60% outdoors and 50% indoors. A repeating twenty-step pattern starts at a different position or runs in reverse according to the place and visit. It leaves at most three consecutive ordinary steps quiet. Discoveries, navigation cues and passages take priority. A successful step lights the center of the compass and gives the picture a one-pixel bob unless reduced motion is on, in which case only the compass lights up.
 
-Local details belong to a square. Passing incidents vary with the walk. Avoid repeating the last four spoken footsteps, substituting another line when needed. Clearing the log clears this short memory. Existing charts and visit counts supply everything else.
+Local details belong to a square. Passing incidents vary with the walk. Give routine movement at least ten intervening spoken footsteps, and a square’s detail at least sixteen. Incidents play once per log across all sites and floors. Fill spent slots with ordinary movement. The memory clears with the log, including on reload. Existing charts and visit counts supply everything else.
 
 **Practice walk.** Try [twelve steps in Murky Humid Bayou](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp/murky/humid/bayou/walk/surface/0/1/new). Tap New ground to retrace the route on familiar ground or Next walk to hear another visit. Dots mark silence in the Workshop. These sample coordinates use the game's narrator without consulting actual site placements or writing a save.
 
@@ -290,7 +290,7 @@ Local details belong to a square. Passing incidents vary with the walk. Avoid re
 
 **Identity.** [Assignments](peculiarities.js) use a dedicated version-one roll. [Stories](folklore.js) have permanent IDs and explicit bands so reordering text or adding a new tale cannot shift the old assignments. Allocate new bands in unused space. A canon override can bind an address to a specific local tale or leave it ordinary. Review the assignment fixture when intentionally changing the world. Never draw from the geography stream.
 
-**Manifestation.** A hint accompanies one crossing in three. A later crossing can give a familiar greeting. A travel sign replaces an ordinary spoken footstep after 8–12 eligible ordinary steps, waiting through quiet slots. Boundaries, discoveries, passages and return cues retain priority. Three outdoor signs rotate. There are 26 compatible interior settings with two signs and a closer reading each. The Late Reflection can follow an adventurer to the pool on Cypress Tier I. The Second Sun stays outside the Warrens.
+**Manifestation.** A hint accompanies one crossing in three. A shorter terrain sentence makes room for the sign when the combined entry would exceed 160 characters. The Workshop narration preview includes the sign. A later crossing can give a familiar greeting. A travel sign replaces an ordinary spoken footstep after 8–12 eligible ordinary steps, waiting through quiet slots. Boundaries, discoveries, passages and return cues retain priority. Three outdoor signs rotate. There are 26 compatible interior settings with two signs and a closer reading each. The Late Reflection can follow an adventurer to the pool on Cypress Tier I. The Second Sun stays outside the Warrens.
 
 **Recognition.** A sign remains available for the next deliberate LOOK on compatible ground. Lingering for two LOOKs in one place can reveal a peculiarity even without a sign. The special reading preserves the sight line and leaves the next ordinary observation waiting. The first recognition names the phenomenon. A pending sign lasts for the crossing and resets on load. Once recorded, a finding belongs to the current adventure. Earlier saves have no findings until the adventurer identifies them through LOOK.
 

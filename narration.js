@@ -6,16 +6,16 @@ const plains = {
   places: {
     meadow:'the flower meadow', prairie:'the tall prairie grass', pasture:'the old pasture',
     steppe:'the open steppe', expanse:'the great plain', flats:'the level flats',
-    heath:'the purple heath', reach:'the narrow strip of land',
+    heath:'the purple heath', reach:'the narrow spit',
   },
   skies: {
     sunlit:[
       p=>'Sunlight spills across '+p+' as the Gate opens.',
       p=>'A lark climbs into the sunlight above '+p+'.',
-      p=>'Your shadow arrives a pace ahead of you on '+p+'.',
+      p=>'Sunlight warms the stones along the edge of '+p+'.',
     ],
     golden:[
-      p=>'The light turns every seed head along '+p+' to gold.',
+      p=>'Seed heads shine like gold across '+p+'.',
       p=>'A bee sails over '+p+', trailing a little gold dust.',
       p=>'Even the midges above '+p+' glint like small coins.',
     ],
@@ -58,7 +58,7 @@ const plains = {
   footing: {
     grassy:['Grass tickles your knees beside the return rune.','A cricket tunes up in the grass around the return rune.'],
     dusty:['Fine dust outlines every cut in the return rune.','Your boots leave two clean patches on the dusty return rune.'],
-    parched:['A crack in the earth runs right up to the return rune.','Dry clay flakes away from the rim of the return rune.'],
+    parched:['Baked clay rings the return rune.','Dry clay flakes away from the rim of the return rune.'],
     rolling:['The return rune sits squarely on the first rise.','Beyond the return rune, one low swell follows another.'],
     rutted:['Old wheel ruts skirt the return rune on either side.','A pair of wagon tracks bends politely around the return rune.'],
     tufted:['A tuft of grass gives the return rune a fine mustache.','A wren ducks into a tussock beside the return rune.'],
@@ -83,7 +83,7 @@ const forest = {
     shaded:[
       p=>'The shade around '+p+' is cool enough for gooseflesh.',
       p=>'A little patch of daylight edges across '+p+'.',
-      p=>'In the shade of the trees by '+p+', two sleepy eyes blink shut.',
+      p=>'In the shade by '+p+', two sleepy eyes blink shut.',
     ],
     lofty:[
       p=>'Above '+p+', the treetops are still catching the sun.',
@@ -93,7 +93,7 @@ const forest = {
     rustling:[
       p=>'A thousand leaves applaud your arrival at '+p+'.',
       p=>'A rustle travels all the way around '+p+'.',
-      p=>'The branches above '+p+' shuffle like a deck of cards.',
+      p=>'Boughs over '+p+' shuffle like cards.',
     ],
     hushed:[
       p=>'The Gate’s last note dies at the edge of '+p+'.',
@@ -113,12 +113,12 @@ const forest = {
     sylvan:[
       p=>'A sunbeam skips across '+p+' to meet you.',
       p=>'Bright flecks of light dance in pairs above '+p+'.',
-      p=>'A shaft of sunlight moves slowly across '+p+', quite against the wind.',
+      p=>'A sunbeam glides across '+p+', quite against the wind.',
     ],
     primeval:[
       p=>'Trees broad enough to house a family stand guard over '+p+'.',
       p=>'A single ancient bough casts its shadow over '+p+'.',
-      p=>'The great trunks around '+p+' wear whole gardens in their forks.',
+      p=>'Trunks around '+p+' wear whole gardens in their forks.',
     ],
   },
   footing: {
@@ -151,13 +151,13 @@ const swamp = {
       p=>'A dragonfly hangs above '+p+' like a pin in a map.',
     ],
     squelching:[
-      p=>'Your first step sends a splendid squelch across '+p+'.',
-      p=>'A wet sucking sound rises from '+p+' in answer to your boots.',
+      p=>'A splendid squelch rolls across '+p+'.',
+      p=>'A wet slurp rises from '+p+' in answer to your boots.',
       p=>'The mud near '+p+' takes an immediate liking to your heels.',
     ],
     rotting:[
       p=>'A log quietly comes apart near '+p+'.',
-      p=>'The air around '+p+' smells of leaves and overripe pears.',
+      p=>'A smell of soft pears rises from '+p+'.',
       p=>'A soft crash echoes across '+p+' as old timber gives way.',
     ],
     fetid:[
@@ -181,9 +181,9 @@ const swamp = {
       p=>'Low fog moves across '+p+' at a stately walking pace.',
     ],
     eerie:[
-      p=>'A ripple spreads out near '+p+'. A second follows it home.',
+      p=>'A ripple crosses '+p+'. A second follows it home.',
       p=>'Something across '+p+' repeats the last note of the Gate.',
-      p=>'Your shadow on the water near '+p+' arrives a moment late.',
+      p=>'Something under '+p+' is humming through its teeth.',
     ],
   },
   footing: {
@@ -235,7 +235,45 @@ const passages={
   ],
 };
 
-export function arrival(address,visits=1) {
+// When a sign needs room, keep the weather and place and give the ground
+// a shorter beat. Both variants preserve the return rune as the way home.
+const brief={
+  plains:{
+    grassy:['Grass rims the return rune.','Grass hugs the return rune.'],
+    dusty:['Dust coats the return rune.','Dust rims the return rune.'],
+    parched:['Clay bakes by the return rune.','Hard clay skirts the return rune.'],
+    rolling:['The return rune tops a rise.','The return rune sits uphill.'],
+    rutted:['Ruts flank the return rune.','Ruts skirt the return rune.'],
+    tufted:['Tufts fringe the return rune.','Tufts dot the return rune.'],
+    dry:['Dry stalks tap the return rune.','Dry pods ring the return rune.'],
+    sprawling:['Hills roll past the return rune.','The return rune overlooks miles.'],
+    arid:['The return rune is hot.','The return rune radiates heat.'],
+  },
+  forest:{
+    canopied:['Leaves shade the return rune.','Leaves veil the return rune.'],
+    overgrown:['Shoots veil the return rune.','Shoots ring the return rune.'],
+    tangled:['Vines bind the return rune.','Vines grip the return rune.'],
+    mossy:['Moss rims the return rune.','Moss pads the return rune.'],
+    loamy:['Loam dusts the return rune.','Loam rims the return rune.'],
+    gnarled:['Roots grip the return rune.','Roots cup the return rune.'],
+    damp:['Dew beads on the return rune.','The return rune drips.'],
+    brambly:['Thorns ring the return rune.','Briars guard the return rune.'],
+    'leaf-strewn':['Leaves bury the return rune.','Leaves pile on the return rune.'],
+  },
+  swamp:{
+    boggy:['The return rune bobs.','The return rune tips.'],
+    sodden:['Water laps at the return rune.','The return rune drips.'],
+    peaty:['Peat stains the return rune.','Peat rims the return rune.'],
+    brackish:['Salt flecks the return rune.','Salt coats the return rune.'],
+    mossy:['Moss pads the return rune.','Moss hugs the return rune.'],
+    sunken:['The return rune dips low.','Water rims the return rune.'],
+    tangled:['Roots knot under the return rune.','Roots grip the return rune.'],
+    overgrown:['Reeds hide the return rune.','Reeds crowd the return rune.'],
+    humid:['The return rune glistens.','Dew films the return rune.'],
+  },
+};
+
+export function arrival(address,visits=1,hint=null) {
   const {biome,key,words}=address;
   const [character,terrain,geography]=words.map(word=>word.id);
   const voice=voices[biome];
@@ -244,7 +282,11 @@ export function arrival(address,visits=1) {
   // without implying this is a first visit or inventing a remembered meeting.
   const index=visits===null ? 0 : visits-1;
   const passage=visits===null ? null : passages[key]?.[index];
-  if(passage) return passage;
   const pick=(lines,stream)=>lines[(seedFor(key,stream)+index)%lines.length];
-  return pick(opening,'arrival/air')(voice.places[geography])+' '+pick(closing,'arrival/ground');
+  const air=pick(opening,'arrival/air')(voice.places[geography]);
+  const base=passage ?? air+' '+pick(closing,'arrival/ground');
+  if(!hint) return base;
+  const full=base+' '+hint;
+  if(passage || full.length<=160) return full;
+  return air+' '+pick(brief[biome][terrain],'arrival/ground')+' '+hint;
 }

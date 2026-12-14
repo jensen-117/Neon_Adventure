@@ -8,7 +8,7 @@ const openings={
   plains:{
     sunlit:'The light turns every grass stem translucent.',
     golden:'Even your shadow has a fine gold border.',
-    bleached:'The stones are the colour of old teeth.',
+    bleached:'The stones are the color of old teeth.',
     vast:'A cloud could spend a week crossing this sky.',
     cloudless:'The sky is blue right down to the grass.',
     shimmering:'A thin slice of the horizon floats in the heat.',
@@ -38,7 +38,7 @@ const openings={
     shaded:'The shade feels cool against your eyelids.',
     lofty:'The highest branches are enjoying different weather.',
     rustling:'A whisper rushes from one crown to the next.',
-    hushed:'You can hear the cloth of your sleeves against your coat.',
+    hushed:'You can hear your own breathing between the trees.',
     creaking:'The trees creak like a fleet of old ships.',
     resinous:'The air is sweet with warm pitch.',
     sylvan:'Patches of sunlight wander over the bark.',
@@ -60,7 +60,7 @@ const openings={
     undergrowth:'A sea of ferns laps at the trunks.',
     hollow:'The ground dips into a sheltered bowl.',
     weald:'Ridge upon wooded ridge fades into the distance.',
-    woods:'A thin trail curls between the trees.',
+    woods:'The trunks stand three and four deep in the gaps.',
   },
   swamp:{
     murky:'Your reflection gives out somewhere below the knees.',
@@ -125,7 +125,7 @@ const closeups={
   swamp:[
     ['Tiny green leaves drift apart on the water.', 'Two golden eyes rise in the gap. The leaves close again.'],
     ['A frog sits very still with its throat puffed out.', 'All that preparation produces a single, rather polite squeak.'],
-    ['A water strider makes six little dents in the surface.', 'A seventh dent keeps pace beside it.'],
+    ['A water strider makes six little dents in the surface.', 'It pushes off. Six tiny rings spread across the pool.'],
     ['A bubble rises under a fallen leaf.', 'The leaf sails several inches before its passenger escapes.'],
     ['A small snail is climbing a reed.', 'The reed bends under its weight. The snail is going downhill now.'],
     ['A line of black tadpoles follows the bank.', 'One is testing a brand new pair of legs.'],
@@ -236,7 +236,7 @@ function landmark(id,site) {
         'Green fumes curl around the dead wood on the '+hand+'.',
         'The wood is polished smooth just where the fumes touch it.'],
       ['A thin tongue of peat winds between the vents.',
-        'Three plumes of vapour rise in ragged turns.',
+        'Three plumes of vapor rise in ragged turns.',
         'The smell arrives a moment later. Unfortunate.'],
       ['A single black basin fills the hollow.',
         'Yellow light seeps through cracks in the crust.',
@@ -244,7 +244,7 @@ function landmark(id,site) {
     case 'wisp_fen':
       return [['Three lights float beneath a willow.',
         'Each casts a little quivering streak on the water.',
-        'For a moment a fourth streak comes swimming up to join them.'],
+        'A fish swims through all three and comes out striped.'],
       ['Six stones break the surface of the pool.',
         'Four lights hover above them, two large and two small.',
         'The smallest light dips low enough to meet its reflection.'],
@@ -253,7 +253,7 @@ function landmark(id,site) {
         'The ripples keep spreading long after the lights pull away.'],
       ['A great flame hangs over open water.',
         'Nine lesser lights form a crown above it.',
-        'In the water the crown is perfectly still.']][level];
+        'Where the light touches the water, tiny bubbles shine like pearls.']][level];
     case 'warrens':
       return [[
         'Roots hang like the teeth of a comb above the burrow mouth.',

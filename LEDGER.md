@@ -52,7 +52,9 @@ Entries start open unless marked decided or verified. Targets indicate a useful 
 - [x] W6.4e.4–6 · [Field record checks](tests/field-records.mjs) cover the six phenomena, Gate isolation, grouped records, setting validation and older checkpoints. [Mobile checks](tests/field-records.py) compare the Workshop with the live panorama and exercise region nicknames, manual rewind and export to a second browser profile.
 - [x] W6.4e · Both batches approved.
 - [x] W6.4f F1 · [Route checks](tests/reading.mjs), [console comparison and storage isolation](tests/reading.py), [inventory and baseline](EDITORIAL.md) and [voice guide](VOICE.md).
-- [ ] Read the [Bayou trip](https://neon-adventure.joseph-jensen17.workers.dev/docs/reading#swamp/murky/humid/bayou) on a phone. Try Source notes and visit two before Batch B.
+- [x] F1 approved after sample readings.
+- [x] F2–4 · [Voice, continuity and cadence](EDITORIAL.md#batch-b--the-red-pen) implemented. [Editorial checks](tests/editorial.mjs) cover full arrivals, floor details, one-off incidents and repeated ACT cues.
+- [ ] Read the new [Bayou](https://neon-adventure.joseph-jensen17.workers.dev/docs/reading#swamp/murky/humid/bayou) and [Fen](https://neon-adventure.joseph-jensen17.workers.dev/docs/reading#swamp/murky/boggy/fen) samples before F5–6.
 - [ ] Compare the six [Workshop samples](WORLD.md#w64e--peculiarities) on a phone. In Golden Parched Prairie, LOOK after arrival, then find The Procession in MENU → Atlas → Peculiarities. Try naming the region and revisiting it.
 
 ## v0.4 play check
@@ -106,7 +108,7 @@ All seven v0.4 bugs verified. BUG-003 stays open for v0.5. [Integration notes](M
 | TECH-005 | v0.5–0.6 | Add headless checks for address determinism, parent restoration, chart persistence and solvable required routes. |
 | TECH-006 | v0.6 | Distinguish occupied cells and blocked edges. Movement, LOOK and the map agree about passage. |
 | TECH-007 | M5 verified | Let arrivals use complete authored sentences with independent highlighting. Check BUG-005. |
-| TECH-008 | v0.6 | Vary routine prose and suppress repeated signals. Walk a short loop and check for A–B–A repetition. |
+| TECH-008 | v0.6 | Ordinary footsteps addressed in F4. Review repeated signals on short loops when adding interactive landmarks. Keep necessary prompts. |
 | TECH-009 | M2 verified | Route input and visible responses consistently across viewers. Exercise BUG-001, BUG-004 and BUG-008. |
 | TECH-010 | v0.5 | Decouple the six painted wheel slots from the destination list. Check all three biomes and independent ring selections. |
 
@@ -135,7 +137,7 @@ All seven v0.4 bugs verified. BUG-003 stays open for v0.5. [Integration notes](M
 
 ## v0.5 planning
 
-[W series and proposed defaults](WORLD.md) · W0 through W6.4f F1 implemented.
+[W series and proposed defaults](WORLD.md) · W0 through W6.4f F4 implemented.
 
 | Work | Ledger coverage |
 |---|---|
@@ -146,7 +148,7 @@ All seven v0.4 bugs verified. BUG-003 stays open for v0.5. [Integration notes](M
 
 ## Remaining before v0.5 closes
 
-1. W6.4f · Review F1 together. Batch B covers F2 voice, F3 continuity and F4 rhythm. Batch C covers F5 phone layout and F6 compatibility, regressions and outstanding device checks.
+1. W6.4f · Review Batch B together. Batch C covers F5 phone layout and F6 compatibility, regressions and outstanding device checks.
 2. Run the [closing journey](WORLD.md#the-journey-that-closes-v05), revisit TECH-002, TECH-005 and TECH-010, then decide whether the world feels worth returning to.
 
 ## Milestone exits

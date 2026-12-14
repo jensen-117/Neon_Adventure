@@ -102,6 +102,7 @@ import {visualIds} from '../phenomena.js';
 import {tales} from '../folklore.js';
 import {observation,lookCount} from '../observation.js';
 import {sampleWalk} from '../footsteps.js';
+import {encounter} from '../peculiarities.js';
 import {arrival} from '../narration.js';
 import {createIris,gateView,CROSSING} from '../aperture.js';
 import {createVistaRenderer} from '../vistas.js';
@@ -297,7 +298,8 @@ function refresh() {
   passage.hidden=!reading;
   if(reading) {
     passage.querySelector('strong').textContent=getBiome(biome).name;
-    passage.querySelector('span').textContent=' · '+arrival(current,level.selectedIndex+1);
+    const visit=level.selectedIndex+1;
+    passage.querySelector('span').textContent=' · '+arrival(current,visit,encounter(current,visit)?.arrival());
   }
   const landmark=portraitTypes.includes(scene.value);
   const indoors=walking && walkFloor().poi;

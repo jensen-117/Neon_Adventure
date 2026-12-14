@@ -20,7 +20,7 @@ export function travelLog(initial) {
   }
   function opening() {
     const hint=regionalStory?.arrival();
-    const passage=arrival(address,visit)+(hint ? ' '+hint : '');
+    const passage=arrival(address,visit,hint);
     return {
       kind:'Arrival',source:hint ? 'narration.js + folklore.js' : 'narration.js',
       rule:(initial.world.journal?.[address.key]?.nickname ?? address.name).toUpperCase(),
