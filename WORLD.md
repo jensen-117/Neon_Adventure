@@ -2,7 +2,7 @@
 
 [Beat 0 and the three word suites](BEAT_0.md#v05--the-world) · [Ledger](LEDGER.md) · [v0.4 baseline](https://github.com/jensen-117/Neon_Adventure/tree/ee94380b8d8a703f1c02057c18b9382251487a2e)
 
-**W6.4d · Observation is ready for playtest.** [Open the Landscape Workshop](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp). All three rings now shape the landscape in all 2,025 regions.
+**W6.4e · Regional peculiarities, Batch A ready for review.** [Open the Landscape Workshop](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp). All three rings now shape the landscape in all 2,025 regions.
 
 You remember a particular Great Cypress. Yesterday you climbed to the second tier, found the passage up, then went home. Today you can dial the same swamp, find the same tree and pick up the trail on your own chart.
 
@@ -167,7 +167,8 @@ Run `node --test tests/*.mjs`, then serve the game locally and run [the browser 
 | W6.4b | Built · First impressions and return visits across all three biomes |
 | W6.4c | Built · Footsteps and twelve-step practice walks |
 | W6.4d | Built · Three layers of LOOK in the wilderness, at landmarks and in the Workshop |
-| W6.4e | Peculiarities · Give roughly one region in five a persistent quirk |
+| W6.4e.1–3 | Built · Regional assignments, 27 stories, recognition and Workshop prose previews. Pause for review. |
+| W6.4e.4–6 | Six visual treatments, the Atlas collection, save compatibility and final checks |
 | W6.4f | Editorial review · Check repetition, clarity, tone, compatibility and phone layout |
 | W6.5 | Compare one change per ring, repeat console and save checks and play the closing journey. |
 
@@ -283,7 +284,17 @@ Local details belong to a square. Passing incidents vary with the walk. Avoid re
 
 ### W6.4e · Peculiarities
 
-Aim for six to nine possibilities per biome. Derive them from the destination, independently of the traveler. They can appear in observations and inspire a nickname or a future adventure. Leave mechanical consequences for later.
+**Batch A · The peculiar world.** An address owns at most one phenomenon. In the first 2,025 destinations there are 405 unusual places, split across 133 Plains, 142 Forest and 130 Swamp. Each biome has five common, three uncommon and one exceptional story. The actual totals are 263 common, 122 uncommon, 20 exceptional and 1,620 ordinary. Keep rarity, undiscovered entries and totals out of the game.
+
+**Identity.** [Assignments](peculiarities.js) use a dedicated version-one roll. [Stories](folklore.js) have permanent IDs and explicit bands so reordering text or adding a new tale cannot shift the old assignments. Allocate new bands in unused space. A canon override can bind an address to a specific local tale or leave it ordinary. Review the assignment fixture when intentionally changing the world. Never draw from the geography stream.
+
+**Manifestation.** A hint accompanies one crossing in three. A later crossing can give a familiar greeting. A travel sign replaces an ordinary spoken footstep after 8–12 eligible ordinary steps, waiting through quiet slots. Boundaries, discoveries, passages and return cues retain priority. Three outdoor signs rotate. There are 26 compatible interior settings with two signs and a closer reading each. The Late Reflection can follow an adventurer to the pool on Cypress Tier I. The Second Sun stays outside the Warrens.
+
+**Recognition.** A sign remains available for the next deliberate LOOK on compatible ground. Lingering for two LOOKs in one place can reveal a peculiarity even without a sign. The special reading preserves the sight line and leaves the next ordinary observation waiting. The first recognition names the phenomenon. In Batch A this memory lasts only for the current crossing and resets on load. No adventure, chart, save format or Atlas field changes. The region retains its identity across games.
+
+**Review pause.** Enter Golden Parched Prairie and read the arrival. Leave the rune and try LOOK. Compare [The Returning Leaf](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#forest/hushed/mossy/glade/peculiarities/returning_leaf/arrival), [The Empty Gallop](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#plains/golden/rolling/prairie/peculiarities/empty_gallop/trail) and [The Late Reflection](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp/murky/humid/bayou/peculiarities/late_reflection/inside). Workshop stories are deliberately selectable samples. They reveal no real assignments.
+
+**Batch B · Seeing and remembering.** After review, give the Second Sun, Procession, Returning Leaf, Hanging Rain, Wandering Lights and Upstream visual treatments. Add the Atlas collection after the first deliberate identification. List recorded observations and their documented locations, including personal nicknames. Follow the cartridge through save, rewind, export and import. Keep ordinary places free of empty labels. Finish with distribution, compatibility and regression checks before W6.4f.
 
 ## The journey that closes v0.5
 

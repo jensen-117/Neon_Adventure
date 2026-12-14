@@ -2,8 +2,8 @@
 // even when two pseudorandom streams happen to start with the same number.
 export const VERSION = 1;
 
-export function seedFor(key, stream = 'layout') {
-  const text = 'world/' + VERSION + '/' + key + '/' + stream;
+export function seedFor(key, stream = 'layout', version = VERSION) {
+  const text = 'world/' + version + '/' + key + '/' + stream;
   let h = 2166136261;
   for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
   return h >>> 0;

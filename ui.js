@@ -1,5 +1,6 @@
 import { lookCount } from './observation.js';
-import { footsteps } from './footsteps.js';
+import { encounter } from './peculiarities.js';
+import { footsteps, stepKind } from './footsteps.js';
 import { arrival } from './narration.js';
 import { createIris, DORMANT, TUNING, ALIGNED, CROSSING } from './aperture.js';
 import { annotate, limitFor, siteName } from './journal.js';
@@ -107,6 +108,7 @@ function restore(save, name) {
   if (frame) {
     appendRule(state.address.name.toUpperCase());
     appendLog({ segments:[name+' · '+getFrameTitle(frame,state.world)+' · Facing '+DIRECTION_VECTORS[frame.facing].label+'.'], typewriter:false });
+    regionalStory=encounter(state.address,state.world.regions[state.address.key].visits);
     observe();
   }
 }
@@ -119,7 +121,13 @@ let panAnimId = null;
 let ambientTick = 0;
 let activeTypewriter = null;
 let narrateStep=footsteps();
+let regionalStory=null;
+let consecutiveLooks=0;
 let lookIndex=0;
+function resetLook() {
+  lookIndex=0;
+  consecutiveLooks=0;
+}
 
 const gate = createGate(dom.stageFrame, dispatchAction, prefersReducedMotion,
   () => new Set(Object.keys(state.world.regions)));
@@ -214,7 +222,8 @@ function trimLog() {
 }
 
 function clearLog() {
-  lookIndex=0;
+  regionalStory=null;
+  resetLook();
   narrateStep=footsteps();
   flushActiveTypewriter();
   dom.log.textContent = '';
@@ -582,13 +591,16 @@ function activateRuneDeployment(address) {
   clearLog();
 
   renderConsole();
+  const visit=state.world.regions[address.key].visits;
+  regionalStory=encounter(address,visit);
+  const hint=regionalStory?.arrival();
   appendRule(address.name.toUpperCase());
   appendLog({
     prefix: '»',
     variant: 'biome',
     segments: [
       { text: deployed.biome.name, className: 'fx-highlight' },
-      ' · '+arrival(address,state.world.regions[address.key].visits),
+      ' · '+arrival(address,visit)+(hint ? ' '+hint : ''),
     ],
   });
 }
@@ -608,7 +620,7 @@ function activatePauseSelection() {
 
   if (chosen.id === 'retreat') {
     const res = retreatLayer(state);
-    lookIndex=0;
+    resetLook();
     state = res.state;
     viewer.pop();
     if (res.kind === 'retreat_poi') {
@@ -679,7 +691,7 @@ function handleExploreForward() {
   }
 
   const sceneChanged = Boolean(result.poiEntered || result.poiLeft);
-  lookIndex=0;
+  resetLook();
   renderConsole({ transition: sceneChanged });
   footfall();
 
@@ -756,12 +768,15 @@ function handleExploreForward() {
 
   const familiar=previous.visited.includes(tileKey(frame.x,frame.y));
   const history=frame.kind==='poi' ? state.world.charts[frame.key].history : state.world.regions[frame.key];
-  const line=narrateStep(state.address,frame,history?.visits ?? 1,familiar,getPoi(frame.poiId));
+  const visit=history?.visits ?? 1;
+  const sign=regionalStory?.step(frame,stepKind(frame,visit,familiar)==='quiet');
+  const line=sign ?? narrateStep(state.address,frame,visit,familiar,getPoi(frame.poiId));
+  if(sign) chartReply(sign);
   if(line) appendLog({ prefix:'>',segments:[line] });
 }
 
 function handleExploreTurn(turnFn, dialDelta, panDelta) {
-  lookIndex=0;
+  resetLook();
   const result = turnFn(state);
   state = result.state;
   dialAngle += dialDelta;
@@ -779,7 +794,7 @@ function handleExploreTurn(turnFn, dialDelta, panDelta) {
 function handleExploreConfirm() {
   const transition = enterPoiOrDeeper(state);
   if (transition) {
-    if (transition.kind !== 'visit_vignette') lookIndex=0;
+    if (transition.kind !== 'visit_vignette') resetLook();
     if (transition.kind === 'enter_poi') {
       state = transition.state;
       syncCompassToFacing(transition.frame.facing);
@@ -856,12 +871,16 @@ function chartReply(text) {
   dom.mapLegend.scrollTop = 0;
 }
 
-function observe() {
+function observe(deliberate=false) {
   const info = inspectSurroundings(state,lookIndex);
   if (!info) return;
-  lookIndex=(lookIndex+1)%lookCount;
-  // Keep the scout result above the fold in the short map legend.
-  chartReply(info.cue+' '+info.detail);
+  consecutiveLooks=deliberate ? consecutiveLooks+1 : 0;
+  const found=deliberate && regionalStory?.investigate(getActiveFrame(state),consecutiveLooks>=2);
+  // Insert the special reading without skipping either half of a local story.
+  if(!found) lookIndex=(lookIndex+1)%lookCount;
+  const detail=found ? found.detail : info.detail;
+  const notice=found?.first ? 'Peculiarity recognized · '+found.name : '';
+  chartReply([info.cue,detail,notice].filter(Boolean).join(' '));
   const tagClass =
     info.aheadStatus === 'wall'
       ? 'fx-danger-badge'
@@ -873,9 +892,10 @@ function observe() {
     prefix: '◆',
     segments: [
       { text: info.hereLabel.toUpperCase(), className: tagClass },
-      ` ${info.summary}`,
+      ` ${detail} ${info.cue}`,
     ],
   });
+  if(notice) appendLog({prefix:'✧',typewriter:false,variant:'discovery',segments:[notice]});
 }
 
 /* ==========================================================================
@@ -1107,7 +1127,7 @@ function travelInput(action) {
   }
   if (chart) viewer.active.reply = '';
   switch (action) {
-    case 'look': return observe();
+    case 'look': return observe(true);
     case 'confirm': return handleExploreConfirm();
     case 'forward': return handleExploreForward();
     case 'turn-left': return handleExploreTurn(turnLeft, 90, -PAN_PER_QUARTER);

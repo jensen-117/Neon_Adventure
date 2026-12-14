@@ -31,6 +31,18 @@ select { height:42px; min-width:0; font-size:13px; flex:1 }
 #walk li.quiet { color:#9aaca6; padding-block:0 }
 #walk-note { margin:10px 0 0; color:#98efda; font-size:12px }
 #views.walking #scene { flex:0.75 }
+#views.story #scene { flex:0.95 }
+@media(max-width:380px) {
+  #views.story { flex-wrap:wrap }
+  #views.story select, #views.story #scene { flex:1 1 100% }
+}
+#stories { margin-top:10px }
+#stories h2 { margin:0 0 6px; font-size:16px; color:#ffe1a0 }
+#stories nav { gap:4px }
+#stories article { border-left:3px solid #82cbba; background:#101916; padding:9px 10px; margin-top:8px; line-height:1.5 }
+#stories article div+div { border-top:1px solid #284137; margin-top:7px; padding-top:7px }
+#stories strong { display:block; font-size:12px; color:#98efda }
+#stories small { margin:6px 0 }
 [hidden] { display:none!important }
 #sample { flex:1.5 }
 #controls button { padding:2px }
@@ -64,6 +76,16 @@ small { color:#b1b6a9; display:block; margin-top:12px; line-height:1.5 }
   <button id="close-look" hidden>Close</button>
 </nav>
 <div id="detail" aria-live="polite" hidden></div>
+<div id="stories" hidden>
+  <h2></h2>
+  <nav aria-label="Peculiarity passages">
+    <button data-part="arrival">Arrival</button><button data-part="trail">Walk</button>
+    <button data-part="look">LOOK</button><button data-part="return">Return</button>
+    <button data-part="inside">Inside</button>
+  </nav>
+  <article aria-live="polite"></article>
+  <small>Prose sample only. This place may have a different story or none at all.</small>
+</div>
 <div id="walk-note" hidden></div>
 <ol id="walk" aria-label="Twelve simulated steps" hidden></ol>
 <nav aria-label="Compare one ring" id="rings">
@@ -75,6 +97,7 @@ small { color:#b1b6a9; display:block; margin-top:12px; line-height:1.5 }
 <small id="help"></small>
 <small>LOOK cycles through three observations. Directions and discoveries belong to the game. The Workshop never opens your adventure or reveals where landmarks are.</small>
 <script type="module">
+import {tales} from '../folklore.js';
 import {observation,lookCount} from '../observation.js';
 import {sampleWalk} from '../footsteps.js';
 import {arrival} from '../narration.js';
@@ -88,6 +111,39 @@ const scene=document.querySelector('#scene');
 const level=document.querySelector('#level');
 const sample=document.querySelector('#sample');
 const passage=document.querySelector('#passage');
+const stories=document.querySelector('#stories');
+const partsOfStory=stories.querySelectorAll('[data-part]');
+let part='arrival';
+for(const button of partsOfStory) button.onclick=()=>{ part=button.dataset.part; update(); };
+function showStory() {
+  const story=tales[current.biome][level.selectedIndex];
+  const interiors=Object.entries(story.inside);
+  if(!interiors.length && part==='inside') part='arrival';
+  stories.querySelector('h2').textContent=story.name;
+  for(const button of partsOfStory) {
+    button.hidden=button.dataset.part==='inside' && !interiors.length;
+    button.setAttribute('aria-pressed',button.dataset.part===part);
+  }
+  const article=stories.querySelector('article');
+  article.replaceChildren();
+  function add(label,text) {
+    const row=document.createElement('div'), heading=document.createElement('strong');
+    heading.textContent=label;
+    row.append(heading,text);
+    article.append(row);
+  }
+  if(part==='arrival') add('A first hint',story.hint);
+  if(part==='trail') story.steps.forEach((s,i)=>add('Sign '+(i+1),s));
+  if(part==='look') add('A closer look',story.look);
+  if(part==='return') add('On a later crossing',story.returning);
+  if(part==='inside') for(const [key,[stepLine,alternate,lookLine]] of interiors) {
+    const [id,floor]=key.split('/');
+    const poi=getPoi(id);
+    const label=poi.name+(floor ? ' · Tier '+['I','II','III'][floor-1] : '');
+    add(label,stepLine+' '+alternate);
+    add('LOOK',lookLine);
+  }
+}
 const walk=document.querySelector('#walk'), note=document.querySelector('#walk-note');
 const familiar=document.querySelector('#familiar'), another=document.querySelector('#another');
 let retrace=false, trip=1;
@@ -168,7 +224,7 @@ function renderMain() {
   const selected=active.find(v=>v.selected);
   if(scene.value!=='rune_gate') {
     iris.reset();
-    draw(selected.scene,['narration','walk'].includes(scene.value) ? 0 : 36*facing,0,tick);
+    draw(selected.scene,['narration','walk','peculiarities'].includes(scene.value) ? 0 : 36*facing,0,tick);
     return;
   }
   const stage=across ? CROSSING : level.selectedIndex;
@@ -179,7 +235,7 @@ function renderMain() {
   draw(across && !iris.moving ? view.destination : view,0,0,tick);
 }
 function render() {
-  for(const v of active) v.paint(v.scene,['narration','walk'].includes(scene.value) ? 0 : 36*facing,0,tick);
+  for(const v of active) v.paint(v.scene,['narration','walk','peculiarities'].includes(scene.value) ? 0 : 36*facing,0,tick);
   renderMain();
 }
 function position() {
@@ -188,7 +244,8 @@ function position() {
   turn.textContent='Turn · '+'NESW'[facing];
   reset.textContent=String.fromCharCode(65+x)+(y+1)+' ↺';
   for(const v of active) {
-    if(scene.value==='walk') {
+    if(scene.value==='peculiarities') v.scene=landscape(v.address.key,5,5);
+    else if(scene.value==='walk') {
       const {poi,page}=walkFloor();
       v.scene=poi ? portrait(v.address.key,poi.id,null,page,0) : landscape(v.address.key,5,5);
     } else if(scene.value==='narration') v.scene=landscape(v.address.key,5,5);
@@ -209,6 +266,10 @@ function refresh() {
   crossing.textContent='Preview crossing';
   if(across) iris.reset();
   across=false;
+  const storytelling=scene.value==='peculiarities';
+  stories.hidden=!storytelling;
+  document.querySelector('#views').classList.toggle('story',storytelling);
+  if(storytelling) showStory();
   const walking=scene.value==='walk';
   document.querySelector('#views').classList.toggle('walking',walking);
   walk.hidden=note.hidden=familiar.hidden=another.hidden=!walking;
@@ -234,7 +295,7 @@ function refresh() {
     ? '1–2 · Fungi   3 · Amber   4 · Half-lit   5 · Spent   6 · Blue flame'
     : 'Compare the same setting across six designs.';
   document.querySelector('p').textContent=comparing ? comparison : words[ring].hint;
-  document.querySelector('#help').textContent=walking ? 'Toggle New ground to retrace the same practice route. Dots mark quiet steps. No real sites or events are shown.' : reading ? 'Choose a visit to hear another arrival at F6. These visits are simulated.' : gate ? 'Choose Dormant, Tuning or Aligned to see the iris. The view faces north at F6.' : landmark
+  document.querySelector('#help').textContent=storytelling ? 'Choose a phenomenon above the landscape. Inside appears when a story extends into a landmark.' : walking ? 'Toggle New ground to retrace the same practice route. Dots mark quiet steps. No real sites or events are shown.' : reading ? 'Choose a visit to hear another arrival at F6. These visits are simulated.' : gate ? 'Choose Dormant, Tuning or Aligned to see the iris. The view faces north at F6.' : landmark
     ? 'Choose Variations to compare designs. Geography stays outdoors. Switch to Landscape to change it.'
     : 'Turn and step to sample scenery. Tap the coordinate to return to F6.';
   const options=comparing ? Array.from({length:sampleCount}) : suites[biome][ring];
@@ -251,6 +312,10 @@ function refresh() {
   position();
 }
 function addressLink(key,type=scene.value) {
+  if(type==='peculiarities') {
+    const id=key.split('/')[0]===current.biome ? level.value : tales[key.split('/')[0]][0].id;
+    return '#'+key+'/peculiarities/'+id+'/'+part;
+  }
   if(type==='walk') {
     const path=level.value.split('/')[0];
     const floor=path && getBiome(key.split('/')[0]).poiPool.includes(path) ? level.value : 'surface/0';
@@ -265,9 +330,15 @@ function update() {
   rememberView();
 }
 function available(biome) {
-  return ['rune_gate','narration','walk',...portraitTypes.filter(id=>getBiome(biome).poiPool.includes(id))];
+  return ['rune_gate','narration','walk','peculiarities',...portraitTypes.filter(id=>getBiome(biome).poiPool.includes(id))];
 }
 function setLevels(requested) {
+  if(scene.value==='peculiarities') {
+    const pool=tales[current.biome];
+    level.replaceChildren(...pool.map(t=>new Option(t.name,t.id)));
+    if(pool.some(t=>t.id===requested)) level.value=requested;
+    return;
+  }
   if(scene.value==='walk') {
     const options=[new Option('Wilderness','surface/0')];
     for(const id of getBiome(current.biome).poiPool) {
@@ -300,7 +371,7 @@ function setLevels(requested) {
 }
 function showBiome() {
   const parts=location.hash.slice(1).split('/');
-  const marker=parts.indexOf('look',4);
+  const marker=parts[4]==='peculiarities' ? -1 : parts.indexOf('look',4);
   const saved=marker<0 ? [] : parts.splice(marker+1).map(Number);
   const valid=(n,max)=>Number.isInteger(n) && n>=0 && n<max;
   if(marker>=0) parts.splice(marker);
@@ -313,17 +384,18 @@ function showBiome() {
   const [id,,,,type,number,floor]=parts;
   current=parseAddress(parts.slice(0,4).join('/')) ?? parseAddress(Object.hasOwn(defaults,id) ? defaults[id] : defaults.swamp);
   const types=available(current.biome);
-  scene.replaceChildren(new Option('Landscape',''),...types.map(k=>new Option(({rune_gate:'Rune Gate',narration:'Narration',walk:'Walk'})[k] ?? getPoi(k).name,k)));
+  scene.replaceChildren(new Option('Landscape',''),...types.map(k=>new Option(({rune_gate:'Rune Gate',narration:'Narration',walk:'Walk',peculiarities:'Peculiarities'})[k] ?? getPoi(k).name,k)));
   scene.value=types.includes(type) ? type : '';
   variant=Number.isInteger(+number) && +number>=1 && +number<=sampleCount ? +number-1 : 0;
   if(scene.value==='narration') variant=0;
   trip=type==='walk' && Number.isSafeInteger(+parts[7]) && +parts[7]>0 ? +parts[7] : 1;
   retrace=type==='walk' && parts[8]==='familiar';
-  setLevels(type==='walk' ? number+'/'+floor : type==='narration' ? Number(number)-1 : Number(floor));
+  part=type==='peculiarities' && [...partsOfStory].some(b=>b.dataset.part===floor) ? floor : 'arrival';
+  setLevels(type==='peculiarities' ? number : type==='walk' ? number+'/'+floor : type==='narration' ? Number(number)-1 : Number(floor));
   ring=0;
   refresh();
 }
-scene.onchange=()=>{ setLevels(); ring=0; update(); };
+scene.onchange=()=>{ part='arrival'; setLevels(); ring=0; update(); };
 sample.onclick=()=>{ variant=(variant+1)%sampleCount; update(); };
 level.onchange=update;
 familiar.onclick=()=>{ retrace=!retrace; update(); };
