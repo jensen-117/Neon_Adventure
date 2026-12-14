@@ -2,7 +2,7 @@
 
 [Beat 0 and the three word suites](BEAT_0.md#v05--the-world) · [Ledger](LEDGER.md) · [v0.4 baseline](https://github.com/jensen-117/Neon_Adventure/tree/ee94380b8d8a703f1c02057c18b9382251487a2e)
 
-**W6.4c · Footsteps are ready for playtest.** [Open the Landscape Workshop](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp). All three rings now shape the landscape in all 2,025 regions.
+**W6.4d · Observation is ready for playtest.** [Open the Landscape Workshop](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp). All three rings now shape the landscape in all 2,025 regions.
 
 You remember a particular Great Cypress. Yesterday you climbed to the second tier, found the passage up, then went home. Today you can dial the same swamp, find the same tree and pick up the trail on your own chart.
 
@@ -166,7 +166,7 @@ Run `node --test tests/*.mjs`, then serve the game locally and run [the browser 
 | W6.4a | Built · Deterministic regional narration and a Workshop preview |
 | W6.4b | Built · First impressions and return visits across all three biomes |
 | W6.4c | Built · Footsteps and twelve-step practice walks |
-| W6.4d | Observation · Add local and artwork-aware details to LOOK |
+| W6.4d | Built · Three layers of LOOK in the wilderness, at landmarks and in the Workshop |
 | W6.4e | Peculiarities · Give roughly one region in five a persistent quirk |
 | W6.4f | Editorial review · Check repetition, clarity, tone, compatibility and phone layout |
 | W6.5 | Compare one change per ring, repeat console and save checks and play the closing journey. |
@@ -271,9 +271,19 @@ Local details belong to a square. Passing incidents vary with the walk. Avoid re
 
 **Practice walk.** Try [twelve steps in Murky Humid Bayou](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp/murky/humid/bayou/walk/surface/0/1/new). Tap New ground to retrace the route on familiar ground or Next walk to hear another visit. Dots mark silence in the Workshop. These sample coordinates use the game's narrator without consulting actual site placements or writing a save.
 
-**LOOK.** LOOK always answers and keeps its directional information. When observing a landmark, match details such as wax, flame and fungi to its actual portrait.
+### W6.4d · Observation
 
-**Peculiarities.** Aim for six to nine possibilities per biome. Derive them from the destination, independently of the traveler. They can appear in observations and inspire a nickname or a future adventure. Leave mechanical consequences for later.
+**W6.4d.1 · Sight lines.** LOOK and ACT on open ground read one cell ahead. Repeat to move from a first impression to a detail and its follow-up, then cycle. Every reading includes the same practical direction. The live map puts it first. A successful step, turn or change of floor restarts the sequence. The counter lives in the interface. Loading an adventure gives the opening observation again. Looking never marks a discovery, advances travel or edits the Atlas. Remote charts keep their existing inspection rules.
+
+**W6.4d.2 · Wilderness.** A regional word sets the scene, a local detail places the traveler, and a second and third LOOK reward lingering. The three rings take turns across neighboring squares. Position, address and facing keep the little stories stable on a return visit. Let the guide be amused, let the player draw conclusions, and leave room for an unexplained oddity. No observation demands an action or promises a reward.
+
+**W6.4d.3 · Portraits.** Read the same site and level the viewer displays. All eight landmarks and fifteen interior floors have observations. A fixed portrait holds its details when turning, while the practical direction changes. Old Growth uses the renderer’s candle setting. Great Cypress carries its bend and the Enchanted Copse its lights. Longer-range sounds and hints belong to v0.6.
+
+**W6.4d.4 · Workshop.** Tap LOOK on a landscape or landmark. Compare [the Bayou at F6](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp/murky/humid/bayou/look/1) with the next square north. In [Old Growth](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#forest/hushed/mossy/glade/old_growth/6/0/look/2), read the third line, then compare a spent candle and a living fungus. Links retain the observation, position and facing. The Workshop supplies the description alone, with no real map, adventure or neighboring sites.
+
+### W6.4e · Peculiarities
+
+Aim for six to nine possibilities per biome. Derive them from the destination, independently of the traveler. They can appear in observations and inspire a nickname or a future adventure. Leave mechanical consequences for later.
 
 ## The journey that closes v0.5
 

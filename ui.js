@@ -1,3 +1,4 @@
+import { lookCount } from './observation.js';
 import { footsteps } from './footsteps.js';
 import { arrival } from './narration.js';
 import { createIris, DORMANT, TUNING, ALIGNED, CROSSING } from './aperture.js';
@@ -118,6 +119,7 @@ let panAnimId = null;
 let ambientTick = 0;
 let activeTypewriter = null;
 let narrateStep=footsteps();
+let lookIndex=0;
 
 const gate = createGate(dom.stageFrame, dispatchAction, prefersReducedMotion,
   () => new Set(Object.keys(state.world.regions)));
@@ -212,6 +214,7 @@ function trimLog() {
 }
 
 function clearLog() {
+  lookIndex=0;
   narrateStep=footsteps();
   flushActiveTypewriter();
   dom.log.textContent = '';
@@ -605,6 +608,7 @@ function activatePauseSelection() {
 
   if (chosen.id === 'retreat') {
     const res = retreatLayer(state);
+    lookIndex=0;
     state = res.state;
     viewer.pop();
     if (res.kind === 'retreat_poi') {
@@ -675,6 +679,7 @@ function handleExploreForward() {
   }
 
   const sceneChanged = Boolean(result.poiEntered || result.poiLeft);
+  lookIndex=0;
   renderConsole({ transition: sceneChanged });
   footfall();
 
@@ -756,6 +761,7 @@ function handleExploreForward() {
 }
 
 function handleExploreTurn(turnFn, dialDelta, panDelta) {
+  lookIndex=0;
   const result = turnFn(state);
   state = result.state;
   dialAngle += dialDelta;
@@ -773,6 +779,7 @@ function handleExploreTurn(turnFn, dialDelta, panDelta) {
 function handleExploreConfirm() {
   const transition = enterPoiOrDeeper(state);
   if (transition) {
+    if (transition.kind !== 'visit_vignette') lookIndex=0;
     if (transition.kind === 'enter_poi') {
       state = transition.state;
       syncCompassToFacing(transition.frame.facing);
@@ -850,9 +857,11 @@ function chartReply(text) {
 }
 
 function observe() {
-  const info = inspectSurroundings(state);
+  const info = inspectSurroundings(state,lookIndex);
   if (!info) return;
-  chartReply(info.summary);
+  lookIndex=(lookIndex+1)%lookCount;
+  // Keep the scout result above the fold in the short map legend.
+  chartReply(info.cue+' '+info.detail);
   const tagClass =
     info.aheadStatus === 'wall'
       ? 'fx-danger-badge'

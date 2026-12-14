@@ -1,6 +1,6 @@
 # Neon Adventure · Working ledger
 
-[Beat 0 design](BEAT_0.md) · Baseline [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · [The Machine](MACHINE.md) · v0.4 complete · [v0.5 The World](WORLD.md) · W6.4c Footsteps playtest
+[Beat 0 design](BEAT_0.md) · Baseline [v0.3](https://github.com/jensen-117/Neon_Adventure/tree/deaa544ef3acff4ba5cfe7293e934c876c17ac5d) · [The Machine](MACHINE.md) · v0.4 complete · [v0.5 The World](WORLD.md) · W6.4d Observation playtest
 
 Entries start open unless marked decided or verified. Targets indicate a useful time to revisit an item. Keep IDs stable, link fixes to commits and record the check that passed. Add discoveries from play here.
 
@@ -43,7 +43,9 @@ Entries start open unless marked decided or verified. Targets indicate a useful 
 - [x] W6.4a–b · [Arrival checks](tests/narration.mjs) cover 2,025 addresses × six visits, short passages, unknown visit counts and the Bayou frog through transfer and rewind. [Workshop checks](tests/atmosphere.py) compare previews with play and test shared visit links. All 24,211 generated maps match 5099a31.
 - [x] W6.4a–b · Regional arrivals approved.
 - [x] W6.4c · [Footstep checks](tests/footsteps.mjs) cover pacing, familiar paths, local details and repetition across all addresses and 15 floors. [Phone checks](tests/footsteps.py) cover practice walks, motion settings, LOOK, discovery and boundaries.
-- [ ] Compare [new and familiar ground](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp/murky/humid/bayou/walk/surface/0/1/new) in the Workshop, then walk north from F6 in the game. Check whether the compass pulse and tiny bob make quiet steps feel responsive. W6.4d brings local observations to LOOK.
+- [ ] Compare [new and familiar ground](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp/murky/humid/bayou/walk/surface/0/1/new) in the Workshop, then walk north from F6 in the game. Check whether the compass pulse and tiny bob make quiet steps feel responsive.
+- [x] W6.4d · [Observation checks](tests/observation.mjs) cover all addresses, six portrait designs, thirteen fine details, all floors, one-cell cues and read-only scouting. [Mobile checks](tests/observation.py) compare the Workshop and live game, including movement resets and map replies.
+- [ ] At [Murky Humid Bayou](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#swamp/murky/humid/bayou/look/1), LOOK three times before moving. Try [the traveling flame](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#forest/hushed/mossy/glade/old_growth/6/0/look/2) and check the rhythm on a phone.
 - [ ] Try [Old Growth](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#forest/primeval/gnarled/grove/old_growth/3/0) and [Enchanted Copse](https://neon-adventure.joseph-jensen17.workers.dev/docs/swamp#forest/hushed/mossy/glade/enchanted_copse/2/0) on a phone. Check the silk against daylight and watch where the motes come to rest.
 
 ## v0.4 play check
@@ -125,7 +127,7 @@ All seven v0.4 bugs verified. BUG-003 stays open for v0.5. [Integration notes](M
 
 ## v0.5 planning
 
-[W series and proposed defaults](WORLD.md) · W0 through W6.4c implemented.
+[W series and proposed defaults](WORLD.md) · W0 through W6.4d implemented.
 
 | Work | Ledger coverage |
 |---|---|
@@ -133,6 +135,12 @@ All seven v0.4 bugs verified. BUG-003 stays open for v0.5. [Integration notes](M
 | W2–W3 · Repeatable places and personal charts | TECH-003, TECH-005, DESIGN-003. Verify BUG-003 in memory. |
 | W4–W5 · Local saves and Atlas | TECH-004. BUG-003 verified on reload and Atlas redial. |
 | W6 · Regional atmosphere and integration | Compare single-word effects. Repeat the v0.4 checks and the two-tree journey. Leave route solvability for v0.6. |
+
+## Remaining before v0.5 closes
+
+1. W6.4e · Regional peculiarities. Give about one place in five a recognizable, persistent quirk.
+2. W6.4f · Review the complete narration on a phone. Check repetition, tone, artwork agreement, cues, legacy saves and the open device checks above.
+3. Run the [closing journey](WORLD.md#the-journey-that-closes-v05), revisit TECH-002, TECH-005 and TECH-010, then decide whether the world feels worth returning to.
 
 ## Milestone exits
 

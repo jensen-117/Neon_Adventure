@@ -1,3 +1,4 @@
+import { observation } from './observation.js';
 import { landscape, portrait, portraitTypes } from './landscape.js';
 import { atmosphere } from './atmosphere.js';
 import { siteName } from './journal.js';
@@ -742,67 +743,30 @@ export function retreatLayer(state) {
   };
 }
 
-/**
- * Context-sensitive scouting when ACT is pressed on open ground.
- */
-export function inspectSurroundings(state) {
-  const frame = getActiveFrame(state);
-  const currentTile = getCurrentTile(state);
-  if (!frame || !currentTile) return null;
-
-  const vec = DIRECTION_VECTORS[frame.facing];
-  const aheadTile = getTile(frame, frame.x + vec.dx, frame.y + vec.dy);
-  const biome = getBiome(frame.biomeId);
-  const poi = frame.kind === 'poi' ? getPoi(frame.poiId) : getPoi(currentTile.poiId);
-  const hereLabel = frame.kind === 'overworld' && poi
-    ? siteName(state.world,currentTile.siteKey,poi,true) : getFrameTitle(frame,state.world);
-  const baseDesc = poi ? poi.lookText : biome.lookText;
-
-  if (!aheadTile) {
-    return {
-      hereLabel,
-      aheadStatus: 'wall',
-      summary: `${baseDesc} Directly ${vec.label.toLowerCase()}, the outer boundary seals the way.`,
-    };
+// LOOK and open-ground ACT share a read-only, one-cell sight line.
+export function inspectSurroundings(state,index=0) {
+  const frame=getActiveFrame(state);
+  if(!frame || state.mode!=='explore') return null;
+  const vec=DIRECTION_VECTORS[frame.facing];
+  const direction=vec.label.toLowerCase();
+  const ahead=getTile(frame,frame.x+vec.dx,frame.y+vec.dy);
+  const scene=getViewportScene(state);
+  const hereLabel=frame.kind==='overworld' && getCurrentTile(state).poiId
+    ? scene.title : getFrameTitle(frame,state.world);
+  const detail=observation(state.address,scene,frame.facing,index);
+  function reply(aheadStatus,cue) {
+    return {hereLabel,aheadStatus,detail,cue,summary:detail+' '+cue};
   }
-
-  if (frame.kind === 'overworld' && aheadTile.poiId) {
-    const aheadPoi = getPoi(aheadTile.poiId);
-    return {
-      hereLabel,
-      aheadStatus: 'poi',
-      summary: `${baseDesc} Just ${vec.label.toLowerCase()}, you catch sight of ${siteName(state.world,aheadTile.siteKey,aheadPoi,true)}.`,
-    };
+  if(!ahead) return reply('wall',`The boundary blocks travel ${direction}.`);
+  if(frame.kind==='overworld' && ahead.poiId) {
+    const name=siteName(state.world,ahead.siteKey,getPoi(ahead.poiId),true);
+    return reply('poi',`Just ${direction}, you catch sight of ${name}.`);
   }
-
-  if (aheadTile.feature === 'return_gate') {
-    return {
-      hereLabel,
-      aheadStatus: 'poi',
-      summary: `${baseDesc} Just ${vec.label.toLowerCase()}, the return rune hums gently.`,
-    };
+  if(ahead.feature==='return_gate') return reply('poi',`Just ${direction}, the return rune hums gently.`);
+  if(ahead.feature==='poi_deeper') {
+    const verb=getPoi(frame.poiId).depthStyle==='ascent' ? 'climbs higher' : 'leads deeper';
+    return reply('poi',`Just ${direction}, a passage ${verb}.`);
   }
-
-  if (aheadTile.feature === 'poi_deeper') {
-    const verb = poi?.depthStyle === 'ascent' ? 'climbs higher' : 'leads deeper';
-    return {
-      hereLabel,
-      aheadStatus: 'poi',
-      summary: `${baseDesc} Just ${vec.label.toLowerCase()}, a passage ${verb}.`,
-    };
-  }
-
-  if (aheadTile.feature === 'poi_exit') {
-    return {
-      hereLabel,
-      aheadStatus: 'poi',
-      summary: `${baseDesc} Just ${vec.label.toLowerCase()}, the way back lies open.`,
-    };
-  }
-
-  return {
-    hereLabel,
-    aheadStatus: 'open',
-    summary: `${baseDesc} Clear ground stretches ${vec.label.toLowerCase()}.`,
-  };
+  if(ahead.feature==='poi_exit') return reply('poi',`Just ${direction}, the way back lies open.`);
+  return reply('open',`Clear ground stretches ${direction}.`);
 }

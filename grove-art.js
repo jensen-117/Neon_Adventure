@@ -1,3 +1,4 @@
+import { copseLights, shelfCount } from './portrait-details.js';
 import { candleStyle } from './shelves.js';
 // The same tree lean, bark markings and arrangement of lights follow a site.
 const {sin,cos,abs,round,floor,hypot,PI}=Math;
@@ -98,7 +99,7 @@ export function createGroveArt({dot,bar,disc,dither,noise,fungus,candles}) {
     const style=candleStyle(detail);
     const mount=d=>48+d*(26-level*2+(d===side ? design%3 : 0)-6);
     const tree=style==='wild' ? side : -side;
-    for(let i=0;i<2+design%2;i++) {
+    for(let i=0;i<shelfCount(site);i++) {
       const y=13+detail%3+i*7;
       fungus(mount(tree)+tree*(i%2)*3,y,-tree,7+(detail+i*3)%5);
     }
@@ -137,7 +138,7 @@ export function createGroveArt({dot,bar,disc,dither,noise,fungus,candles}) {
     for(const d of [-1,1]) for(let i=0;i<6;i++)
       fern(48+d*(12+i*4),41-i%3,-d,6+(i+detail)%6,t,silver[2],dew);
     // Wandering lights settle into a site-specific constellation.
-    const count=4+design%3;
+    const count=copseLights(site);
     for(let i=0;i<count;i++) {
       const angle=i*PI*2/count+side*.4;
       const x=48+round(cos(angle)*(14-level*2)+(2-level)*sin(t*.17+i));

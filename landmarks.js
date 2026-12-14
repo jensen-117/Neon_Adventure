@@ -1,3 +1,4 @@
+import { cypressBend, shelfCount } from './portrait-details.js';
 import { createShelves } from './shelves.js';
 import { createGroveArt } from './grove-art.js';
 import { createFieldArt } from './field-art.js';
@@ -133,7 +134,7 @@ export function createPortraitRenderer(setPx,dither,noise,border,glow) {
 
   function cypress({design,side,detail,level},region,t) {
     const p=region.light.palette;
-    const bend=[4,15,1,3,10,8][design]*side;
+    const bend=cypressBend({design,side});
     const girth=[15,13,19,17,13,16][design];
     const time=t*region.light.flow;
     const axis=y=>48+round(bend*Math.max(0,1-y/34)**2+sin(y*.21+detail*.5)*1.6);
@@ -205,7 +206,7 @@ export function createPortraitRenderer(setPx,dither,noise,border,glow) {
         strand(x,4,3+round(noise(x,detail)*10),p[3],time);
       }
     }
-    if(!level) for(let i=0;i<2+design%2;i++) {
+    if(!level) for(let i=0;i<shelfCount({design});i++) {
       const y=13+i*7+detail%3;
       fungus(axis(y)+side*(girth-4),y,side,7+(detail+i*3)%5);
     }

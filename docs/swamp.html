@@ -16,7 +16,10 @@ p { margin:8px 0; min-height:2.8em }
 button,select { border:1px solid #69675d; font:inherit; color:inherit; background:#101514; padding:4px; cursor:pointer; touch-action:manipulation }
 select:focus-visible,button:focus-visible { outline:2px solid #ffd175 }
 nav button { min-height:44px; flex:1; font-size:clamp(11px,3.4vw,14px) }
-#controls { margin-top:7px }
+#controls,#observe { margin-top:7px }
+#look { color:#98efda; border-color:#649589; flex:1 }
+#reading { flex:2; color:#b1b6a9; text-align:center; font-size:12px }
+#detail { margin-top:6px; padding:8px 10px; border-left:3px solid #82cbba; background:#101916 }
 #passage { margin:10px 0 2px; padding:6px 10px; border-left:3px solid #82cbba; line-height:1.5; background:#101916 }
 #passage strong { color:#98efda }
 #views { display:flex; gap:6px; margin-top:8px }
@@ -55,6 +58,12 @@ small { color:#b1b6a9; display:block; margin-top:12px; line-height:1.5 }
   <button id="familiar" hidden>New ground</button><button id="another" hidden>Next walk</button>
   <button id="crossing" hidden>Preview crossing</button><button id="sample" hidden>Variation 1</button><button id="turn">Turn · N</button><button id="motion">Pause</button><button id="step">Step</button><button id="reset" title="Return to the starting cell">F6 ↺</button>
 </nav>
+<nav id="observe" aria-label="Observation" hidden>
+  <button id="look">LOOK</button>
+  <span id="reading"></span>
+  <button id="close-look" hidden>Close</button>
+</nav>
+<div id="detail" aria-live="polite" hidden></div>
 <div id="walk-note" hidden></div>
 <ol id="walk" aria-label="Twelve simulated steps" hidden></ol>
 <nav aria-label="Compare one ring" id="rings">
@@ -64,8 +73,9 @@ small { color:#b1b6a9; display:block; margin-top:12px; line-height:1.5 }
 <section aria-label="Rune previews"></section>
 <small>Choose a ring, then tap a thumbnail to change that word. The link remembers your runes and preview settings.</small>
 <small id="help"></small>
-<small>These are previews. The Workshop never opens your adventure or reveals where landmarks are.</small>
+<small>LOOK cycles through three observations. Directions and discoveries belong to the game. The Workshop never opens your adventure or reveals where landmarks are.</small>
 <script type="module">
+import {observation,lookCount} from '../observation.js';
 import {sampleWalk} from '../footsteps.js';
 import {arrival} from '../narration.js';
 import {createIris,gateView,CROSSING} from '../aperture.js';
@@ -131,6 +141,29 @@ const views=Array.from({length:9},(_,index)=>{
   return view;
 });
 let active=[];
+const observe=document.querySelector('#observe'), detail=document.querySelector('#detail');
+const closeLook=document.querySelector('#close-look');
+let readingIndex=-1;
+function showObservation() {
+  const eligible=!scene.value || portraitTypes.includes(scene.value);
+  observe.hidden=!eligible;
+  if(!eligible) readingIndex=-1;
+  closeLook.hidden=detail.hidden=readingIndex<0;
+  document.querySelector('#reading').textContent=readingIndex<0 ? 'Observe this scene'
+    : 'Observation '+(readingIndex+1)+' / '+lookCount;
+  detail.textContent=readingIndex<0 ? '' :
+    observation(current,active.find(v=>v.selected).scene,'NESW'[facing],readingIndex);
+}
+function rememberView() {
+  const suffix=readingIndex<0 ? '' : '/look/'+(readingIndex+1)+'/'+x+'/'+y+'/'+facing;
+  history.replaceState(null,'',addressLink(current.key)+suffix);
+}
+document.querySelector('#look').onclick=()=>{
+  readingIndex=(readingIndex+1)%lookCount;
+  showObservation();
+  rememberView();
+};
+closeLook.onclick=()=>{ readingIndex=-1; showObservation(); rememberView(); };
 function renderMain() {
   const selected=active.find(v=>v.selected);
   if(scene.value!=='rune_gate') {
@@ -164,6 +197,7 @@ function position() {
     else v.scene=landscape(v.address.key,x,y);
   }
   render();
+  showObservation();
 }
 function refresh() {
   const {biome,words}=current;
@@ -226,8 +260,9 @@ function addressLink(key,type=scene.value) {
   return '#'+key+(type ? '/'+type+'/'+(variant+1)+'/'+level.selectedIndex : '');
 }
 function update() {
-  history.replaceState(null,'',addressLink(current.key));
+  if(readingIndex>=0) readingIndex=0;
   refresh();
+  rememberView();
 }
 function available(biome) {
   return ['rune_gate','narration','walk',...portraitTypes.filter(id=>getBiome(biome).poiPool.includes(id))];
@@ -265,6 +300,16 @@ function setLevels(requested) {
 }
 function showBiome() {
   const parts=location.hash.slice(1).split('/');
+  const marker=parts.indexOf('look',4);
+  const saved=marker<0 ? [] : parts.splice(marker+1).map(Number);
+  const valid=(n,max)=>Number.isInteger(n) && n>=0 && n<max;
+  if(marker>=0) parts.splice(marker);
+  readingIndex=valid(saved[0]-1,lookCount) ? saved[0]-1 : -1;
+  if(readingIndex>=0) {
+    x=valid(saved[1],OVERWORLD_SIZE) ? saved[1] : 5;
+    y=valid(saved[2],OVERWORLD_SIZE) ? saved[2] : 5;
+    facing=valid(saved[3],4) ? saved[3] : 0;
+  }
   const [id,,,,type,number,floor]=parts;
   current=parseAddress(parts.slice(0,4).join('/')) ?? parseAddress(Object.hasOwn(defaults,id) ? defaults[id] : defaults.swamp);
   const types=available(current.biome);
@@ -299,9 +344,14 @@ function play(on) {
   motion.textContent=playing ? 'Pause' : 'Play';
   if(iris.moving) renderMain();
 }
-turn.onclick=()=>{ facing=(facing+1)%4; position(); };
-step.onclick=()=>{ x+=directions[facing][0]; y+=directions[facing][1]; position(); };
-reset.onclick=()=>{ x=y=5; facing=0; position(); };
+function moveView() {
+  if(readingIndex>=0) readingIndex=0;
+  position();
+  rememberView();
+}
+turn.onclick=()=>{ facing=(facing+1)%4; moveView(); };
+step.onclick=()=>{ x+=directions[facing][0]; y+=directions[facing][1]; moveView(); };
+reset.onclick=()=>{ x=y=5; facing=0; moveView(); };
 motion.onclick=()=>play(!playing);
 reduce.onchange=()=>play(!reduce.matches);
 window.addEventListener('hashchange',showBiome);
