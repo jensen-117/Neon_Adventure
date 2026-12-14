@@ -73,3 +73,9 @@ If Chromium is installed separately, set `CHROMIUM` to its executable. Use dispo
 **Keyboard.** Arrows or WASD steer. Down turns around. Enter or Space is ACT, Escape or Backspace is BACK. X, Y, M, C, I and P are LOOK, USE, MAP, SELF, PACK and MENU. On the Gate, USE spins the rings. MAP still allows walking.
 
 **Finish a feature.** Record the decision and the open question in the relevant feature doc and ledger. Update this handoff when the next starting point changes. Review the diff, preserve unrelated work and report which checks ran. The public Workers site has followed GitHub `main`. Treat a push there as a release. Verify the served files and the actual route before saying a change is live. Leave a commit, a direct play link and one useful thing to try on a phone.
+
+### Package and deploy
+
+Run `node tools/build.mjs` to rebuild the disposable `dist/` directory. Serve it with `python -m http.server 8000 --directory dist`. Check the game, the compass practice walk and the three Workshop pages. The packager copies root game modules, index.html, style.css and the public files listed under docs. Add new public assets in [tools/build.mjs](tools/build.mjs). Keep tests, personal exports and development notes out of the package.
+
+[wrangler.jsonc](wrangler.jsonc) registers this script as a custom build for the existing neon-adventure Worker. Run `npx wrangler deploy --dry-run` to check packaging without publishing. The intended Workers Builds settings are repository root, blank separate build command, production branch `main`, deploy command `npx wrangler deploy` and preview command `npx wrangler preview`. The dashboard controls branch selection. A preview URL does not confirm a production release. Check the live title and the served files against the release commit. Preserve the existing address for browser saves.

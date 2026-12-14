@@ -1,0 +1,12 @@
+{
+  "$schema": "https://unpkg.com/wrangler@4.173.1/config-schema.json",
+  "name": "neon-adventure",
+  "compatibility_date": "2026-12-08",
+  "build": {
+    "command": "node tools/build.mjs"
+  },
+  "assets": {
+    "directory": "./dist"
+  },
+  "previews": {}
+}

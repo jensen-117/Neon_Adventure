@@ -6,6 +6,8 @@ Entries start open unless marked decided or verified. Targets indicate a useful 
 
 ## v0.6 · [Wilderness & Dressing](WILDERNESS.md)
 
+- **D5d · Deployment.** [Packaging check](tests/build.mjs) covers a clean build, stale files and development exclusions. Wrangler 4.173.1 completed a production dry run and built the preview assets offline. Check the production branch and public version separately from preview builds. See [release steps](START_HERE.md#package-and-deploy).
+
 - **D0 · Verified.** The isolated [Floor Walker](docs/floor.html) follows real routes. The v0.5 export from 6d5b7ca loads inside the old F2 burrow. Both depths stay legacy while H6 adopts the new shape. New progress uses cartridge format 2. Keep a format 1 export for v0.5 rollback.
 - **D1 · Verified.** [Route tests](tests/digging.mjs) cover 4,960 floors across 2,025 addresses, including both sides of each brace. MAP and Atlas count traversable ground. Straight-line proof walks now take the tunnel.
 - **D2 · Verified.** [Mobile checks](tests/digging.py) cover the Bayou water and bells. A nearer quiet source masks a more distant one on the same approach. Identical lines share a cooldown across wagons.
