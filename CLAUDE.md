@@ -18,6 +18,7 @@ Before proposing changes, check the branch, working tree and recent commits, the
 These protect saves, shared geography and the feel of the console. Break one only after Joseph explicitly agrees.
 
 - **`main` is production.** The public Workers site deploys from GitHub `main`. Work on a branch and open a PR. Never push to `main` yourself.
+- **Only `dist/` is public.** [tools/build.mjs](tools/build.mjs) copies the root modules, `index.html`, `style.css` and a listed set of `docs/` files. Add any new public file under `docs/` to that list. Tests, tools and Markdown stay out of the package.
 - **Places never move.** Word IDs ([words.js](words.js)), address keys, site keys, tale IDs and bands ([folklore.js](folklore.js)) and seed streams ([world.js](world.js)) are permanent. Reordering a menu, editing prose or adding content must never change an existing layout, assignment or staircase. New behavior gets its own seed stream. Never draw from the geography stream.
 - **Old saves keep working.** The cartridge writes format 6 and reads 1–6 ([cartridge.js](cartridge.js)). Bump the format before writing state an older build would misread. An interior's layout version is pinned on first entry for all its floors. Never put a wall under a returning player. Add a fixture in `tests/fixtures/` when you change persisted state.
 - **The rules stay headless.** [engine.js](engine.js) and the rule modules it imports must run under Node with no DOM. Storage stays outside the engine.
@@ -39,6 +40,7 @@ python -m http.server 8000 --bind 127.0.0.1   # from the repo root
 | Game | `/` | Opens Haven |
 | Preview cartridge | `/?preview=machine` | Battle, nest, merchant and job examples |
 | Component sampler | `/?preview=components` | "Haven Post" |
+| Compass practice walk | `/?preview=compass` | Local chart without a save. Add `&inside=1` for the tree. |
 | Landscape Workshop | `/docs/swamp.html` | Served as `/docs/swamp` on the live site |
 | Floor Walker | `/docs/floor.html` | Interior rehearsal with an inspector |
 | Reading Room | `/docs/reading.html` | Replayable prose walks |
@@ -51,6 +53,8 @@ export GAME_URL=http://127.0.0.1:8000
 python tests/machine.py              # one browser suite
 for suite in tests/*.py; do python "$suite" || exit 1; done   # full browser pass
 node tools/editorial.mjs             # prose repetition census (EDITORIAL.md)
+node tools/build.mjs                 # package dist/ the way Workers Builds does
+npx wrangler deploy --dry-run        # check packaging without publishing
 ```
 
 - `tests/release.mjs` replays saves written by old commits (fd50d0f, e0e8248, 0d4ac5c, ef1aee6). In a shallow clone it fails. Fetch enough history first, for example `git fetch --depth=50 origin main`.
@@ -64,14 +68,15 @@ All modules sit at the repo root. Most files open with comments stating their in
 
 | Layer | Modules |
 | --- | --- |
-| Shell, input, screens | [index.html](index.html), [style.css](style.css), [input.js](input.js), [ui.js](ui.js) (screen wiring), [viewport.js](viewport.js) (screen history), [components.js](components.js) (panel, lists, counters) |
+| Shell, input, screens | [index.html](index.html), [style.css](style.css), [input.js](input.js), [ui.js](ui.js) (screen wiring), [viewport.js](viewport.js) (screen history), [components.js](components.js) (panel, lists, counters), [compass.js](compass.js) (compass and local chart) |
 | Rules (headless) | [engine.js](engine.js) (state machine and travel stack), [passages.js](passages.js) (one answer to "can I go that way?"), [interactions.js](interactions.js) (offer verbs, resolve choices) |
 | World identity | [words.js](words.js), [addresses.js](addresses.js), [world.js](world.js) (seeds, density), [sites.js](sites.js) (landmark definitions and text), [peculiarities.js](peculiarities.js), [folklore.js](folklore.js) |
 | Landmarks | [cypress.js](cypress.js), [warrens.js](warrens.js), [camp.js](camp.js), [forest-sites.js](forest-sites.js), [marsh-sites.js](marsh-sites.js), [dressing.js](dressing.js) (who lives at a site) |
 | Prose | [narration.js](narration.js) (arrivals), [footsteps.js](footsteps.js), [observation.js](observation.js) (LOOK), [signals.js](signals.js) (sounds), [travel-log.js](travel-log.js) (assembles the log) |
 | Pixel art | [vistas.js](vistas.js) (renderer), [landscape.js](landscape.js), [panorama.js](panorama.js), [atmosphere.js](atmosphere.js), [plains.js](plains.js), [forest.js](forest.js), [swamp.js](swamp.js), [wetlands.js](wetlands.js), [phenomena.js](phenomena.js), [landmarks.js](landmarks.js) with `*-art.js`, [shelves.js](shelves.js), [portrait-details.js](portrait-details.js), [aperture.js](aperture.js) and [gate.js](gate.js) (Rune Gate) |
 | Memory and saves | [cartridge.js](cartridge.js) (IndexedDB, formats), [transfer.js](transfer.js) (export/import), [atlas.js](atlas.js), [journal.js](journal.js), [field-records.js](field-records.js), [desk.js](desk.js) (title and save menus) |
-| Previews | [machine.js](machine.js) and [battle.js](battle.js) (preview cartridge), [ridge.js](ridge.js), [sampler.js](sampler.js), `docs/*.html` and `docs/*.js` (dev pages) |
+| Previews | [machine.js](machine.js) and [battle.js](battle.js) (preview cartridge), [ridge.js](ridge.js), [sampler.js](sampler.js), [compass-preview.js](compass-preview.js), `docs/*.html` and `docs/*.js` (dev pages) |
+| Build and deploy | [tools/build.mjs](tools/build.mjs), [wrangler.jsonc](wrangler.jsonc), [tests/build.mjs](tests/build.mjs). See "Package and deploy" in START_HERE. |
 
 Tests are named after the area they cover. `tests/<area>.mjs` checks rules and saves. `tests/<area>.py` walks the same area in a phone-sized browser.
 
